@@ -1,23 +1,39 @@
-import { Navbar } from "@/components/navbar";
-import { HeroSection } from "@/components/hero-section";
-import { ComingSoonBadge } from "@/components/coming-soon-badge";
-import { BrandMessage } from "@/components/brand-message";
-import { ProductSection } from "@/components/product-section";
-import { LaunchAnnouncement } from "@/components/launch-announcement";
-import { Footer } from "@/components/footer";
+import type { Metadata } from "next";
+import { HeroCarousel } from "@/components/home/hero-carousel";
+import { ValueStrip } from "@/components/home/value-strip";
+import { Intro } from "@/components/home/intro";
+import { Comparison } from "@/components/home/comparison";
+import { FeaturedProducts } from "@/components/home/featured-products";
+import { Benefits } from "@/components/home/benefits";
+import { Lifestyle } from "@/components/home/lifestyle";
+import { RecipesSection } from "@/components/home/recipes-section";
+import { Testimonials } from "@/components/home/testimonials";
+import { Quality } from "@/components/home/quality";
+import { FaqSection } from "@/components/home/faq-section";
+import { FinalCta } from "@/components/home/final-cta";
+
+export const metadata: Metadata = {
+  title: "Real Sweetner — Natural Sweetener for Everyday Moments",
+  description:
+    "Discover Real Sweetner, a thoughtfully crafted natural sweetener for tea, coffee, breakfast and baking. Shop drops, powders, sachets and gift packs.",
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   return (
-    <div className="relative flex min-h-dvh flex-col overflow-x-clip">
-      <Navbar />
-      <main id="main" className="flex-1">
-        <HeroSection />
-        <ComingSoonBadge />
-        <BrandMessage />
-        <ProductSection />
-        <LaunchAnnouncement />
-      </main>
-      <Footer />
-    </div>
+    <>
+      <HeroCarousel />
+      <ValueStrip />
+      <Intro />
+      <Comparison />
+      <FeaturedProducts />
+      <Benefits />
+      <Lifestyle />
+      <RecipesSection />
+      <Testimonials />
+      <Quality />
+      <FaqSection />
+      <FinalCta />
+    </>
   );
 }

@@ -1,0 +1,180 @@
+"use client";
+
+import Link from "next/link";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import {
+  ArrowRight,
+  Heart,
+  LogIn,
+  Mail,
+  Search,
+  ShoppingBag,
+  Truck,
+  X,
+} from "lucide-react";
+import { useEffect } from "react";
+import { useStore } from "@/components/providers/store";
+import { Logo } from "@/components/logo";
+import { mainNav, footerNav, siteConfig } from "@/lib/site";
+import { useBodyLock } from "@/lib/use-body-lock";
+
+export function MobileMenu() {
+  const { menuOpen, closeMenu, wishlist, cartCount, openSearch } = useStore();
+  const reduceMotion = useReducedMotion();
+  useBodyLock(menuOpen);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") closeMenu();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen, closeMenu]);
+
+  return (
+    <AnimatePresence>
+      {menuOpen ? (
+        <motion.div
+          className="fixed inset-0 z-[80] lg:hidden"
+          initial={reduceMotion ? false : { opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+        >
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={closeMenu}
+            className="absolute inset-0 bg-forest-dark/45 backdrop-blur-[2px]"
+          />
+          <motion.aside
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menu"
+            initial={reduceMotion ? false : { x: "100%" }}
+            animate={{ x: 0 }}
+            exit={{ x: "100%" }}
+            transition={{ type: "tween", duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+            className="absolute right-0 top-0 flex h-full w-[86%] max-w-sm flex-col bg-cream shadow-2xl"
+          >
+            <div className="flex items-center justify-between border-b border-line px-5 py-4">
+              <Logo />
+              <button
+                type="button"
+                onClick={closeMenu}
+                aria-label="Close menu"
+                className="grid size-9 place-items-center rounded-full text-forest transition hover:bg-forest/8"
+              >
+                <X className="size-5" aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto px-5 py-5">
+              <button
+                type="button"
+                onClick={() => {
+                  closeMenu();
+                  openSearch();
+                }}
+                className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-sm text-muted"
+              >
+                <Search className="size-4" aria-hidden="true" />
+                Search products
+              </button>
+
+              <nav aria-label="Mobile primary" className="mt-5">
+                <ul className="grid">
+                  {mainNav.map((item, index) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={closeMenu}
+                        className="flex items-center justify-between border-b border-line/70 py-3.5 font-display text-xl font-semibold text-forest"
+                      >
+                        {item.label}
+                        <span className="text-[10px] font-sans font-bold tracking-[0.18em] text-muted">
+                          0{index + 1}
+                        </span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+
+              <div className="mt-5 grid grid-cols-2 gap-2">
+                <Link
+                  href="/wishlist"
+                  onClick={closeMenu}
+                  className="flex items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
+                >
+                  <Heart className="size-4" aria-hidden="true" /> Wishlist ({wishlist.length})
+                </Link>
+                <Link
+                  href="/cart"
+                  onClick={closeMenu}
+                  className="flex items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
+                >
+                  <ShoppingBag className="size-4" aria-hidden="true" /> Bag ({cartCount})
+                </Link>
+                <Link
+                  href="/account"
+                  onClick={closeMenu}
+                  className="flex items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
+                >
+                  <LogIn className="size-4" aria-hidden="true" /> Account
+                </Link>
+                <Link
+                  href="/track-order"
+                  onClick={closeMenu}
+                  className="flex items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
+                >
+                  <Truck className="size-4" aria-hidden="true" /> Track order
+                </Link>
+              </div>
+
+              <div className="mt-6">
+                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted">
+                  Support
+                </p>
+                <ul className="mt-2 grid gap-1">
+                  {footerNav.support.slice(0, 4).map((item) => (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        onClick={closeMenu}
+                        className="flex items-center justify-between rounded-lg py-2 text-sm text-ink/75 hover:text-forest"
+                      >
+                        {item.label}
+                        <ArrowRight className="size-3.5 text-muted" aria-hidden="true" />
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+
+            <div className="border-t border-line px-5 py-4">
+              <a
+                href={`mailto:${siteConfig.email}`}
+                className="flex items-center gap-2 text-xs font-semibold text-forest"
+              >
+                <Mail className="size-4" aria-hidden="true" /> {siteConfig.email}
+              </a>
+              <div className="mt-3 flex gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
+                <a href={siteConfig.socials.instagram} target="_blank" rel="noreferrer">
+                  Instagram
+                </a>
+                <a href={siteConfig.socials.facebook} target="_blank" rel="noreferrer">
+                  Facebook
+                </a>
+                <a href={siteConfig.socials.youtube} target="_blank" rel="noreferrer">
+                  YouTube
+                </a>
+              </div>
+            </div>
+          </motion.aside>
+        </motion.div>
+      ) : null}
+    </AnimatePresence>
+  );
+}

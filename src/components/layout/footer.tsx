@@ -1,0 +1,173 @@
+import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { Logo } from "@/components/logo";
+import { Container } from "@/components/ui/ui";
+import { NewsletterForm } from "@/components/layout/newsletter-form";
+import { footerNav, siteConfig } from "@/lib/site";
+
+function InstagramGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+function FacebookGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.3V5c-.2 0-1-.1-1.9-.1-2 0-3.4 1.2-3.4 3.5V11H8.5v3h2.6v7h2.4Z" />
+    </svg>
+  );
+}
+
+function YoutubeGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" className={className} aria-hidden="true">
+      <rect x="2.5" y="5.5" width="19" height="13" rx="4" />
+      <path d="M10 9.2v5.6l5-2.8-5-2.8Z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
+const socials = [
+  { label: "Instagram", href: siteConfig.socials.instagram, Icon: InstagramGlyph },
+  { label: "Facebook", href: siteConfig.socials.facebook, Icon: FacebookGlyph },
+  { label: "YouTube", href: siteConfig.socials.youtube, Icon: YoutubeGlyph },
+];
+
+const columns = [
+  { title: "Explore", links: footerNav.explore },
+  { title: "Customer Support", links: footerNav.support },
+  { title: "Legal", links: footerNav.legal },
+];
+
+export function Footer() {
+  return (
+    <footer className="relative overflow-hidden bg-forest-dark text-cream">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-forest-light/40 blur-3xl"
+      />
+      <Container className="relative py-14 sm:py-16">
+        <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
+          <div>
+            <Logo tone="light" />
+            <p className="mt-5 max-w-sm text-sm leading-7 text-cream/65">
+              Thoughtfully crafted natural sweetness for everyday moments — in
+              your cup, your kitchen and your routine.
+            </p>
+
+            <div className="mt-6">
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-lime">
+                Join the sweetness list
+              </p>
+              <p className="mt-1.5 text-xs text-cream/55">
+                New products, recipes and small-batch updates.
+              </p>
+              <div className="mt-3 max-w-sm">
+                <NewsletterForm />
+              </div>
+            </div>
+
+            <div className="mt-6 flex gap-2.5">
+              {socials.map(({ label, href, Icon }) => (
+                <a
+                  key={label}
+                  href={href}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={label}
+                  className="grid size-10 place-items-center rounded-full border border-cream/15 text-cream/75 transition hover:border-lime/50 hover:text-lime"
+                >
+                  <Icon className="size-4" />
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid gap-8 sm:grid-cols-3">
+            {columns.map((column) => (
+              <nav key={column.title} aria-label={column.title}>
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.24em] text-lime">
+                  {column.title}
+                </h3>
+                <ul className="mt-4 grid gap-2.5">
+                  {column.links.map((link) => (
+                    <li key={`${column.title}-${link.href}-${link.label}`}>
+                      <Link
+                        href={link.href}
+                        className="text-sm text-cream/65 transition hover:text-cream"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-12 grid gap-4 border-t border-cream/12 pt-7 sm:grid-cols-2 lg:grid-cols-4">
+          <a
+            href={`mailto:${siteConfig.email}`}
+            className="flex items-center gap-2.5 text-sm text-cream/65 transition hover:text-cream"
+          >
+            <Mail className="size-4 text-lime" aria-hidden="true" />
+            {siteConfig.email}
+          </a>
+          <a
+            href={`tel:${siteConfig.phone.replace(/\s/g, "")}`}
+            className="flex items-center gap-2.5 text-sm text-cream/65 transition hover:text-cream"
+          >
+            <Phone className="size-4 text-lime" aria-hidden="true" />
+            {siteConfig.phone}
+          </a>
+          <p className="flex items-center gap-2.5 text-sm text-cream/65">
+            <MapPin className="size-4 text-lime" aria-hidden="true" />
+            {siteConfig.address.line2}, {siteConfig.address.country}
+          </p>
+          <a
+            href={`https://wa.me/${siteConfig.whatsapp}`}
+            target="_blank"
+            rel="noreferrer"
+            className="flex items-center gap-2.5 text-sm text-cream/65 transition hover:text-cream"
+          >
+            <span className="grid size-4 place-items-center text-lime" aria-hidden="true">
+              <svg viewBox="0 0 24 24" className="size-4" fill="currentColor">
+                <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.1 14.3c-.2.6-1.2 1.2-1.7 1.2-.4 0-1 .1-3.2-.9-2.6-1.2-4.2-4-4.3-4.2-.1-.2-1-1.4-1-2.6 0-1.2.6-1.8.9-2.1.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.5c-.1.2-.3.3-.1.6.1.2.6 1 1.3 1.6.8.7 1.5 1 1.7 1.1.2.1.4.1.6-.1l.7-.9c.2-.2.3-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.2Z" />
+              </svg>
+            </span>
+            WhatsApp
+          </a>
+        </div>
+
+        <div className="mt-8 flex flex-col gap-4 border-t border-cream/12 pt-7 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[11px] text-cream/45">
+            © {new Date().getFullYear()} Real Sweetner. All rights reserved.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[10px] uppercase tracking-[0.18em] text-cream/40">
+              Secure payments
+            </span>
+            {["UPI", "Visa", "Mastercard", "RuPay", "COD"].map((method) => (
+              <span
+                key={method}
+                className="rounded-md border border-cream/15 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-cream/60"
+              >
+                {method}
+              </span>
+            ))}
+          </div>
+        </div>
+        <p className="mt-5 text-[10px] leading-relaxed text-cream/30">
+          Product information is provided for general guidance only. Always refer
+          to the pack label for the complete ingredient and nutrition statement.
+        </p>
+      </Container>
+    </footer>
+  );
+}

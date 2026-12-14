@@ -1,10 +1,6 @@
 import Link from "next/link";
 
-type LogoMarkProps = {
-  className?: string;
-};
-
-export function LogoMark({ className }: LogoMarkProps) {
+export function LogoMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
@@ -26,23 +22,33 @@ export function LogoMark({ className }: LogoMarkProps) {
   );
 }
 
-type LogoProps = {
+export function Logo({
+  className,
+  tone = "dark",
+}: {
   className?: string;
-};
-
-export function Logo({ className }: LogoProps) {
+  tone?: "dark" | "light";
+}) {
   return (
     <Link
-      href="#top"
-      aria-label="Real Sweetner — back to top"
-      className={`group inline-flex items-center gap-3 rounded-2xl ${className ?? ""}`}
+      href="/"
+      aria-label="Real Sweetner — home"
+      className={`group inline-flex items-center gap-2.5 rounded-2xl sm:gap-3 ${className ?? ""}`}
     >
-      <LogoMark className="size-10 drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.04] sm:size-11" />
+      <LogoMark className="size-9 drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.04] sm:size-10" />
       <span className="flex flex-col leading-none">
-        <span className="whitespace-nowrap font-display text-[15px] font-semibold tracking-[-0.01em] text-forest sm:text-[19px]">
+        <span
+          className={`whitespace-nowrap font-display text-[15px] font-semibold tracking-[-0.01em] sm:text-[18px] ${
+            tone === "light" ? "text-cream" : "text-forest"
+          }`}
+        >
           Real Sweetner
         </span>
-        <span className="mt-1.5 whitespace-nowrap text-[7.5px] font-bold uppercase tracking-[0.22em] text-muted sm:text-[9px] sm:tracking-[0.32em]">
+        <span
+          className={`mt-1 whitespace-nowrap text-[7px] font-bold uppercase tracking-[0.24em] sm:text-[8px] sm:tracking-[0.3em] ${
+            tone === "light" ? "text-cream/60" : "text-muted"
+          }`}
+        >
           Natural Sweetener
         </span>
       </span>
