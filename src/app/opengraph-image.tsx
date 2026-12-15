@@ -16,7 +16,7 @@ export default function OpengraphImage() {
           justifyContent: "space-between",
           padding: "64px 72px",
           background:
-            "linear-gradient(135deg, #0e2a1c 0%, #183d2b 52%, #2c5a42 100%)",
+            "linear-gradient(135deg, #183B27 0%, #246B3B 52%, #2E8B45 100%)",
           color: "#f8f5eb",
           fontFamily: "sans-serif",
           position: "relative",
@@ -30,7 +30,7 @@ export default function OpengraphImage() {
             width: 520,
             height: 520,
             borderRadius: "50%",
-            background: "rgba(183, 232, 79, 0.14)",
+            background: "rgba(168, 207, 56, 0.14)",
           }}
         />
         <div
@@ -51,8 +51,8 @@ export default function OpengraphImage() {
               width: 68,
               height: 68,
               borderRadius: 20,
-              background: "#b7e84f",
-              color: "#183d2b",
+              background: "#A8CF38",
+              color: "#183B27",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -80,7 +80,7 @@ export default function OpengraphImage() {
                 fontSize: 16,
                 letterSpacing: 6,
                 textTransform: "uppercase",
-                color: "#b7e84f",
+                color: "#A8CF38",
               }}
             >
               Natural Sweetener

@@ -5,7 +5,7 @@ import { brandValues } from "@/lib/data/content";
 
 export function ValueStrip() {
   return (
-    <section aria-label="Brand values" className="border-y border-line bg-white/70">
+    <section aria-label="Brand values" className="border-y border-line bg-ivory/80">
       <Container className="grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x">
         {brandValues.map((value, index) => (
           <Reveal
@@ -15,7 +15,7 @@ export function ValueStrip() {
               index < 2 ? "border-b border-line sm:border-b-0" : ""
             } ${index % 2 === 1 ? "border-l border-line pl-3 sm:border-l-0 sm:pl-0" : ""}`}
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sage text-forest">
+            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sage text-forest-light">
               <Icon name={value.icon} className="size-[18px]" />
             </span>
             <div>

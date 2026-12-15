@@ -42,12 +42,12 @@ export function Comparison() {
                     <div className="relative overflow-hidden rounded-2xl bg-forest px-4 py-5 text-center text-cream">
                       <Sparkles
                         aria-hidden="true"
-                        className="mx-auto size-4 text-lime"
+                        className="mx-auto size-4 text-champagne"
                       />
-                      <p className="mt-1.5 font-display text-base font-semibold sm:text-lg">
+                      <p className="mt-1.5 font-display text-base sm:text-lg">
                         Real Sweetner
                       </p>
-                      <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-lime">
+                      <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-champagne">
                         The everyday choice
                       </p>
                     </div>
@@ -77,7 +77,7 @@ export function Comparison() {
                     </td>
                     <td className="border-t border-forest/10 bg-sage/60 p-4 text-center text-sm font-semibold text-forest sm:p-5">
                       <span className="inline-flex items-center gap-1.5">
-                        <Check className="size-3.5 text-moss" aria-hidden="true" />
+                        <Check className="size-3.5 text-forest-light" aria-hidden="true" />
                         {row.values[1]}
                       </span>
                     </td>

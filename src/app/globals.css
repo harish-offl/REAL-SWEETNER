@@ -1,28 +1,34 @@
 @import "tailwindcss";
 
 @theme inline {
-  --color-forest: #183d2b;
-  --color-forest-dark: #0e2a1c;
-  --color-forest-light: #2c5a42;
-  --color-moss: #4d7c45;
-  --color-leaf: #8dbb65;
-  --color-lime: #b7e84f;
-  --color-lime-soft: #e6f7c4;
-  --color-sage: #e9f0df;
-  --color-cream: #f8f5eb;
-  --color-sand: #e8ddc7;
-  --color-line: #e4e3d6;
-  --color-muted: #6f6f66;
-  --color-ink: #242424;
-  --color-amber: #b7791f;
+  /* Premium Botanical Luxury — official brand palette */
+  --color-forest: #173D2B;       /* Luxury Forest Green — primary */
+  --color-forest-dark: #102B1E;  /* Deep shade for gradients & dark text */
+  --color-forest-light: #2E6B45; /* Botanical Green — secondary */
+  --color-botanical: #2E6B45;    /* Botanical Green — alias */
+  --color-champagne: #C8A96A;    /* Champagne Gold — premium accents */
+  --color-ivory: #F8F6EF;        /* Warm Ivory — background */
+  --color-cream: #F8F6EF;        /* Warm Ivory — alias */
+  --color-sage: #DDE7D8;         /* Sage Green — supporting sections */
+  --color-lime: #A8C94A;         /* Lime Accent — small highlights */
+  --color-leaf: #A8C94A;         /* Lime Accent — alias */
+  --color-lime-soft: #E7D5A6;    /* Soft Gold — subtle highlights */
+  --color-soft-gold: #E7D5A6;    /* Soft Gold — alias */
+  --color-sand: #E7D5A6;         /* Soft Gold — borders & placeholders */
+  --color-line: #E4E1D5;         /* Neutral warm line */
+  --color-moss: #2E6B45;         /* Botanical Green — labels */
+  --color-muted: #777C73;        /* Muted Gray — secondary text */
+  --color-ink: #252922;          /* Deep Charcoal — primary text */
+  --color-charcoal: #252922;     /* Deep Charcoal — alias */
+  --color-amber: #C8A96A;        /* Champagne Gold — ratings */
 
   --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-display: var(--font-dm-serif-display), ui-serif, Georgia, serif;
 
-  --shadow-soft: 0 32px 80px -40px rgba(24, 61, 43, 0.35);
-  --shadow-lift: 0 24px 60px -32px rgba(24, 61, 43, 0.3);
-  --shadow-button: 0 18px 36px -18px rgba(24, 61, 43, 0.5);
-  --shadow-card: 0 1px 2px rgba(24, 61, 43, 0.04), 0 20px 40px -28px rgba(24, 61, 43, 0.25);
+  --shadow-soft: 0 32px 80px -46px rgba(23, 61, 43, 0.32);
+  --shadow-lift: 0 24px 60px -36px rgba(23, 61, 43, 0.26);
+  --shadow-button: 0 18px 36px -22px rgba(23, 61, 43, 0.45);
+  --shadow-card: 0 1px 2px rgba(23, 61, 43, 0.04), 0 20px 40px -30px rgba(23, 61, 43, 0.2);
 
   --animate-pulse-ring: pulse-ring 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
   --animate-pulse-ring-delayed: pulse-ring 3.6s cubic-bezier(0.22, 1, 0.36, 1) 1.4s infinite;
@@ -90,7 +96,7 @@
 @utility leaf-grid {
   background-image: radial-gradient(
     circle at 1px 1px,
-    rgba(24, 61, 43, 0.11) 1px,
+    rgba(23, 61, 43, 0.1) 1px,
     transparent 0
   );
   background-size: 26px 26px;
@@ -105,9 +111,16 @@
 }
 
 @layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+    overflow-x: hidden;
   }
 
   body {
@@ -116,15 +129,44 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    min-width: 320px;
+    overflow-x: hidden;
+  }
+
+  img,
+  svg,
+  video,
+  canvas {
+    max-width: 100%;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+
+  .font-display {
+    font-synthesis: none;
   }
 
   ::selection {
     background-color: var(--color-forest);
-    color: var(--color-lime-soft);
+    color: var(--color-ivory);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-forest);
+    outline: 2px solid var(--color-champagne);
     outline-offset: 3px;
   }
 

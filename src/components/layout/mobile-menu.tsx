@@ -55,7 +55,7 @@ export function MobileMenu() {
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "tween", duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 top-0 flex h-full w-[86%] max-w-sm flex-col bg-cream shadow-2xl"
+            className="absolute right-0 top-0 flex h-full w-[calc(100%-1rem)] max-w-sm flex-col bg-cream shadow-2xl sm:w-[86%]"
           >
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
               <Logo />
@@ -89,7 +89,7 @@ export function MobileMenu() {
                       <Link
                         href={item.href}
                         onClick={closeMenu}
-                        className="flex items-center justify-between border-b border-line/70 py-3.5 font-display text-xl font-semibold text-forest"
+                        className="flex items-center justify-between border-b border-line/70 py-3.5 font-display text-xl text-forest"
                       >
                         {item.label}
                         <span className="text-[10px] font-sans font-bold tracking-[0.18em] text-muted">

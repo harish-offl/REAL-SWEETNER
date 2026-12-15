@@ -74,7 +74,7 @@ export function SearchOverlay() {
           >
             <div className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
               <div className="flex items-center justify-between">
-                <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-moss">
+                <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-forest-light">
                   Search Real Sweetner
                 </p>
                 <button
@@ -111,7 +111,7 @@ export function SearchOverlay() {
                         key={item}
                         type="button"
                         onClick={() => setQuery(item)}
-                        className="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-forest transition hover:border-forest/30 hover:bg-forest/5"
+                        className="rounded-full border border-line bg-white px-4 py-2 text-xs font-semibold text-forest transition hover:border-forest/30 hover:bg-sage/50"
                       >
                         {item}
                       </button>

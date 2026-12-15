@@ -45,7 +45,7 @@ export function NewsletterForm() {
       <label htmlFor="newsletter-email" className="sr-only">
         Email address
       </label>
-      <div className="flex items-center gap-2 rounded-full border border-cream/20 bg-cream/10 p-1.5 focus-within:border-lime/60">
+      <div className="flex items-center gap-2 rounded-full border border-champagne/30 bg-white/10 p-1.5 transition focus-within:border-champagne/70">
         <input
           id="newsletter-email"
           type="email"
@@ -55,12 +55,12 @@ export function NewsletterForm() {
             if (status !== "idle") setStatus("idle");
           }}
           placeholder="Your email address"
-          className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-cream placeholder:text-cream/45 focus:outline-none"
+          className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-ivory placeholder:text-ivory/45 focus:outline-none"
         />
         <button
           type="submit"
           disabled={status === "loading"}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-lime px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-forest transition hover:bg-lime-soft disabled:opacity-60"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-champagne px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-forest transition hover:bg-soft-gold disabled:opacity-60"
         >
           {status === "loading" ? (
             <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -74,8 +74,8 @@ export function NewsletterForm() {
         <p className="mt-2 text-[11px] text-red-200">{message}</p>
       ) : null}
       {status === "success" || status === "demo" ? (
-        <p className="mt-2 flex items-start gap-1.5 text-[11px] text-cream/70">
-          <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-lime" aria-hidden="true" />
+        <p className="mt-2 flex items-start gap-1.5 text-[11px] text-ivory/70">
+          <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-champagne" aria-hidden="true" />
           {message}
         </p>
       ) : null}

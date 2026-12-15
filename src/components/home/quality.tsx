@@ -7,7 +7,7 @@ import { certifications, qualityCards } from "@/lib/data/content";
 
 export function Quality({ showCertificates = true }: { showCertificates?: boolean }) {
   return (
-    <section className="bg-sage/40 py-16 sm:py-24">
+    <section className="bg-sage py-16 sm:py-24">
       <Container>
         <Reveal>
           <SectionHeading
@@ -21,11 +21,11 @@ export function Quality({ showCertificates = true }: { showCertificates?: boolea
         <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {qualityCards.map((card, index) => (
             <Reveal key={card.title} delay={Math.min(index * 0.05, 0.2)}>
-              <article className="h-full rounded-3xl border border-line bg-white p-6 transition duration-300 hover:-translate-y-1 hover:shadow-card">
-                <span className="grid size-11 place-items-center rounded-2xl bg-sage text-forest">
+              <article className="h-full rounded-3xl border border-white/70 bg-white/85 p-6 transition duration-300 hover:-translate-y-1 hover:border-champagne/60 hover:bg-white hover:shadow-card">
+                <span className="grid size-11 place-items-center rounded-2xl bg-white text-forest-light">
                   <Icon name={card.icon} className="size-5" />
                 </span>
-                <h3 className="mt-4 font-display text-lg font-semibold text-forest">
+                <h3 className="mt-4 font-display text-lg text-forest">
                   {card.title}
                 </h3>
                 <p className="mt-2 text-sm leading-6 text-muted">{card.description}</p>
@@ -38,7 +38,7 @@ export function Quality({ showCertificates = true }: { showCertificates?: boolea
           <div className="mt-14">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <Reveal>
-                <h3 className="font-display text-2xl font-semibold text-forest sm:text-3xl">
+                <h3 className="font-display text-2xl text-forest sm:text-3xl">
                   Certificate Gallery
                 </h3>
                 <p className="mt-1.5 max-w-xl text-sm leading-6 text-muted">

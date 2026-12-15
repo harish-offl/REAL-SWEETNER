@@ -30,12 +30,12 @@ export function FaqAccordion({
                 id={`faq-trigger-${index}`}
                 className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-cream/60 sm:px-6 sm:py-5"
               >
-                <span className="font-display text-base font-semibold text-forest sm:text-lg">
+                <span className="font-display text-base text-forest sm:text-lg">
                   {faq.question}
                 </span>
                 <span
                   className={`grid size-8 shrink-0 place-items-center rounded-full transition ${
-                    isOpen ? "bg-forest text-lime" : "bg-sage text-forest"
+                    isOpen ? "bg-forest text-champagne" : "bg-sage text-forest"
                   }`}
                 >
                   {isOpen ? (

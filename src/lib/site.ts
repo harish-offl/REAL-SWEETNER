@@ -7,8 +7,8 @@ export const siteConfig = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://realsweetner.com",
   email: "hello@realsweetner.com",
   supportEmail: "support@realsweetner.com",
-  phone: "+91 90000 00000",
-  whatsapp: "919000000000",
+  phone: "+91 96771 56002",
+  whatsapp: "919677156002",
   address: {
     line1: "Real Sweetner Foods",
     line2: "Kochi, Kerala",
@@ -31,7 +31,7 @@ export const mainNav = [
   { label: "Home", href: "/" },
   { label: "Shop", href: "/shop" },
   { label: "Our Story", href: "/about" },
-  { label: "Benefits", href: "/#benefits" },
+  { label: "Benefits", href: "/benefits" },
   { label: "Recipes", href: "/recipes" },
   { label: "Quality", href: "/quality" },
 ] as const;
@@ -41,6 +41,7 @@ export const footerNav = {
     { label: "Home", href: "/" },
     { label: "Shop All", href: "/shop" },
     { label: "Our Story", href: "/about" },
+    { label: "Benefits", href: "/benefits" },
     { label: "Recipes", href: "/recipes" },
     { label: "Quality & Certifications", href: "/quality" },
   ],

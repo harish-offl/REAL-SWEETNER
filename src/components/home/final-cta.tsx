@@ -14,10 +14,10 @@ export function FinalCta() {
     <section className="pb-16 sm:pb-24">
       <Container>
         <Reveal>
-          <div className="relative isolate overflow-hidden rounded-[2.25rem] bg-forest px-6 py-12 text-cream sm:px-10 sm:py-16 lg:px-14">
+          <div className="relative isolate overflow-hidden rounded-[2.25rem] bg-forest px-6 py-12 text-ivory sm:px-10 sm:py-16 lg:px-14">
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-forest-light/50 blur-3xl"
+              className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-forest-light/35 blur-3xl"
             />
             <div
               aria-hidden="true"
@@ -27,10 +27,10 @@ export function FinalCta() {
             <div className="relative grid items-center gap-10 lg:grid-cols-[1.1fr_0.9fr]">
               <div>
                 <Eyebrow tone="light">A sweeter everyday</Eyebrow>
-                <h2 className="mt-4 font-display text-[clamp(2.1rem,4.4vw,3.7rem)] font-semibold leading-[1.02] tracking-[-0.02em] text-balance">
+                <h2 className="mt-4 font-display text-[clamp(2.1rem,4.4vw,3.7rem)] leading-[1.02] tracking-[-0.02em] text-balance">
                   Make Every Sweet Moment Count.
                 </h2>
-                <p className="mt-4 max-w-lg text-[15px] leading-7 text-cream/70">
+                <p className="mt-4 max-w-lg text-[15px] leading-7 text-sage">
                   Discover Real Sweetner and explore a thoughtful approach to
                   everyday sweetness — in your cup, your kitchen and beyond.
                 </p>
@@ -43,14 +43,14 @@ export function FinalCta() {
                     href="/recipes"
                     variant="secondary"
                     size="lg"
-                    className="border-cream/25 text-cream hover:border-cream/50 hover:bg-cream/10"
+                    className="border-champagne/50 text-ivory hover:border-champagne hover:bg-white/10"
                   >
                     Browse recipes
                   </Button>
                 </div>
-                <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-bold uppercase tracking-[0.16em] text-cream/55">
+                <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-bold uppercase tracking-[0.16em] text-sage/80">
                   <span className="inline-flex items-center gap-1.5">
-                    <Leaf className="size-3.5 text-lime" aria-hidden="true" /> Natural
+                    <Leaf className="size-3.5 text-champagne" aria-hidden="true" /> Natural
                     sweetener
                   </span>
                   <span>Free shipping over ₹799</span>

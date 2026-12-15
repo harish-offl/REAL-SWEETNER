@@ -4,16 +4,16 @@ export function LogoMark({ className }: { className?: string }) {
   return (
     <span
       aria-hidden="true"
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[30%] bg-gradient-to-br from-forest-light via-forest to-forest-dark ring-1 ring-inset ring-lime/25 ${className ?? ""}`}
+      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[30%] bg-gradient-to-br from-forest-light via-forest to-forest-dark ring-1 ring-inset ring-champagne/30 ${className ?? ""}`}
     >
       <svg viewBox="0 0 32 32" className="size-[60%]" fill="none">
         <path
           d="M25.2 6.8C15.6 6.8 9 11.4 8.2 23.8c9.6 0 16.2-4.6 17-17Z"
-          fill="#F4F9EF"
+          fill="#F8F6EF"
         />
         <path
           d="M10.4 24.6C13 18.8 17 15.2 22 12.6"
-          stroke="#B7E84F"
+          stroke="#A8C94A"
           strokeWidth="2"
           strokeLinecap="round"
         />
@@ -39,14 +39,14 @@ export function Logo({
       <span className="flex flex-col leading-none">
         <span
           className={`whitespace-nowrap font-display text-[15px] font-semibold tracking-[-0.01em] sm:text-[18px] ${
-            tone === "light" ? "text-cream" : "text-forest"
+            tone === "light" ? "text-ivory" : "text-forest"
           }`}
         >
           Real Sweetner
         </span>
         <span
           className={`mt-1 whitespace-nowrap text-[7px] font-bold uppercase tracking-[0.24em] sm:text-[8px] sm:tracking-[0.3em] ${
-            tone === "light" ? "text-cream/60" : "text-muted"
+            tone === "light" ? "text-ivory/60" : "text-muted"
           }`}
         >
           Natural Sweetener

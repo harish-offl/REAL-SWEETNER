@@ -64,7 +64,7 @@ export function CartDrawer() {
             <div className="flex items-center justify-between border-b border-line px-5 py-5 sm:px-6">
               <div className="flex items-center gap-2.5">
                 <ShoppingBag className="size-5 text-forest" strokeWidth={1.8} aria-hidden="true" />
-                <h2 className="font-display text-xl font-semibold text-forest">
+                <h2 className="font-display text-xl text-forest">
                   Your Bag
                   <span className="ml-2 text-sm font-normal text-muted">({cartCount})</span>
                 </h2>
@@ -92,7 +92,7 @@ export function CartDrawer() {
                 )}
                 <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-sand">
                   <div
-                    className="h-full rounded-full bg-lime transition-[width] duration-500"
+                    className="h-full rounded-full bg-champagne transition-[width] duration-500"
                     style={{ width: `${progress}%` }}
                   />
                 </div>
@@ -118,7 +118,7 @@ export function CartDrawer() {
                     <ShoppingBag className="size-7" strokeWidth={1.6} aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="font-display text-xl font-semibold text-forest">
+                    <p className="font-display text-xl text-forest">
                       Your bag is empty
                     </p>
                     <p className="mt-1 text-sm text-muted">

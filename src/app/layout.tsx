@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Fraunces, Manrope } from "next/font/google";
+import { DM_Serif_Display, Manrope } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/providers/store";
 import { Header } from "@/components/layout/header";
@@ -16,9 +16,10 @@ const manrope = Manrope({
   display: "swap",
 });
 
-const fraunces = Fraunces({
+const dmSerifDisplay = DM_Serif_Display({
   subsets: ["latin"],
-  variable: "--font-fraunces",
+  variable: "--font-dm-serif-display",
+  weight: ["400"],
   display: "swap",
 });
 
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#183d2b",
+  themeColor: "#173D2B",
   colorScheme: "light",
 };
 
@@ -91,8 +92,8 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${manrope.variable} ${fraunces.variable}`}>
-      <body className="min-h-dvh bg-cream font-sans text-ink antialiased">
+    <html lang="en" className={`${manrope.variable} ${dmSerifDisplay.variable}`}>
+      <body className="min-h-dvh bg-ivory font-sans text-ink antialiased">
         <script
           type="application/ld+json"
           suppressHydrationWarning
@@ -101,7 +102,7 @@ export default function RootLayout({
         <StoreProvider>
           <a
             href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-forest focus:px-5 focus:py-3 focus:text-xs focus:font-bold focus:uppercase focus:tracking-[0.16em] focus:text-lime-soft"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-forest focus:px-5 focus:py-3 focus:text-xs focus:font-bold focus:uppercase focus:tracking-[0.16em] focus:text-champagne"
           >
             Skip to content
           </a>

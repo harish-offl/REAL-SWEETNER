@@ -56,7 +56,7 @@ export function Testimonials() {
               className="flex min-w-[86%] snap-start flex-col rounded-3xl border border-line bg-white p-6 sm:min-w-[48%] lg:min-w-[calc(33.333%-0.75rem)] sm:p-7"
             >
               <div className="flex items-center justify-between">
-                <Quote className="size-7 text-lime" aria-hidden="true" />
+                <Quote className="size-7 text-champagne" aria-hidden="true" />
                 <span className="rounded-full border border-dashed border-sand px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.14em] text-muted">
                   Illustrative
                 </span>
@@ -65,7 +65,7 @@ export function Testimonials() {
                 “{testimonial.quote}”
               </p>
               <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
-                <span className="grid size-10 place-items-center rounded-full bg-sage font-display text-sm font-semibold text-forest">
+                <span className="grid size-10 place-items-center rounded-full bg-sage font-display text-sm text-forest">
                   {testimonial.name.charAt(0)}
                 </span>
                 <div className="min-w-0 flex-1">

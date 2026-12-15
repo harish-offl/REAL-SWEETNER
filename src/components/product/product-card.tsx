@@ -29,7 +29,7 @@ export function ProductCard({
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.55, delay: Math.min(index * 0.05, 0.3) }}
-        className="group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgba(24,61,43,0.04)] transition duration-300 hover:-translate-y-1 hover:border-forest/15 hover:shadow-card"
+        className="group relative flex flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_1px_2px_rgba(24,61,43,0.04)] transition duration-300 hover:-translate-y-1 hover:border-champagne/70 hover:shadow-card"
       >
         <div className="relative">
           <Link href={`/shop/${product.slug}`} aria-label={product.name}>
@@ -40,7 +40,7 @@ export function ProductCard({
           </Link>
 
           {product.badge ? (
-            <span className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-forest shadow-sm backdrop-blur">
+            <span className="absolute left-3 top-3 rounded-full bg-sage px-3 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-forest backdrop-blur">
               {product.badge}
             </span>
           ) : null}
@@ -52,12 +52,12 @@ export function ProductCard({
             aria-pressed={wishlisted}
             className={`absolute right-3 top-3 grid size-9 place-items-center rounded-full shadow-sm backdrop-blur transition ${
               wishlisted
-                ? "bg-forest text-lime"
+                ? "bg-forest text-champagne"
                 : "bg-white/90 text-forest hover:bg-white"
             }`}
           >
             <Heart
-              className={`size-4 ${wishlisted ? "fill-lime" : ""}`}
+              className={`size-4 ${wishlisted ? "fill-champagne" : ""}`}
               aria-hidden="true"
             />
           </button>
@@ -75,7 +75,7 @@ export function ProductCard({
           <p className="text-[9px] font-bold uppercase tracking-[0.2em] text-muted">
             {product.category} · {product.weight}
           </p>
-          <h3 className="mt-1.5 font-display text-lg font-semibold leading-snug text-forest">
+          <h3 className="mt-1.5 font-sans text-lg font-bold leading-snug text-forest">
             <Link href={`/shop/${product.slug}`} className="hover:underline underline-offset-4">
               {product.shortName}
             </Link>
@@ -97,7 +97,7 @@ export function ProductCard({
                 type="button"
                 onClick={() => addToCart(product.id)}
                 disabled={!product.inStock}
-                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-forest px-3 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-forest-dark disabled:opacity-50"
+                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-full bg-forest px-3 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-forest-light disabled:opacity-50"
               >
                 <ShoppingBag className="size-3.5" aria-hidden="true" />
                 {product.inStock ? "Add to bag" : "Sold out"}
@@ -106,7 +106,7 @@ export function ProductCard({
                 type="button"
                 onClick={() => setQuickView(true)}
                 aria-label={`Quick view ${product.name}`}
-                className="grid size-10 shrink-0 place-items-center rounded-full border border-line text-forest transition hover:border-forest/30 hover:bg-forest/5 sm:hidden"
+                className="grid size-10 shrink-0 place-items-center rounded-full border border-champagne/40 text-forest transition hover:bg-soft-gold/30 sm:hidden"
               >
                 <Eye className="size-4" aria-hidden="true" />
               </button>

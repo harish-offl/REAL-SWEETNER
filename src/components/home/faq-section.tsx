@@ -11,7 +11,7 @@ export function FaqSection() {
       <Container className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
         <Reveal>
           <Eyebrow>Good to know</Eyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2rem,3.6vw,3.1rem)] font-semibold leading-[1.04] tracking-[-0.02em] text-forest text-balance">
+          <h2 className="mt-4 font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.04] tracking-[-0.02em] text-forest text-balance">
             Frequently Asked Questions
           </h2>
           <p className="mt-4 max-w-md text-[15px] leading-7 text-muted">
@@ -26,7 +26,7 @@ export function FaqSection() {
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
           <div className="mt-8 rounded-2xl border border-line bg-sage/50 p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-moss">
+            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-forest-light">
               Still curious?
             </p>
             <p className="mt-1.5 text-sm text-ink/75">

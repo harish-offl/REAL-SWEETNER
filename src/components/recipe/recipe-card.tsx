@@ -23,7 +23,7 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
         <div
           className="absolute inset-0"
           style={{
-            background: `linear-gradient(150deg, ${recipe.accent} 0%, color-mix(in srgb, ${recipe.accent} 55%, #0e2a1c) 100%)`,
+            background: `linear-gradient(150deg, ${recipe.accent} 0%, color-mix(in srgb, ${recipe.accent} 55%, #102B1E) 100%)`,
           }}
         />
         <div
@@ -34,13 +34,13 @@ export function RecipeCard({ recipe }: { recipe: Recipe }) {
           aria-hidden="true"
           className="absolute -right-10 -top-10 size-40 rounded-full bg-white/10 transition group-hover:bg-white/20"
         />
-        <span className="absolute left-4 top-4 rounded-full bg-white/15 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-cream backdrop-blur">
+        <span className="absolute left-4 top-4 rounded-full bg-white/15 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.16em] text-ivory backdrop-blur">
           {recipe.category}
         </span>
-        <span className="absolute bottom-4 left-4 grid size-12 place-items-center rounded-2xl bg-white/15 text-cream backdrop-blur">
+        <span className="absolute bottom-4 left-4 grid size-12 place-items-center rounded-2xl bg-white/15 text-ivory backdrop-blur">
           <Icon name={categoryIcon[recipe.category] ?? "ChefHat"} className="size-6" />
         </span>
-        <span className="absolute bottom-4 right-4 rounded-full bg-cream/95 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-forest">
+        <span className="absolute bottom-4 right-4 rounded-full bg-ivory/95 px-3 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-forest">
           {recipe.difficulty}
         </span>
       </Link>

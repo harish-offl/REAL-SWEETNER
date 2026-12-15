@@ -19,7 +19,7 @@ import { discountPercent, formatINR } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
 import type { Product } from "@/lib/types";
 
-const galleryTints = ["#f8f5eb", "#eef4e6", "#f0ece0"];
+const galleryTints = ["#F8F6EF", "#DDE7D8", "#E7D5A6"];
 
 export function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
   const { addToCart, toggleWishlist, isWishlisted } = useStore();
@@ -69,7 +69,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
                   key={tint}
                 />
                 {product.badge ? (
-                  <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-forest shadow-sm backdrop-blur">
+                  <span className="absolute left-4 top-4 rounded-full bg-sage px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-forest backdrop-blur">
                     {product.badge}
                   </span>
                 ) : null}
@@ -79,10 +79,10 @@ export function ProductDetail({ product, related }: { product: Product; related:
                   aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
                   aria-pressed={wishlisted}
                   className={`absolute right-4 top-4 grid size-10 place-items-center rounded-full shadow-sm backdrop-blur transition ${
-                    wishlisted ? "bg-forest text-lime" : "bg-white/90 text-forest hover:bg-white"
+                    wishlisted ? "bg-forest text-champagne" : "bg-white/90 text-forest hover:bg-white"
                   }`}
                 >
-                  <Heart className={`size-4 ${wishlisted ? "fill-lime" : ""}`} aria-hidden="true" />
+                  <Heart className={`size-4 ${wishlisted ? "fill-champagne" : ""}`} aria-hidden="true" />
                 </button>
               </div>
 
@@ -95,7 +95,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
                     aria-label={`View packaging angle ${index + 1}`}
                     aria-pressed={tint === index}
                     className={`overflow-hidden rounded-2xl ring-1 transition ${
-                      tint === index ? "ring-forest" : "ring-line hover:ring-forest/40"
+                      tint === index ? "ring-champagne" : "ring-line hover:ring-champagne/40"
                     }`}
                     style={{ backgroundColor: color }}
                   >
@@ -121,7 +121,7 @@ export function ProductDetail({ product, related }: { product: Product; related:
               <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-moss">
                 {product.category} · {product.format}
               </p>
-              <h1 className="mt-2 font-display text-[clamp(2rem,4vw,3.1rem)] font-semibold leading-[1.04] tracking-[-0.02em] text-forest">
+              <h1 className="mt-2 font-sans text-[clamp(2rem,4vw,3.1rem)] font-bold leading-[1.04] tracking-[-0.02em] text-forest">
                 {product.name}
               </h1>
 

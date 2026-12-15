@@ -16,6 +16,13 @@ import {
   Sparkles,
   Sun,
   UtensilsCrossed,
+  Heart,
+  Scale,
+  Toothbrush,
+  Droplet,
+  Plus,
+  Minus,
+  ChevronRight,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 
@@ -37,6 +44,13 @@ const icons: Record<string, LucideIcon> = {
   Sparkles,
   Sun,
   UtensilsCrossed,
+  Heart,
+  Scale,
+  Toothbrush,
+  Droplet,
+  Plus,
+  Minus,
+  ChevronRight,
 };
 
 export function Icon({ name, className }: { name: string; className?: string }) {

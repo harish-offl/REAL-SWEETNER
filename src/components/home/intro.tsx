@@ -16,7 +16,7 @@ export function Intro() {
       <Container className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
         <Reveal className="max-w-xl">
           <Eyebrow>Our approach</Eyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3.4rem)] font-semibold leading-[1.03] tracking-[-0.02em] text-forest text-balance">
+          <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3.4rem)] leading-[1.03] tracking-[-0.02em] text-forest text-balance">
             Discover a New Kind of Sweetness
           </h2>
           <p className="mt-5 text-[15px] leading-7 text-muted">
@@ -47,7 +47,7 @@ export function Intro() {
             aria-hidden="true"
             className="absolute -left-6 -top-6 -z-10 size-28 rounded-full border border-dashed border-forest/15"
           />
-          <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-forest-dark shadow-soft">
+          <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-forest shadow-soft">
             <Image
               src="/images/botanical-launch.jpg"
               alt="Real Sweetner natural sweetener ingredients in a warm, botanical setting"
@@ -55,16 +55,16 @@ export function Intro() {
               sizes="(min-width: 1024px) 44vw, 90vw"
               className="object-cover"
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-forest-dark/70 via-transparent to-forest-dark/10" />
+            <div className="absolute inset-0 bg-gradient-to-t from-forest/70 via-transparent to-forest/10" />
             <div className="absolute bottom-4 left-4 right-4 flex items-center gap-3 rounded-2xl border border-white/20 bg-white/12 px-4 py-3 backdrop-blur-md">
-              <span className="grid size-9 place-items-center rounded-full bg-lime text-forest">
+              <span className="grid size-9 place-items-center rounded-full bg-champagne text-forest">
                 <Leaf className="size-4" aria-hidden="true" />
               </span>
               <div>
                 <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-cream/70">
                   At the heart of it
                 </p>
-                <p className="font-display text-sm font-semibold text-cream">
+                <p className="font-display text-sm text-cream">
                   Natural, everyday sweetness
                 </p>
               </div>

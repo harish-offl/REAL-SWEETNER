@@ -46,25 +46,25 @@ const columns = [
 
 export function Footer() {
   return (
-    <footer className="relative overflow-hidden bg-forest-dark text-cream">
+    <footer className="relative overflow-hidden bg-forest text-ivory">
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-forest-light/40 blur-3xl"
+        className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-forest-light/30 blur-3xl"
       />
       <Container className="relative py-14 sm:py-16">
         <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
           <div>
             <Logo tone="light" />
-            <p className="mt-5 max-w-sm text-sm leading-7 text-cream/65">
+            <p className="mt-5 max-w-sm text-sm leading-7 text-sage/90">
               Thoughtfully crafted natural sweetness for everyday moments — in
               your cup, your kitchen and your routine.
             </p>
 
             <div className="mt-6">
-              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-lime">
+              <p className="text-[10px] font-bold uppercase tracking-[0.24em] text-champagne">
                 Join the sweetness list
               </p>
-              <p className="mt-1.5 text-xs text-cream/55">
+              <p className="mt-1.5 text-xs text-sage/70">
                 New products, recipes and small-batch updates.
               </p>
               <div className="mt-3 max-w-sm">
@@ -80,7 +80,7 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   aria-label={label}
-                  className="grid size-10 place-items-center rounded-full border border-cream/15 text-cream/75 transition hover:border-lime/50 hover:text-lime"
+                  className="grid size-10 place-items-center rounded-full border border-champagne/25 text-sage transition hover:border-champagne/60 hover:text-champagne"
                 >
                   <Icon className="size-4" />
                 </a>
@@ -91,7 +91,7 @@ export function Footer() {
           <div className="grid gap-8 sm:grid-cols-3">
             {columns.map((column) => (
               <nav key={column.title} aria-label={column.title}>
-                <h3 className="text-[10px] font-bold uppercase tracking-[0.24em] text-lime">
+                <h3 className="text-[10px] font-bold uppercase tracking-[0.24em] text-white">
                   {column.title}
                 </h3>
                 <ul className="mt-4 grid gap-2.5">
@@ -99,7 +99,7 @@ export function Footer() {
                     <li key={`${column.title}-${link.href}-${link.label}`}>
                       <Link
                         href={link.href}
-                        className="text-sm text-cream/65 transition hover:text-cream"
+                        className="text-sm text-sage/90 transition hover:text-champagne"
                       >
                         {link.label}
                       </Link>
@@ -111,32 +111,32 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 grid gap-4 border-t border-cream/12 pt-7 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="mt-12 grid gap-4 border-t border-champagne/20 pt-7 sm:grid-cols-2 lg:grid-cols-4">
           <a
             href={`mailto:${siteConfig.email}`}
-            className="flex items-center gap-2.5 text-sm text-cream/65 transition hover:text-cream"
+            className="flex items-center gap-2.5 text-sm text-sage/90 transition hover:text-champagne"
           >
-            <Mail className="size-4 text-lime" aria-hidden="true" />
+            <Mail className="size-4 text-champagne" aria-hidden="true" />
             {siteConfig.email}
           </a>
           <a
             href={`tel:${siteConfig.phone.replace(/\s/g, "")}`}
-            className="flex items-center gap-2.5 text-sm text-cream/65 transition hover:text-cream"
+            className="flex items-center gap-2.5 text-sm text-sage/90 transition hover:text-champagne"
           >
-            <Phone className="size-4 text-lime" aria-hidden="true" />
+            <Phone className="size-4 text-champagne" aria-hidden="true" />
             {siteConfig.phone}
           </a>
-          <p className="flex items-center gap-2.5 text-sm text-cream/65">
-            <MapPin className="size-4 text-lime" aria-hidden="true" />
+          <p className="flex items-center gap-2.5 text-sm text-sage/90">
+            <MapPin className="size-4 text-champagne" aria-hidden="true" />
             {siteConfig.address.line2}, {siteConfig.address.country}
           </p>
           <a
             href={`https://wa.me/${siteConfig.whatsapp}`}
             target="_blank"
             rel="noreferrer"
-            className="flex items-center gap-2.5 text-sm text-cream/65 transition hover:text-cream"
+            className="flex items-center gap-2.5 text-sm text-sage/90 transition hover:text-champagne"
           >
-            <span className="grid size-4 place-items-center text-lime" aria-hidden="true">
+            <span className="grid size-4 place-items-center text-champagne" aria-hidden="true">
               <svg viewBox="0 0 24 24" className="size-4" fill="currentColor">
                 <path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.1 14.3c-.2.6-1.2 1.2-1.7 1.2-.4 0-1 .1-3.2-.9-2.6-1.2-4.2-4-4.3-4.2-.1-.2-1-1.4-1-2.6 0-1.2.6-1.8.9-2.1.2-.2.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .5l-.4.5c-.1.2-.3.3-.1.6.1.2.6 1 1.3 1.6.8.7 1.5 1 1.7 1.1.2.1.4.1.6-.1l.7-.9c.2-.2.3-.2.6-.1l1.8.9c.2.1.4.2.4.3.1.2.1.7-.1 1.2Z" />
               </svg>
@@ -145,25 +145,25 @@ export function Footer() {
           </a>
         </div>
 
-        <div className="mt-8 flex flex-col gap-4 border-t border-cream/12 pt-7 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-[11px] text-cream/45">
+        <div className="mt-8 flex flex-col gap-4 border-t border-champagne/20 pt-7 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-[11px] text-sage/60">
             © {new Date().getFullYear()} Real Sweetner. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[10px] uppercase tracking-[0.18em] text-cream/40">
+            <span className="text-[10px] uppercase tracking-[0.18em] text-sage/50">
               Secure payments
             </span>
             {["UPI", "Visa", "Mastercard", "RuPay", "COD"].map((method) => (
               <span
                 key={method}
-                className="rounded-md border border-cream/15 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-cream/60"
+                className="rounded-md border border-champagne/25 px-2 py-1 text-[9px] font-bold uppercase tracking-wider text-sage/70"
               >
                 {method}
               </span>
             ))}
           </div>
         </div>
-        <p className="mt-5 text-[10px] leading-relaxed text-cream/30">
+        <p className="mt-5 text-[10px] leading-relaxed text-sage/40">
           Product information is provided for general guidance only. Always refer
           to the pack label for the complete ingredient and nutrition statement.
         </p>

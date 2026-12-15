@@ -11,7 +11,7 @@ export function Container({
   children: ReactNode;
 }) {
   return (
-    <div className={`mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10 ${className ?? ""}`}>
+    <div className={`mx-auto w-full max-w-7xl min-w-0 px-4 sm:px-8 lg:px-10 ${className ?? ""}`}>
       {children}
     </div>
   );
@@ -21,16 +21,16 @@ type ButtonVariant = "primary" | "secondary" | "lime" | "ghost" | "dark";
 type ButtonSize = "sm" | "md" | "lg";
 
 const buttonBase =
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition duration-300 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition duration-300 disabled:cursor-not-allowed disabled:opacity-50";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-forest text-white shadow-button hover:-translate-y-0.5 hover:bg-forest-dark",
+    "bg-forest text-white shadow-button hover:-translate-y-0.5 hover:bg-forest-light",
   secondary:
-    "border border-forest/20 bg-transparent text-forest hover:border-forest/40 hover:bg-forest/5",
-  lime: "bg-lime text-forest hover:-translate-y-0.5 hover:bg-lime-soft",
-  ghost: "text-forest hover:bg-forest/5",
-  dark: "bg-forest-dark text-cream hover:-translate-y-0.5 hover:bg-forest",
+    "border border-champagne bg-transparent text-forest hover:border-forest-light hover:bg-soft-gold/30",
+  lime: "bg-champagne text-forest hover:-translate-y-0.5 hover:bg-soft-gold",
+  ghost: "text-forest hover:bg-sage/60",
+  dark: "bg-forest text-ivory hover:-translate-y-0.5 hover:bg-forest-light",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
@@ -84,12 +84,12 @@ export function Eyebrow({
   return (
     <span
       className={`inline-flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-[0.26em] sm:text-[11px] ${
-        tone === "light" ? "text-lime-soft" : "text-moss"
+        tone === "light" ? "text-champagne" : "text-moss"
       } ${className ?? ""}`}
     >
       <span
         aria-hidden="true"
-        className={`h-px w-6 ${tone === "light" ? "bg-lime/60" : "bg-moss/50"}`}
+        className={`h-px w-6 ${tone === "light" ? "bg-champagne/60" : "bg-moss/40"}`}
       />
       {children}
     </span>
@@ -117,8 +117,8 @@ export function SectionHeading({
     >
       {eyebrow ? <Eyebrow tone={tone}>{eyebrow}</Eyebrow> : null}
       <h2
-        className={`mt-4 font-display text-[clamp(1.9rem,3.6vw,3.15rem)] font-semibold leading-[1.04] tracking-[-0.02em] text-balance ${
-          tone === "light" ? "text-cream" : "text-forest"
+        className={`mt-4 font-display text-[clamp(1.9rem,3.6vw,3.15rem)] leading-[1.04] tracking-[-0.02em] text-balance ${
+          tone === "light" ? "text-white" : "text-forest"
         }`}
       >
         {title}
@@ -126,7 +126,7 @@ export function SectionHeading({
       {description ? (
         <p
           className={`mt-4 text-[15px] leading-7 ${
-            tone === "light" ? "text-cream/70" : "text-muted"
+            tone === "light" ? "text-sage" : "text-muted"
           }`}
         >
           {description}
@@ -184,7 +184,7 @@ export function Price({
   const compareClass = size === "lg" ? "text-base" : "text-xs";
   return (
     <span className={`flex flex-wrap items-baseline gap-2 ${className ?? ""}`}>
-      <span className={`font-display font-semibold text-forest ${priceClass}`}>
+      <span className={`font-sans font-bold text-forest ${priceClass}`}>
         {formatINR(price)}
       </span>
       {percent ? (
@@ -192,7 +192,7 @@ export function Price({
           <span className={`text-muted line-through ${compareClass}`}>
             {formatINR(compareAtPrice!)}
           </span>
-          <span className="rounded-full bg-lime/60 px-2 py-0.5 text-[10px] font-bold text-forest">
+          <span className="rounded-full bg-sage px-2 py-0.5 text-[10px] font-bold text-forest">
             {percent}% off
           </span>
         </>

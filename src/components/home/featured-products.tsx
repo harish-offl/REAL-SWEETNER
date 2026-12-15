@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ProductCard } from "@/components/product/product-card";
 import { Reveal } from "@/components/reveal";
 import { Button, Container, SectionHeading } from "@/components/ui/ui";
-import { featuredProducts } from "@/lib/data/products";
+import { products } from "@/lib/data/products";
 
 export function FeaturedProducts() {
   return (
@@ -14,7 +14,7 @@ export function FeaturedProducts() {
             <SectionHeading
               eyebrow="The collection"
               title="Discover Our Sweet Collection"
-              description="Explore thoughtfully crafted sweetness for your everyday needs."
+              description="Two clean, easy formats for your cup, your kitchen, and every day."
             />
           </Reveal>
           <Reveal delay={0.1}>
@@ -31,8 +31,8 @@ export function FeaturedProducts() {
           </Reveal>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {featuredProducts.map((product, index) => (
+        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-2">
+          {products.slice(0, 2).map((product, index) => (
             <ProductCard key={product.id} product={product} index={index} />
           ))}
         </div>
