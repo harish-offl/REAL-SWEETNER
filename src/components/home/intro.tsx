@@ -52,6 +52,8 @@ export function Intro() {
               src="/images/botanical-launch.jpg"
               alt="Real Sweetner natural sweetener ingredients in a warm, botanical setting"
               fill
+              priority
+              quality={85}
               sizes="(min-width: 1024px) 44vw, 90vw"
               className="object-cover"
             />

@@ -4,10 +4,7 @@ import "./globals.css";
 import { StoreProvider } from "@/components/providers/store";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { CartDrawer } from "@/components/layout/cart-drawer";
-import { SearchOverlay } from "@/components/layout/search-overlay";
-import { MobileMenu } from "@/components/layout/mobile-menu";
-import { Toaster } from "@/components/layout/toaster";
+import { LazyOverlays } from "@/components/lazy-overlays";
 import { ClientLayout } from "./client-layout";
 import { siteConfig } from "@/lib/site";
 
@@ -107,10 +104,7 @@ export default function RootLayout({
             <ClientLayout>{children}</ClientLayout>
           </main>
           <Footer />
-          <CartDrawer />
-          <SearchOverlay />
-          <MobileMenu />
-          <Toaster />
+          <LazyOverlays />
         </StoreProvider>
         </div>
         <noscript>

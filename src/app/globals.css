@@ -48,58 +48,9 @@
   --shadow-button: 0 18px 36px -22px rgba(23, 61, 43, 0.45);
   --shadow-card: 0 1px 2px rgba(23, 61, 43, 0.04), 0 20px 40px -30px rgba(23, 61, 43, 0.2);
 
-  --animate-pulse-ring: pulse-ring 3.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  --animate-pulse-ring-delayed: pulse-ring 3.6s cubic-bezier(0.22, 1, 0.36, 1) 1.4s infinite;
-  --animate-float-y: float-y 8s ease-in-out infinite;
-  --animate-shimmer: shimmer 4s ease-in-out infinite;
-  --animate-sway: sway 9s ease-in-out infinite;
   --animate-marquee: marquee 34s linear infinite;
 
   --radius-4xl: 2rem;
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.72);
-    opacity: 0.5;
-  }
-  70% {
-    opacity: 0;
-  }
-  100% {
-    transform: scale(1.9);
-    opacity: 0;
-  }
-}
-
-@keyframes float-y {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    transform: translateX(-120%);
-  }
-  60%,
-  100% {
-    transform: translateX(360%);
-  }
-}
-
-@keyframes sway {
-  0%,
-  100% {
-    transform: rotate(-2.5deg);
-  }
-  50% {
-    transform: rotate(2.5deg);
-  }
 }
 
 @keyframes marquee {
@@ -221,6 +172,10 @@
     select,
     textarea {
       font-size: 16px;
+    }
+
+    .animate-marquee {
+      animation: none !important;
     }
   }
 
