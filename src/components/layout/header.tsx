@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Heart, Menu, Search, ShoppingBag, UserRound } from "lucide-react";
+import { Heart, Menu, Package, ShoppingBag, Sliders, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import PillNav from "@/components/ui/pill-nav";
@@ -70,7 +70,7 @@ function IconButton({
 export function Header() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
-  const { cartCount, wishlist, openSearch, openCart, openMenu } = useStore();
+  const { cartCount, wishlist, openCart, openMenu } = useStore();
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 12);
@@ -118,12 +118,15 @@ export function Header() {
           </div>
 
           <div className="flex items-center gap-x-1 sm:gap-x-1.5 lg:gap-x-2">
-            <IconButton label="Search products" onClick={openSearch}>
-              <Search className="size-[19px]" strokeWidth={1.8} aria-hidden="true" />
-            </IconButton>
             <span className="hidden sm:contents">
               <IconButton label="Wishlist" href="/wishlist" count={wishlist.length}>
                 <Heart className="size-[19px]" strokeWidth={1.8} aria-hidden="true" />
+              </IconButton>
+              <IconButton label="Orders" href="/orders">
+                <Package className="size-[19px]" strokeWidth={1.8} aria-hidden="true" />
+              </IconButton>
+              <IconButton label="Admin dashboard" href="/admin">
+                <Sliders className="size-[19px]" strokeWidth={1.8} aria-hidden="true" />
               </IconButton>
               <IconButton label="My account" href="/account">
                 <UserRound className="size-[19px]" strokeWidth={1.8} aria-hidden="true" />
