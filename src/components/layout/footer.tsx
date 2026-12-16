@@ -2,7 +2,6 @@ import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Container } from "@/components/ui/ui";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
-import { DeveloperCredit } from "@/components/layout/developer-credit";
 import { footerNav, siteConfig } from "@/lib/site";
 
 function InstagramGlyph({ className }: { className?: string }) {
@@ -166,8 +165,6 @@ export function Footer() {
           Product information is provided for general guidance only. Always refer
           to the pack label for the complete ingredient and nutrition statement.
         </p>
-
-        <DeveloperCredit />
       </Container>
     </footer>
   );
