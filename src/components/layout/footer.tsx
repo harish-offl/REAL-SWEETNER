@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { Logo } from "@/components/logo";
 import { Container } from "@/components/ui/ui";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { footerNav, siteConfig } from "@/lib/site";
@@ -51,11 +50,10 @@ export function Footer() {
         aria-hidden="true"
         className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-forest-light/30 blur-3xl"
       />
-      <Container className="relative py-14 sm:py-16">
-        <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
-          <div>
-            <Logo tone="light" />
-            <p className="mt-5 max-w-sm text-sm leading-7 text-sage/90">
+        <Container className="relative py-14 sm:py-16">
+          <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
+            <div>
+              <p className="mt-5 max-w-sm text-sm leading-7 text-sage/90">
               Thoughtfully crafted natural sweetness for everyday moments — in
               your cup, your kitchen and your routine.
             </p>

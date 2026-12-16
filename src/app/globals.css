@@ -22,8 +22,26 @@
   --color-charcoal: #252922;     /* Deep Charcoal — alias */
   --color-amber: #C8A96A;        /* Champagne Gold — ratings */
 
-  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-dm-serif-display), ui-serif, Georgia, serif;
+  --font-display: var(--font-primary);
+  --font-body: var(--font-primary);
+  --font-sans: var(--font-primary);
+
+  /* Bricolage Grotesque — organic curves meets geometric structure */
+  --font-weight-light: 300;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.05em;
+  --tracking-wider: 0.1em;
+  --tracking-widest: 0.15em;
+
+  --leading-relaxed: 1.6;
+  --leading-normal: 1.5;
+  --leading-tight: 1.35;
 
   --shadow-soft: 0 32px 80px -46px rgba(23, 61, 43, 0.32);
   --shadow-lift: 0 24px 60px -36px rgba(23, 61, 43, 0.26);
@@ -110,11 +128,48 @@
   }
 }
 
+@utility font-light {
+  font-weight: var(--font-weight-light);
+}
+
+@utility font-regular {
+  font-weight: var(--font-weight-regular);
+}
+
+@utility font-medium {
+  font-weight: var(--font-weight-medium);
+}
+
+@utility font-semibold {
+  font-weight: var(--font-weight-semibold);
+}
+
+@utility font-bold {
+  font-weight: var(--font-weight-bold);
+}
+
+@utility tracking-organic {
+  letter-spacing: var(--tracking-wide);
+}
+
+@utility tracking-geometric {
+  letter-spacing: var(--tracking-tight);
+}
+
+@utility leading-botanic {
+  line-height: var(--leading-relaxed);
+}
+
+@utility leading-architectural {
+  line-height: var(--leading-tight);
+}
+
 @layer base {
   *,
   *::before,
   *::after {
     box-sizing: border-box;
+    font-family: var(--font-primary);
   }
 
   html {
@@ -131,6 +186,19 @@
     text-rendering: optimizeLegibility;
     min-width: 320px;
     overflow-x: hidden;
+  }
+
+  .grainient-background {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.34;
+  }
+
+  .site-content {
+    position: relative;
+    z-index: 0;
   }
 
   img,

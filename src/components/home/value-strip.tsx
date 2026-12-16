@@ -5,24 +5,22 @@ import { brandValues } from "@/lib/data/content";
 
 export function ValueStrip() {
   return (
-    <section aria-label="Brand values" className="border-y border-line bg-ivory/80">
-      <Container className="grid grid-cols-2 divide-line sm:grid-cols-4 sm:divide-x">
+    <section aria-label="Brand values" className="bg-ivory/60">
+      <Container className="grid grid-cols-2 sm:grid-cols-4 gap-6 sm:gap-8">
         {brandValues.map((value, index) => (
           <Reveal
             key={value.title}
             delay={index * 0.05}
-            className={`flex items-center gap-3 py-5 sm:justify-center sm:px-4 sm:py-7 ${
-              index < 2 ? "border-b border-line sm:border-b-0" : ""
-            } ${index % 2 === 1 ? "border-l border-line pl-3 sm:border-l-0 sm:pl-0" : ""}`}
+            className="flex items-center gap-4 py-8 sm:py-10 px-4 sm:px-6 rounded-2xl bg-white/50 backdrop-blur-sm border border-white/60 transition-all duration-300 hover:bg-white/70 hover:border-white/80 hover:shadow-soft"
           >
-            <span className="grid size-10 shrink-0 place-items-center rounded-full bg-sage text-forest-light">
-              <Icon name={value.icon} className="size-[18px]" />
-            </span>
+            <div className="grid size-14 shrink-0 place-items-center rounded-full bg-sage/20 text-forest shadow-[0_8px_24px_rgba(46,107,69,0.12)]">
+              <Icon name={value.icon} className="size-6 text-forest-light" />
+            </div>
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-forest">
+              <p className="font-display text-sm font-semibold tracking-geometric text-forest">
                 {value.title}
               </p>
-              <p className="mt-0.5 hidden text-[11px] leading-snug text-muted sm:block">
+              <p className="mt-1.5 text-[12px] leading-snug text-muted/80 sm:text-base">
                 {value.description}
               </p>
             </div>

@@ -1,6 +1,9 @@
+"use client";
+
 import Link from "next/link";
 import { Star } from "lucide-react";
 import type { ComponentProps, ReactNode } from "react";
+import { Reveal } from "@/components/reveal";
 import { discountPercent, formatINR } from "@/lib/format";
 
 export function Container({
@@ -83,7 +86,7 @@ export function Eyebrow({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-[0.26em] sm:text-[11px] ${
+      className={`inline-flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-organic sm:text-[11px] ${
         tone === "light" ? "text-champagne" : "text-moss"
       } ${className ?? ""}`}
     >
@@ -116,16 +119,18 @@ export function SectionHeading({
       className={`${align === "center" ? "mx-auto max-w-2xl text-center" : "max-w-2xl"} ${className ?? ""}`}
     >
       {eyebrow ? <Eyebrow tone={tone}>{eyebrow}</Eyebrow> : null}
-      <h2
-        className={`mt-4 font-display text-[clamp(1.9rem,3.6vw,3.15rem)] leading-[1.04] tracking-[-0.02em] text-balance ${
-          tone === "light" ? "text-white" : "text-forest"
-        }`}
-      >
-        {title}
-      </h2>
+      <Reveal variant="line" delay={0.05}>
+        <h2
+          className={`mt-4 font-display text-[clamp(1.9rem,3.6vw,3.15rem)] leading-[1.04] tracking-geometric text-balance ${
+            tone === "light" ? "text-white" : "text-forest"
+          }`}
+        >
+          {title}
+        </h2>
+      </Reveal>
       {description ? (
         <p
-          className={`mt-4 text-[15px] leading-7 ${
+          className={`mt-4 font-sans text-[15px] leading-botanic ${
             tone === "light" ? "text-sage" : "text-muted"
           }`}
         >

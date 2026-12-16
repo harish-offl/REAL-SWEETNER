@@ -14,9 +14,8 @@ import {
 } from "lucide-react";
 import { useEffect } from "react";
 import { useStore } from "@/components/providers/store";
-import { Logo } from "@/components/logo";
-import { mainNav, footerNav, siteConfig } from "@/lib/site";
 import { useBodyLock } from "@/lib/use-body-lock";
+import { mainNav, footerNav, siteConfig } from "@/lib/site";
 
 export function MobileMenu() {
   const { menuOpen, closeMenu, wishlist, cartCount, openSearch } = useStore();
@@ -58,7 +57,6 @@ export function MobileMenu() {
             className="absolute right-0 top-0 flex h-full w-[calc(100%-1rem)] max-w-sm flex-col bg-cream shadow-2xl sm:w-[86%]"
           >
             <div className="flex items-center justify-between border-b border-line px-5 py-4">
-              <Logo />
               <button
                 type="button"
                 onClick={closeMenu}

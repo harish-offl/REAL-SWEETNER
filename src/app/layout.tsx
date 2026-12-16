@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { DM_Serif_Display, Manrope } from "next/font/google";
+import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/providers/store";
 import { Header } from "@/components/layout/header";
@@ -8,18 +8,13 @@ import { CartDrawer } from "@/components/layout/cart-drawer";
 import { SearchOverlay } from "@/components/layout/search-overlay";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { Toaster } from "@/components/layout/toaster";
+import { ClientLayout } from "./client-layout";
 import { siteConfig } from "@/lib/site";
 
-const manrope = Manrope({
+const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ["latin"],
-  variable: "--font-manrope",
-  display: "swap",
-});
-
-const dmSerifDisplay = DM_Serif_Display({
-  subsets: ["latin"],
-  variable: "--font-dm-serif-display",
-  weight: ["400"],
+  variable: "--font-primary",
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
 });
 
@@ -92,13 +87,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${manrope.variable} ${dmSerifDisplay.variable}`}>
+    <html lang="en" className={`${bricolageGrotesque.variable}`}>
       <body className="min-h-dvh bg-ivory font-sans text-ink antialiased">
         <script
           type="application/ld+json"
           suppressHydrationWarning
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
+        <div className="site-content">
         <StoreProvider>
           <a
             href="#main"
@@ -108,7 +104,7 @@ export default function RootLayout({
           </a>
           <Header />
           <main id="main" className="min-h-[60vh]">
-            {children}
+            <ClientLayout>{children}</ClientLayout>
           </main>
           <Footer />
           <CartDrawer />
@@ -116,6 +112,7 @@ export default function RootLayout({
           <MobileMenu />
           <Toaster />
         </StoreProvider>
+        </div>
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>
         </noscript>
