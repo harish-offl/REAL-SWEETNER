@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { Leaf, Sparkles, Sprout } from "lucide-react";
+import { FileText, Sparkles, Sprout } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
 import { ValueStrip } from "@/components/home/value-strip";
 import { Benefits } from "@/components/home/benefits";
@@ -9,10 +9,12 @@ import { FinalCta } from "@/components/home/final-cta";
 import { Reveal } from "@/components/reveal";
 import { Button, Container, Eyebrow } from "@/components/ui/ui";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: "Our Story",
   description:
-    "Learn about Real Sweetner — a modern natural sweetener brand built around thoughtful product development, quality and everyday convenience.",
+    "Learn about Real Sweetener — a sweetener brand built around thoughtful product development, clear information and everyday convenience.",
   alternates: { canonical: "/about" },
 };
 
@@ -23,9 +25,9 @@ const principles = [
     text: "Every format begins with a simple question: how can everyday sweetness feel more considered?",
   },
   {
-    icon: Leaf,
-    title: "Keep it natural",
-    text: "We focus on fruit-based sweetness and clean, straightforward formats.",
+    icon: FileText,
+    title: "Be clear about what's inside",
+    text: "We publish product details only after they have been verified, and we say so when information is still pending.",
   },
   {
     icon: Sparkles,
@@ -40,7 +42,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="Our story"
         title="A Thoughtful Approach to Everyday Sweetness"
-        description="Real Sweetner was created for people who want to rethink the way sweetness shows up in their daily lives — without giving up the small pleasures."
+        description="Real Sweetener was created for people who want to rethink the way sweetness shows up in their daily lives — without giving up the small pleasures."
         breadcrumbs={[{ label: "Our Story" }]}
       />
 
@@ -50,7 +52,7 @@ export default function AboutPage() {
             <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-forest-dark shadow-soft">
               <Image
                 src="/images/botanical-stage.jpg"
-                alt="A botanical setting with natural ingredients"
+                alt="A botanical setting with Real Sweetener packaging"
                 fill
                 sizes="(min-width: 1024px) 46vw, 92vw"
                 className="object-cover"
@@ -78,9 +80,9 @@ export default function AboutPage() {
                 intentional way to enjoy them.
               </p>
               <p>
-                Real Sweetner brings together thoughtful product development, a focus on
-                quality and a belief that everyday products should be simple to use and
-                honest about what is inside.
+                Real Sweetener brings together thoughtful product development, a focus
+                on quality and a belief that everyday products should be simple to use
+                and clear about what is inside.
               </p>
               <p>
                 We are building slowly and carefully — adding formats, sharing recipes
@@ -92,7 +94,7 @@ export default function AboutPage() {
                 Explore the collection
               </Button>
               <Button href="/quality" variant="secondary" size="md">
-                Our quality approach
+                Quality &amp; transparency
               </Button>
             </div>
           </Reveal>

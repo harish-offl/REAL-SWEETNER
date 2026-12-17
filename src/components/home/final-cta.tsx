@@ -1,12 +1,14 @@
-import { ArrowRight, Leaf } from "lucide-react";
+import { ArrowRight, Droplets } from "lucide-react";
 import { ProductVisual } from "@/components/ui/product-visual";
 import { Reveal } from "@/components/reveal";
 import { Button, Container, Eyebrow } from "@/components/ui/ui";
 import { getProductBySlug } from "@/lib/data/products";
+import { formatINR } from "@/lib/format";
+import { siteConfig } from "@/lib/site";
 
 export function FinalCta() {
-  const drops = getProductBySlug("monk-fruit-drops");
-  const powder = getProductBySlug("monk-fruit-sweetener-powder");
+  const drops = getProductBySlug("sweetener-drops");
+  const powder = getProductBySlug("sweetener-powder");
   const sachets = getProductBySlug("everyday-sweetener-sachets");
   const featured = [drops, powder, sachets].filter(Boolean);
 
@@ -31,12 +33,12 @@ export function FinalCta() {
                   Make Every Sweet Moment Count.
                 </h2>
                 <p className="mt-4 max-w-lg text-[15px] leading-7 text-sage">
-                  Discover Real Sweetner and explore a thoughtful approach to
+                  Discover Real Sweetener and explore a thoughtful approach to
                   everyday sweetness — in your cup, your kitchen and beyond.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <Button href="/shop" variant="lime" size="lg">
-                    Shop Real Sweetner
+                    Shop Real Sweetener
                     <ArrowRight className="size-3.5" aria-hidden="true" />
                   </Button>
                   <Button
@@ -50,10 +52,10 @@ export function FinalCta() {
                 </div>
                 <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-bold uppercase tracking-[0.16em] text-sage/80">
                   <span className="inline-flex items-center gap-1.5">
-                    <Leaf className="size-3.5 text-champagne" aria-hidden="true" /> Natural
-                    sweetener
+                    <Droplets className="size-3.5 text-champagne" aria-hidden="true" /> Drops,
+                    powder &amp; sachets
                   </span>
-                  <span>Free shipping over ₹799</span>
+                  <span>Free shipping over {formatINR(siteConfig.shipping.freeThreshold)}</span>
                   <span>Easy 7-day returns</span>
                 </div>
               </div>

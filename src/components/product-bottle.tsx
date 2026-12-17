@@ -283,7 +283,7 @@ export function ProductBottle({ className }: ProductBottleProps) {
         fontWeight="700"
         letterSpacing="2.6"
       >
-        REAL SWEETNER
+        REAL SWEETENER
       </text>
       <path d="M170 356H250" stroke="#B7E84F" strokeOpacity="0.5" strokeWidth="1" />
 
@@ -297,7 +297,7 @@ export function ProductBottle({ className }: ProductBottleProps) {
         fontWeight="600"
         letterSpacing="0.6"
       >
-        MONK FRUIT
+        SWEETENER
       </text>
       <text
         x="210"
@@ -322,7 +322,7 @@ export function ProductBottle({ className }: ProductBottleProps) {
         fontWeight="700"
         letterSpacing="2.1"
       >
-        NATURAL SWEETENER
+        PACK LABEL
       </text>
 
       <rect x="166" y="441" width="88" height="18" rx="9" fill="#B7E84F" />
@@ -336,7 +336,7 @@ export function ProductBottle({ className }: ProductBottleProps) {
         fontWeight="800"
         letterSpacing="1.7"
       >
-        ZERO SUGAR
+        10 ML
       </text>
 
       <text
@@ -349,7 +349,7 @@ export function ProductBottle({ className }: ProductBottleProps) {
         fontWeight="600"
         letterSpacing="1.9"
       >
-        NATURALLY SWEET
+        NET QUANTITY
       </text>
     </svg>
   );

@@ -3,9 +3,12 @@ import { ArrowRight } from "lucide-react";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { Reveal } from "@/components/reveal";
 import { Container, Eyebrow } from "@/components/ui/ui";
-import { faqs } from "@/lib/data/content";
+import { getPublicCompliance } from "@/lib/server/public-data";
 
 export function FaqSection() {
+  const { faqs } = getPublicCompliance();
+  const featuredFaqs = faqs.slice(0, 6);
+
   return (
     <section className="py-16 sm:py-24">
       <Container className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
@@ -42,7 +45,14 @@ export function FaqSection() {
         </Reveal>
 
         <Reveal delay={0.1}>
-          <FaqAccordion items={faqs.slice(0, 6)} />
+          {featuredFaqs.length > 0 ? (
+            <FaqAccordion items={featuredFaqs} />
+          ) : (
+            <div className="rounded-3xl border border-dashed border-sand bg-white p-8 text-sm leading-7 text-muted">
+              Published answers will appear here as they are approved. For anything
+              else, please contact our support team.
+            </div>
+          )}
         </Reveal>
       </Container>
     </section>

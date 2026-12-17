@@ -1,19 +1,12 @@
-"use client";
-
-import { ArrowLeft, ArrowRight, Quote } from "lucide-react";
-import { useRef } from "react";
+import Link from "next/link";
+import { ArrowRight, Leaf, MessagesSquare } from "lucide-react";
 import { Reveal } from "@/components/reveal";
-import { Container, DemoNote, SectionHeading, Stars } from "@/components/ui/ui";
-import { testimonials } from "@/lib/data/content";
+import { Container, SectionHeading, Stars } from "@/components/ui/ui";
+import { getPublicCompliance } from "@/lib/server/public-data";
+import { formatDate } from "@/lib/format";
 
 export function Testimonials() {
-  const trackRef = useRef<HTMLDivElement>(null);
-
-  const scrollBy = (direction: number) => {
-    const node = trackRef.current;
-    if (!node) return;
-    node.scrollBy({ left: direction * node.clientWidth * 0.85, behavior: "smooth" });
-  };
+  const { reviews } = getPublicCompliance();
 
   return (
     <section className="py-16 sm:py-24">
@@ -21,70 +14,104 @@ export function Testimonials() {
         <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <Reveal>
             <SectionHeading
-              eyebrow="Kind words"
-              title="Sweet Words From Our Customers"
-              description="The little moments where a thoughtful sweetness made a difference."
+              eyebrow="Customer reviews"
+              title="Real Sweetness, Honestly Shared"
+              description="We are building Real Sweetener one thoughtful product at a time. Your feedback helps us grow."
+              align="center"
             />
           </Reveal>
-          <Reveal delay={0.1} className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => scrollBy(-1)}
-              aria-label="Previous testimonials"
-              className="grid size-10 place-items-center rounded-full border border-forest/20 bg-white text-forest transition hover:border-forest/40"
-            >
-              <ArrowLeft className="size-4" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              onClick={() => scrollBy(1)}
-              aria-label="Next testimonials"
-              className="grid size-10 place-items-center rounded-full border border-forest/20 bg-white text-forest transition hover:border-forest/40"
-            >
-              <ArrowRight className="size-4" aria-hidden="true" />
-            </button>
-          </Reveal>
         </div>
 
-        <div
-          ref={trackRef}
-          className="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:-mx-0 lg:px-0"
-        >
-          {testimonials.map((testimonial) => (
-            <article
-              key={testimonial.id}
-              className="flex min-w-[86%] snap-start flex-col rounded-3xl border border-line bg-white p-6 sm:min-w-[48%] lg:min-w-[calc(33.333%-0.75rem)] sm:p-7"
-            >
-              <div className="flex items-center justify-between">
-                <Quote className="size-7 text-champagne" aria-hidden="true" />
-                <span className="rounded-full border border-dashed border-sand px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.14em] text-muted">
-                  Illustrative
-                </span>
-              </div>
-              <p className="mt-4 flex-1 text-sm leading-7 text-ink/80">
-                “{testimonial.quote}”
-              </p>
-              <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
-                <span className="grid size-10 place-items-center rounded-full bg-sage font-display text-sm text-forest">
-                  {testimonial.name.charAt(0)}
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-sm font-semibold text-forest">{testimonial.name}</p>
-                  <p className="text-[11px] text-muted">
-                    {testimonial.location} · {testimonial.product}
-                  </p>
+        {reviews.length > 0 ? (
+          <div className="no-scrollbar -mx-5 mt-10 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:mx-0 lg:px-0">
+            {reviews.map((review) => (
+              <article
+                key={review.id}
+                className="flex min-w-[86%] snap-start flex-col rounded-3xl border border-line bg-white p-6 sm:min-w-[48%] lg:min-w-[calc(33.333%-0.75rem)] sm:p-7"
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <Stars rating={review.rating} />
+                  {review.verifiedPurchase ? (
+                    <span className="rounded-full border border-forest/20 bg-sage px-2.5 py-1 text-[8px] font-bold uppercase tracking-[0.14em] text-forest">
+                      Verified purchase
+                    </span>
+                  ) : null}
                 </div>
-                <Stars rating={testimonial.rating} size={12} />
-              </div>
-            </article>
-          ))}
-        </div>
+                <p className="mt-4 flex-1 text-sm leading-7 text-ink/80">
+                  “{review.description}”
+                </p>
+                <div className="mt-5 flex items-center gap-3 border-t border-line pt-4">
+                  <span className="grid size-10 place-items-center rounded-full bg-sage font-display text-sm text-forest">
+                    {review.customerName.charAt(0)}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold text-forest">
+                      {review.customerName}
+                    </p>
+                    <p className="text-[11px] text-muted">
+                      {review.productPurchased}
+                      {review.reviewDate ? ` · ${formatDate(review.reviewDate)}` : ""}
+                    </p>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        ) : (
+          <Reveal delay={0.05} className="mt-10">
+            <div className="mx-auto flex max-w-2xl flex-col items-center rounded-3xl border border-dashed border-sand bg-white px-6 py-10 text-center">
+              <span className="grid size-12 place-items-center rounded-full bg-sage text-forest">
+                <MessagesSquare className="size-5" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 font-display text-xl font-semibold text-forest">
+                Customer reviews are published after approval
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                We do not show sample or illustrative reviews. Approved reviews from
+                real customers will appear here once they are available.
+              </p>
+            </div>
+          </Reveal>
+        )}
 
-        <div className="mt-5">
-          <DemoNote>
-            Reviews shown here are illustrative placeholders for layout. Replace
-            them with verified customer feedback before launch.
-          </DemoNote>
+        <div className="mt-12 rounded-3xl border border-line bg-white p-6 sm:p-8">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="rounded-2xl bg-sage/50 p-6">
+              <h3 className="font-display text-lg font-semibold text-forest">
+                Share your experience
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                Tried Real Sweetener? We would love to hear your honest thoughts.
+                Contact our team to submit your feedback.
+              </p>
+              <Link
+                href="/contact"
+                className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-forest underline-offset-4 hover:underline"
+              >
+                Contact support <ArrowRight className="size-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="rounded-2xl bg-cream p-6">
+              <h3 className="font-display text-lg font-semibold text-forest">
+                How reviews work
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-muted">
+                We publish customer reviews only after review and approval. Sample
+                or illustrative reviews are never shown.
+              </p>
+            </div>
+            <div className="rounded-2xl bg-forest p-6 text-ivory">
+              <span className="grid size-11 place-items-center rounded-full bg-champagne text-forest mb-4">
+                <Leaf className="size-5" aria-hidden="true" />
+              </span>
+              <h3 className="font-display text-lg font-semibold">
+                Join our community
+              </h3>
+              <p className="mt-2 text-sm leading-6 text-sage/90">
+                Sign up for updates on new products, recipes and store announcements.
+              </p>
+            </div>
+          </div>
         </div>
       </Container>
     </section>

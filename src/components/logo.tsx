@@ -1,57 +1,52 @@
+import Image from "next/image";
 import Link from "next/link";
 
-export function LogoMark({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={`relative inline-flex shrink-0 items-center justify-center overflow-hidden rounded-[30%] bg-gradient-to-br from-forest-light via-forest to-forest-dark ring-1 ring-inset ring-champagne/30 ${className ?? ""}`}
-    >
-      <svg viewBox="0 0 32 32" className="size-[60%]" fill="none">
-        <path
-          d="M25.2 6.8C15.6 6.8 9 11.4 8.2 23.8c9.6 0 16.2-4.6 17-17Z"
-          fill="#F8F6EF"
-        />
-        <path
-          d="M10.4 24.6C13 18.8 17 15.2 22 12.6"
-          stroke="#A8C94A"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </svg>
-    </span>
-  );
-}
+const LOGO_WIDTH = 1144;
+const LOGO_HEIGHT = 665;
 
 export function Logo({
   className,
-  tone = "dark",
+  priority = false,
 }: {
   className?: string;
-  tone?: "dark" | "light";
+  priority?: boolean;
 }) {
   return (
     <Link
       href="/"
-      aria-label="Real Sweetner — home"
-      className={`group inline-flex items-center gap-2.5 rounded-2xl sm:gap-3 ${className ?? ""}`}
+      aria-label="Real Sweetener — home"
+      className="group inline-flex shrink-0 items-center rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-champagne focus-visible:ring-offset-2 focus-visible:ring-offset-ivory"
     >
-      <LogoMark className="size-9 drop-shadow-sm transition-transform duration-300 group-hover:scale-[1.04] sm:size-10" />
-      <span className="flex flex-col leading-none">
-        <span
-          className={`whitespace-nowrap font-display text-[15px] font-semibold tracking-[-0.01em] sm:text-[18px] ${
-            tone === "light" ? "text-ivory" : "text-forest"
-          }`}
-        >
-          Real Sweetner
-        </span>
-        <span
-          className={`mt-1 whitespace-nowrap text-[7px] font-bold uppercase tracking-[0.24em] sm:text-[8px] sm:tracking-[0.3em] ${
-            tone === "light" ? "text-ivory/60" : "text-muted"
-          }`}
-        >
-          Natural Sweetener
-        </span>
-      </span>
+      <Image
+        src="/images/real-sweetener-logo.png"
+        alt="Real Sweetener"
+        width={LOGO_WIDTH}
+        height={LOGO_HEIGHT}
+        priority={priority}
+        sizes="(min-width: 640px) 100px, 84px"
+        className={`${className ?? "h-12"} w-auto object-contain transition-transform duration-300 group-hover:scale-[1.03]`}
+      />
+    </Link>
+  );
+}
+
+export function LogoTile({ className }: { className?: string }) {
+  return (
+    <Link
+      href="/"
+      aria-label="Real Sweetener — home"
+      className={`group inline-flex shrink-0 overflow-hidden rounded-2xl shadow-lift outline-none ring-1 ring-champagne/30 transition-transform duration-300 hover:scale-[1.02] focus-visible:ring-2 focus-visible:ring-champagne focus-visible:ring-offset-2 focus-visible:ring-offset-forest ${
+        className ?? "size-28"
+      }`}
+    >
+      <Image
+        src="/images/real-sweetener-logo-tile.png"
+        alt="Real Sweetener"
+        width={1024}
+        height={1024}
+        sizes="128px"
+        className="size-full object-cover"
+      />
     </Link>
   );
 }

@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/ui";
 
 export const metadata: Metadata = {
   title: "Track Your Order",
-  description: "Check the status of your Real Sweetner order.",
+  description: "Check the status of your Real Sweetener order.",
   alternates: { canonical: "/track-order" },
   robots: { index: false, follow: true },
 };

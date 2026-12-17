@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Container } from "@/components/ui/ui";
+import { LogoTile } from "@/components/logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
 import { footerNav, siteConfig } from "@/lib/site";
 
@@ -53,9 +54,11 @@ export function Footer() {
         <Container className="relative py-14 sm:py-16">
           <div className="grid gap-12 lg:grid-cols-[1.4fr_2fr]">
             <div>
-              <p className="mt-5 max-w-sm text-sm leading-7 text-sage/90">
-              Thoughtfully crafted natural sweetness for everyday moments — in
-              your cup, your kitchen and your routine.
+              <LogoTile className="size-28 sm:size-32" />
+
+              <p className="mt-6 max-w-sm text-sm leading-7 text-sage/90">
+              Drops, powder and sachets for tea, coffee, breakfast and baking —
+              with clear product information shared as it is verified.
             </p>
 
             <div className="mt-6">
@@ -63,7 +66,7 @@ export function Footer() {
                 Join the sweetness list
               </p>
               <p className="mt-1.5 text-xs text-sage/70">
-                New products, recipes and small-batch updates.
+                New products, recipes and store updates.
               </p>
               <div className="mt-3 max-w-sm">
                 <NewsletterForm />
@@ -145,7 +148,7 @@ export function Footer() {
 
         <div className="mt-8 flex flex-col gap-4 border-t border-champagne/20 pt-7 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-[11px] text-sage/60">
-            © {new Date().getFullYear()} Real Sweetner. All rights reserved.
+            © {new Date().getFullYear()} Real Sweetener. All rights reserved.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-[10px] uppercase tracking-[0.18em] text-sage/50">

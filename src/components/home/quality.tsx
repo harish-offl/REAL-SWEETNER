@@ -1,11 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight, FileText, Lock } from "lucide-react";
+import { ArrowUpRight, FileText } from "lucide-react";
 import { Reveal } from "@/components/reveal";
-import { Container, DemoNote, SectionHeading } from "@/components/ui/ui";
+import { Container, SectionHeading } from "@/components/ui/ui";
 import { Icon } from "@/components/ui/icon";
-import { certifications, qualityCards } from "@/lib/data/content";
+import { qualityCards } from "@/lib/data/content";
+import { formatDate } from "@/lib/format";
+import { getPublicCompliance } from "@/lib/server/public-data";
 
 export function Quality({ showCertificates = true }: { showCertificates?: boolean }) {
+  const { licence, certifications } = getPublicCompliance();
+
   return (
     <section className="bg-sage py-16 sm:py-24">
       <Container>
@@ -13,7 +17,7 @@ export function Quality({ showCertificates = true }: { showCertificates?: boolea
           <SectionHeading
             eyebrow="Quality & transparency"
             title="Quality You Can Trust"
-            description="At Real Sweetner, quality and transparency are essential to the products we create."
+            description="At Real Sweetener, quality and transparency guide how we share product details and documentation."
             align="center"
           />
         </Reveal>
@@ -39,58 +43,122 @@ export function Quality({ showCertificates = true }: { showCertificates?: boolea
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <Reveal>
                 <h3 className="font-display text-2xl text-forest sm:text-3xl">
-                  Certificate Gallery
+                  Licence &amp; Documentation
                 </h3>
                 <p className="mt-1.5 max-w-xl text-sm leading-6 text-muted">
                   We publish only documentation that has been issued and verified.
+                  Nothing is displayed until it has been confirmed.
                 </p>
               </Reveal>
               <Reveal delay={0.08}>
                 <Link
-                  href="/contact"
+                  href="/quality"
                   className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-forest underline-offset-4 hover:underline"
                 >
-                  Request a document <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                  Full quality &amp; transparency{" "}
+                  <ArrowUpRight className="size-3.5" aria-hidden="true" />
                 </Link>
               </Reveal>
             </div>
 
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {certifications.map((certificate, index) => (
-                <Reveal key={certificate.id} delay={Math.min(index * 0.05, 0.2)}>
-                  <article className="flex h-full flex-col rounded-3xl border border-line bg-white p-5">
-                    <div className="flex aspect-[4/3] items-center justify-center rounded-2xl border border-dashed border-sand bg-cream">
-                      <span className="flex flex-col items-center gap-2 text-muted">
-                        <FileText className="size-7" aria-hidden="true" />
-                        <span className="text-[9px] font-bold uppercase tracking-[0.16em]">
-                          Document pending
-                        </span>
-                      </span>
+            {licence ? (
+              <div className="mt-6 rounded-3xl border border-line bg-white p-6">
+                <h4 className="font-display text-lg font-semibold text-forest">
+                  FSSAI Licence
+                </h4>
+                <dl className="mt-3 grid gap-2 sm:grid-cols-2">
+                  <div className="flex items-center justify-between border-b border-line pb-2 text-sm">
+                    <dt className="text-muted">Licence number</dt>
+                    <dd className="font-semibold text-forest">{licence.licenceNumber}</dd>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-line pb-2 text-sm">
+                    <dt className="text-muted">Licence holder</dt>
+                    <dd className="font-semibold text-forest">{licence.licenceHolder}</dd>
+                  </div>
+                  <div className="flex items-center justify-between border-b border-line pb-2 text-sm">
+                    <dt className="text-muted">Category</dt>
+                    <dd className="font-semibold text-forest">{licence.licenceCategory}</dd>
+                  </div>
+                  {licence.validityTo ? (
+                    <div className="flex items-center justify-between border-b border-line pb-2 text-sm">
+                      <dt className="text-muted">Valid to</dt>
+                      <dd className="font-semibold text-forest">
+                        {formatDate(licence.validityTo)}
+                      </dd>
                     </div>
-                    <h4 className="mt-4 text-sm font-semibold text-forest">
-                      {certificate.title}
-                    </h4>
-                    <p className="mt-1 text-[11px] text-muted">
-                      {certificate.authority}
-                    </p>
-                    <p className="mt-0.5 text-[11px] text-muted">
-                      {certificate.product}
-                    </p>
-                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-sage px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-forest">
-                      <Lock className="size-3" aria-hidden="true" /> Awaiting publication
-                    </span>
-                  </article>
-                </Reveal>
-              ))}
-            </div>
+                  ) : null}
+                </dl>
+                {licence.documentUrl ? (
+                  <a
+                    href={`/api/documents/${encodeURIComponent(licence.documentUrl)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-forest px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white"
+                  >
+                    <FileText className="size-3.5" aria-hidden="true" /> View licence
+                    document
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
 
-            <div className="mt-5">
-              <DemoNote>
-                No certificates, laboratory reports or certifications are displayed
-                until they have been supplied and verified by the Real Sweetner team.
-                Add real documents in the admin dashboard before launch.
-              </DemoNote>
-            </div>
+            {certifications.length > 0 ? (
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {certifications.map((certificate, index) => (
+                  <Reveal key={certificate.id} delay={Math.min(index * 0.05, 0.2)}>
+                    <article className="flex h-full flex-col rounded-3xl border border-line bg-white p-5">
+                      <div className="flex aspect-[4/3] items-center justify-center rounded-2xl border border-dashed border-sand bg-cream">
+                        <span className="flex flex-col items-center gap-2 text-muted">
+                          <FileText className="size-7" aria-hidden="true" />
+                          <span className="text-[9px] font-bold uppercase tracking-[0.16em]">
+                            Verified document
+                          </span>
+                        </span>
+                      </div>
+                      <h4 className="mt-4 text-sm font-semibold text-forest">
+                        {certificate.title}
+                      </h4>
+                      {certificate.authority ? (
+                        <p className="mt-1 text-[11px] text-muted">
+                          {certificate.authority}
+                        </p>
+                      ) : null}
+                      {certificate.product ? (
+                        <p className="mt-0.5 text-[11px] text-muted">
+                          {certificate.product}
+                        </p>
+                      ) : null}
+                      {certificate.expiryDate ? (
+                        <p className="mt-1 text-[11px] text-muted">
+                          Valid to {formatDate(certificate.expiryDate)}
+                        </p>
+                      ) : null}
+                      {certificate.documentUrl ? (
+                        <a
+                          href={`/api/documents/${encodeURIComponent(certificate.documentUrl)}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-3 inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                        >
+                          View document
+                        </a>
+                      ) : null}
+                    </article>
+                  </Reveal>
+                ))}
+              </div>
+            ) : null}
+
+            {!licence && certifications.length === 0 ? (
+              <div className="mt-6 rounded-3xl border border-dashed border-forest/20 bg-white/80 p-6">
+                <p className="text-sm leading-7 text-muted">
+                  Verified licence and certification documents have not been
+                  published yet. Until they are confirmed, no licence number or
+                  certification claim is shown on this site. For product
+                  information, always refer to the pack label or contact our team.
+                </p>
+              </div>
+            ) : null}
           </div>
         ) : null}
       </Container>

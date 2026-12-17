@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/layout/legal-page";
 export const metadata: Metadata = {
   title: "Shipping Policy",
   description:
-    "Shipping timelines, charges and delivery information for Real Sweetner orders across India.",
+    "Shipping timelines, charges and delivery information for Real Sweetener orders across India.",
   alternates: { canonical: "/shipping" },
 };
 

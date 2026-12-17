@@ -7,14 +7,13 @@ import { products, productCategories } from "@/lib/data/products";
 import { formatINR } from "@/lib/format";
 import type { ProductCategory } from "@/lib/types";
 
-type SortKey = "featured" | "price-asc" | "price-desc" | "newest" | "best";
+type SortKey = "featured" | "price-asc" | "price-desc" | "newest";
 
 const sortOptions: { value: SortKey; label: string }[] = [
   { value: "featured", label: "Featured" },
   { value: "price-asc", label: "Price: low to high" },
   { value: "price-desc", label: "Price: high to low" },
   { value: "newest", label: "Newest" },
-  { value: "best", label: "Best selling" },
 ];
 
 const priceBands = [
@@ -84,13 +83,6 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
         break;
       case "newest":
         list.sort((a, b) => Number(b.isNew ?? false) - Number(a.isNew ?? false));
-        break;
-      case "best":
-        list.sort(
-          (a, b) =>
-            Number(b.bestseller ?? false) - Number(a.bestseller ?? false) ||
-            (b.rating ?? 0) - (a.rating ?? 0),
-        );
         break;
       default:
         list.sort(

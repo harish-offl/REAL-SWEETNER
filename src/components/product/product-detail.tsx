@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   Check,
+  ClipboardCheck,
   Heart,
-  Leaf,
   RotateCcw,
   ShieldCheck,
   Truck,
@@ -14,28 +14,57 @@ import {
 import { useState } from "react";
 import { useStore } from "@/components/providers/store";
 import { ProductVisual } from "@/components/ui/product-visual";
-import { Button, DemoNote, Price, Stars } from "@/components/ui/ui";
-import { discountPercent, formatINR } from "@/lib/format";
+import { Button, Price } from "@/components/ui/ui";
+import { discountPercent, formatINR, formatDate } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
-import type { Product } from "@/lib/types";
+import type { Product, ProductCompliance } from "@/lib/types";
 
 const galleryTints = ["#F8F6EF", "#DDE7D8", "#E7D5A6"];
 
-export function ProductDetail({ product, related }: { product: Product; related: Product[] }) {
+const tabItems = [
+  "Overview",
+  "Ingredients & Composition",
+  "How to use",
+  "Specifications",
+] as const;
+
+type TabItem = (typeof tabItems)[number];
+
+function InfoRow({ label, value }: { label: string; value: string | null }) {
+  return (
+    <div className="flex flex-col gap-1 border-b border-line py-2.5 last:border-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+      <dt className="shrink-0 text-[10px] font-bold uppercase tracking-[0.12em] text-muted sm:pt-0.5">
+        {label}
+      </dt>
+      <dd className="whitespace-pre-line text-sm leading-6 text-forest sm:text-right">
+        {value && value.trim() ? value : "Refer to the pack label"}
+      </dd>
+    </div>
+  );
+}
+
+export function ProductDetail({
+  product,
+  related,
+  compliance,
+}: {
+  product: Product;
+  related: Product[];
+  compliance: ProductCompliance;
+}) {
   const { addToCart, toggleWishlist, isWishlisted } = useStore();
   const router = useRouter();
   const [variantId, setVariantId] = useState<string | undefined>(product.variants?.[0]?.id);
   const [quantity, setQuantity] = useState(1);
   const [tint, setTint] = useState(0);
-  const [tab, setTab] = useState("Overview");
+  const [tab, setTab] = useState<TabItem>("Overview");
 
   const variant = product.variants?.find((item) => item.id === variantId);
   const price = variant?.price ?? product.price;
   const compareAt = variant?.compareAtPrice ?? product.compareAtPrice;
   const saved = discountPercent(price, compareAt);
   const wishlisted = isWishlisted(product.id);
-
-  const tabs = ["Overview", "Ingredients", "How to use", "Specifications"];
+  const verified = compliance.verificationStatus === "VERIFIED";
 
   const buyNow = () => {
     addToCart(product.id, quantity, variantId);
@@ -68,11 +97,6 @@ export function ProductDetail({ product, related }: { product: Product; related:
                   className="aspect-square w-full transition-transform duration-700 group-hover:scale-[1.04]"
                   key={tint}
                 />
-                {product.badge ? (
-                  <span className="absolute left-4 top-4 rounded-full bg-sage px-3 py-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-forest backdrop-blur">
-                    {product.badge}
-                  </span>
-                ) : null}
                 <button
                   type="button"
                   onClick={() => toggleWishlist(product.id)}
@@ -109,12 +133,10 @@ export function ProductDetail({ product, related }: { product: Product; related:
                 ))}
               </div>
 
-              <div className="mt-3">
-                <DemoNote>
-                  Packaging images are temporary placeholders. Replace them with final
-                  product photography in the admin dashboard.
-                </DemoNote>
-              </div>
+              <p className="mt-3 rounded-xl border border-dashed border-sand bg-white px-3 py-2 text-[11px] leading-relaxed text-muted">
+                Packaging shown is a digital illustration. Actual pack design and label
+                information may differ; always refer to the physical pack label.
+              </p>
             </div>
 
             <div>
@@ -124,18 +146,6 @@ export function ProductDetail({ product, related }: { product: Product; related:
               <h1 className="mt-2 font-sans text-[clamp(2rem,4vw,3.1rem)] font-bold leading-[1.04] tracking-[-0.02em] text-forest">
                 {product.name}
               </h1>
-
-              {product.rating ? (
-                <div className="mt-3 flex flex-wrap items-center gap-2.5">
-                  <Stars rating={product.rating} />
-                  <span className="text-xs font-semibold text-forest">
-                    {product.rating.toFixed(1)}
-                  </span>
-                  <span className="text-xs text-muted">
-                    ({product.reviewCount} reviews)
-                  </span>
-                </div>
-              ) : null}
 
               <div className="mt-5">
                 <Price price={price} compareAtPrice={compareAt} size="lg" />
@@ -246,16 +256,13 @@ export function ProductDetail({ product, related }: { product: Product; related:
                 ))}
               </div>
 
-              <div className="mt-4 flex items-center gap-2 text-[11px] text-muted">
-                <Leaf className="size-3.5 text-moss" aria-hidden="true" />
-                {product.tagline}
-              </div>
+              <p className="mt-4 text-[11px] text-muted">{product.tagline}</p>
             </div>
           </div>
 
           <div className="mt-14 rounded-[2rem] border border-line bg-white p-5 sm:p-8">
             <div className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line pb-3">
-              {tabs.map((item) => (
+              {tabItems.map((item) => (
                 <button
                   key={item}
                   type="button"
@@ -279,56 +286,133 @@ export function ProductDetail({ product, related }: { product: Product; related:
                       About this product
                     </h2>
                     <p className="mt-2 text-sm leading-7 text-muted">{product.description}</p>
-                    <p className="mt-3 text-sm leading-7 text-muted">{product.storage}</p>
+                    <p className="mt-3 text-sm leading-7 text-muted">
+                      {verified && compliance.storageInstructions
+                        ? compliance.storageInstructions
+                        : product.storage}
+                    </p>
+                    <div className="mt-5 rounded-2xl bg-cream p-5">
+                      <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+                        Highlights
+                      </h3>
+                      <ul className="mt-3 grid gap-2">
+                        {product.highlights.map((highlight) => (
+                          <li
+                            key={highlight}
+                            className="flex items-center gap-2.5 text-sm text-ink/80"
+                          >
+                            <Check className="size-3.5 text-moss" aria-hidden="true" />
+                            {highlight}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   </div>
                   <div className="rounded-2xl bg-cream p-5">
                     <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
-                      Why you&apos;ll love it
+                      Product details
                     </h3>
-                    <ul className="mt-3 grid gap-2">
-                      {product.highlights.map((highlight) => (
-                        <li
-                          key={highlight}
-                          className="flex items-center gap-2.5 text-sm text-ink/80"
-                        >
-                          <Check className="size-3.5 text-moss" aria-hidden="true" />
-                          {highlight}
-                        </li>
-                      ))}
-                    </ul>
+                    <dl className="mt-3">
+                      <InfoRow label="Format" value={product.format} />
+                      <InfoRow label="Net quantity" value={product.weight} />
+                      <InfoRow
+                        label="Serving size"
+                        value={verified ? compliance.servingSize : null}
+                      />
+                      <InfoRow
+                        label="Information status"
+                        value={verified ? "Verified" : "Pending verification"}
+                      />
+                      {verified && compliance.updatedAt ? (
+                        <InfoRow
+                          label="Last verified"
+                          value={formatDate(compliance.updatedAt)}
+                        />
+                      ) : null}
+                    </dl>
+                    <Link
+                      href="/quality#product-information"
+                      className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                    >
+                      How we verify information{" "}
+                      <ArrowRight className="size-3" aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
               ) : null}
 
-              {tab === "Ingredients" ? (
+              {tab === "Ingredients & Composition" ? (
                 <div className="grid gap-6 lg:grid-cols-2">
                   <div>
                     <h2 className="font-display text-xl font-semibold text-forest">
-                      Ingredients
+                      Ingredients &amp; Composition
                     </h2>
-                    <p className="mt-2 text-sm leading-7 text-muted">{product.ingredients}</p>
-                    <div className="mt-4">
-                      <DemoNote>
-                        For the complete, current ingredient statement, always refer to
-                        the pack label or contact our team.
-                      </DemoNote>
-                    </div>
+                    {verified ? (
+                      <dl className="mt-3">
+                        <InfoRow
+                          label="Ingredient statement"
+                          value={compliance.ingredientStatement}
+                        />
+                        <InfoRow
+                          label="Ingredient quantities"
+                          value={compliance.ingredientQuantities}
+                        />
+                        <InfoRow
+                          label="Purpose / function"
+                          value={compliance.ingredientFunction}
+                        />
+                        <InfoRow
+                          label="Allergen information"
+                          value={compliance.allergenInfo}
+                        />
+                        <InfoRow
+                          label="Additives / preservatives"
+                          value={compliance.additivesPreservatives}
+                        />
+                      </dl>
+                    ) : (
+                      <div className="mt-3 rounded-xl border border-dashed border-amber/40 bg-amber/10 p-4">
+                        <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-amber">
+                          <ClipboardCheck className="size-3.5" aria-hidden="true" />
+                          Information pending verification
+                        </p>
+                        <p className="mt-1.5 text-sm leading-6 text-ink/75">
+                          Verified ingredient information for this product is not yet
+                          published. Always refer to the pack label for the complete
+                          ingredient statement.
+                        </p>
+                      </div>
+                    )}
+                    <p className="mt-4 text-[11px] leading-relaxed text-muted">
+                      Ingredient details can change between pack sizes. For the
+                      complete, current statement, always refer to the pack label.
+                    </p>
                   </div>
                   <div className="rounded-2xl bg-cream p-5">
                     <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
                       Nutrition information
                     </h3>
-                    <dl className="mt-3 grid gap-2">
-                      {product.nutrition.map((item) => (
-                        <div
-                          key={item.label}
-                          className="flex items-center justify-between border-b border-line pb-2 text-sm"
-                        >
-                          <dt className="text-muted">{item.label}</dt>
-                          <dd className="font-semibold text-forest">{item.value}</dd>
-                        </div>
-                      ))}
-                    </dl>
+                    {verified && compliance.nutritionalInfo ? (
+                      <dl className="mt-3">
+                        <InfoRow
+                          label="Nutritional information"
+                          value={compliance.nutritionalInfo}
+                        />
+                        <InfoRow label="Serving size" value={compliance.servingSize} />
+                      </dl>
+                    ) : (
+                      <p className="mt-2 text-sm leading-7 text-muted">
+                        Nutrition information is pending verification. Please refer to
+                        the pack label for the complete nutrition panel.
+                      </p>
+                    )}
+                    <Link
+                      href="/quality#ingredients"
+                      className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                    >
+                      All product information{" "}
+                      <ArrowRight className="size-3" aria-hidden="true" />
+                    </Link>
                   </div>
                 </div>
               ) : null}
@@ -354,7 +438,11 @@ export function ProductDetail({ product, related }: { product: Product; related:
                     <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
                       Storage
                     </h3>
-                    <p className="mt-2 text-sm leading-7 text-muted">{product.storage}</p>
+                    <p className="mt-2 text-sm leading-7 text-muted">
+                      {verified && compliance.storageInstructions
+                        ? compliance.storageInstructions
+                        : product.storage}
+                    </p>
                   </div>
                 </div>
               ) : null}
@@ -365,33 +453,41 @@ export function ProductDetail({ product, related }: { product: Product; related:
                     <h2 className="font-display text-xl font-semibold text-forest">
                       Specifications
                     </h2>
-                    <dl className="mt-3 grid gap-2">
+                    <dl className="mt-3">
                       {product.specifications.map((item) => (
-                        <div
-                          key={item.label}
-                          className="flex items-center justify-between border-b border-line pb-2 text-sm"
-                        >
-                          <dt className="text-muted">{item.label}</dt>
-                          <dd className="font-semibold text-forest">{item.value}</dd>
-                        </div>
+                        <InfoRow key={item.label} label={item.label} value={item.value} />
                       ))}
                     </dl>
                   </div>
                   <div className="rounded-2xl bg-cream p-5">
                     <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
-                      Shipping & returns
+                      Shipping, returns &amp; support
                     </h3>
                     <p className="mt-2 text-sm leading-7 text-muted">
                       Orders ship across India within 1–2 business days. Free shipping
-                      over {formatINR(siteConfig.shipping.freeThreshold)}. Unopened products
-                      can be returned within 7 days of delivery.
+                      over {formatINR(siteConfig.shipping.freeThreshold)}. Unopened
+                      products can be returned within 7 days of delivery.
                     </p>
-                    <Link
-                      href="/shipping"
-                      className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
-                    >
-                      Shipping policy <ArrowRight className="size-3" aria-hidden="true" />
-                    </Link>
+                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                      <Link
+                        href="/shipping"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                      >
+                        Shipping policy <ArrowRight className="size-3" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href="/returns"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                      >
+                        Returns <ArrowRight className="size-3" aria-hidden="true" />
+                      </Link>
+                      <Link
+                        href="/contact"
+                        className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                      >
+                        Contact support <ArrowRight className="size-3" aria-hidden="true" />
+                      </Link>
+                    </div>
                   </div>
                 </div>
               ) : null}

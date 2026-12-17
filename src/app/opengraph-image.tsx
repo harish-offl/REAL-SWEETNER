@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Real Sweetner — natural sweetness for everyday moments";
+export const alt = "Real Sweetener — drops, powder and everyday sachets";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -72,7 +72,7 @@ export default function OpengraphImage() {
                 textTransform: "uppercase",
               }}
             >
-              Real Sweetner
+              Real Sweetener
             </span>
             <span
               style={{
@@ -83,7 +83,7 @@ export default function OpengraphImage() {
                 color: "#A8CF38",
               }}
             >
-              Natural Sweetener
+              Everyday Sweetener
             </span>
           </div>
         </div>
@@ -101,7 +101,7 @@ export default function OpengraphImage() {
               marginTop: 4,
             }}
           >
-            Naturally.
+            Every Day.
           </span>
           <span
             style={{
@@ -112,13 +112,12 @@ export default function OpengraphImage() {
               maxWidth: 720,
             }}
           >
-            A thoughtfully crafted sweetener for tea, coffee, baking and
-            everyday moments.
+            Drops, powder and sachets for tea, coffee, breakfast and baking.
           </span>
         </div>
 
         <div style={{ display: "flex", gap: 14 }}>
-          {["Monk Fruit", "Zero Added Sugar", "Small Batches"].map((label) => (
+          {["Drops", "Powder", "Sachets"].map((label) => (
             <div
               key={label}
               style={{

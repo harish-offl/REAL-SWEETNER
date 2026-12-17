@@ -14,7 +14,7 @@ export default function AdminPage() {
       <PageHero
         eyebrow="Store management"
         title="Admin Dashboard"
-        description="A demo management view for orders, inventory, customers and content."
+        description="Internal management for demo orders, inventory and verified compliance information."
         breadcrumbs={[{ label: "Admin" }]}
       />
       <section className="py-10 sm:py-14">

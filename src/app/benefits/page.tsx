@@ -4,9 +4,9 @@ import { Container } from "@/components/ui/ui";
 import { BenefitsGrid } from "@/components/benefits/benefits-grid";
 
 export const metadata: Metadata = {
-  title: "Benefits — Real Sweetner",
+  title: "Benefits & Everyday Use",
   description:
-    "Discover the health benefits of Real Sweetner monk fruit sweetener. Zero added sugar, low glycemic index, and natural sweetness for a healthier lifestyle.",
+    "See how Real Sweetener drops, powder and sachets fit into tea, coffee, breakfast, baking and everyday routines.",
   alternates: { canonical: "/benefits" },
 };
 
@@ -16,11 +16,11 @@ export default function BenefitsPage() {
       <Container>
         <div className="mx-auto max-w-3xl text-center">
           <h1 className="mb-4 font-display text-[clamp(2.4rem,4.6vw,3.6rem)] leading-[1.05] tracking-[-0.02em] text-forest text-balance">
-            Health Benefits
+            Benefits &amp; Everyday Use
           </h1>
           <p className="text-lg leading-8 text-muted sm:text-xl">
-            Real Sweetner offers a natural alternative to sugar with multiple
-            health benefits for your everyday wellness.
+            Practical formats for tea, coffee, breakfast, baking and everything in
+            between — with clear product information shared as it is verified.
           </p>
         </div>
 
@@ -28,19 +28,33 @@ export default function BenefitsPage() {
           <BenefitsGrid />
         </div>
 
-        <div className="relative mt-24 overflow-hidden rounded-[2.25rem] bg-forest px-8 py-12 text-ivory sm:px-12 sm:py-16">
+        <div className="mt-16 rounded-3xl border border-line bg-white p-6 text-center sm:p-8">
+          <p className="text-sm leading-7 text-muted">
+            Nutrition and ingredient details vary by product and format. We publish
+            verified information on each product page and on our{" "}
+            <Link
+              href="/quality"
+              className="font-semibold text-forest underline underline-offset-4"
+            >
+              Quality &amp; Transparency
+            </Link>{" "}
+            page. Always refer to the pack label for the complete, current
+            information.
+          </p>
+        </div>
+
+        <div className="relative mt-16 overflow-hidden rounded-[2.25rem] bg-forest px-8 py-12 text-ivory sm:px-12 sm:py-16">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -right-24 -top-24 size-72 rounded-full bg-forest-light/30 blur-3xl"
           />
           <div className="relative mx-auto max-w-3xl text-center">
             <h2 className="mb-6 font-display text-[clamp(2rem,3.6vw,3rem)] leading-[1.05] tracking-[-0.02em]">
-              Sweetness Without Compromise
+              Find Your Everyday Format
             </h2>
             <p className="text-lg leading-8 text-sage sm:text-xl">
-              Experience the natural sweetness of monk fruit with zero added
-              sugar, no artificial ingredients, and a commitment to your health
-              and wellbeing.
+              Drops for drinks, spoonable powder for recipes and pre-measured sachets
+              for when you are on the move.
             </p>
             <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:justify-center">
               <Link

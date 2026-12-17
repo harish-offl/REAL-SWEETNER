@@ -1,6 +1,14 @@
--- Real Sweetner — Supabase schema (integration starting point)
+-- Real Sweetener — Supabase schema (integration starting point)
 -- Run in the Supabase SQL editor. The storefront currently runs in demo mode
 -- using localStorage until these tables are wired into the app.
+--
+-- Compliance data is currently managed through the server-side JSON store
+-- (src/lib/server/compliance-store.ts, data/compliance.json + data/uploads/).
+-- The compliance tables below mirror that shape for a future Supabase migration.
+-- Public visibility is enforced by RLS: only VERIFIED / APPROVED records are
+-- readable by anonymous and customer roles; admins have full access via
+-- public.is_admin(). Documents should live in a private storage bucket and be
+-- served only through the application's document route after verification.
 
 create extension if not exists "pgcrypto";
 
@@ -135,6 +143,120 @@ create table if not exists public.coupons (
 );
 
 -- ---------------------------------------------------------------------------
+-- Compliance, transparency & trust
+-- ---------------------------------------------------------------------------
+create table if not exists public.fssai_licences (
+  id text primary key default 'f-1' check (id = 'f-1'),
+  licence_number text,
+  licence_holder text,
+  licence_category text,
+  validity_from date,
+  validity_to date,
+  status text not null default 'PENDING'
+    check (status in ('PENDING', 'UNDER_REVIEW', 'VERIFIED')),
+  document_url text,
+  uploaded_at timestamptz,
+  updated_at timestamptz not null default now(),
+  constraint fssai_licence_number_format check (
+    licence_number is null or licence_number ~ '^[0-9]{14}$'
+  )
+);
+
+create table if not exists public.certifications (
+  id uuid primary key default gen_random_uuid(),
+  title text not null,
+  authority text,
+  product text,
+  issue_date date,
+  expiry_date date,
+  status text not null default 'PENDING'
+    check (status in ('PENDING', 'UNDER_REVIEW', 'VERIFIED')),
+  document_url text,
+  uploaded_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.product_compliance (
+  product_id uuid primary key references public.products(id) on delete cascade,
+  ingredient_statement text,
+  ingredient_quantities text,
+  ingredient_function text,
+  allergen_info text,
+  additives_preservatives text,
+  serving_size text,
+  storage_instructions text,
+  manufacturer_details text,
+  nutritional_info text,
+  verification_status text not null default 'PENDING'
+    check (verification_status in ('PENDING', 'UNDER_REVIEW', 'VERIFIED')),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.customer_reviews (
+  id uuid primary key default gen_random_uuid(),
+  customer_name text not null,
+  product_purchased text not null,
+  description text not null,
+  rating integer not null check (rating between 1 and 5),
+  review_date date not null,
+  verified_purchase boolean not null default false,
+  status text not null default 'PENDING'
+    check (status in ('PENDING', 'APPROVED', 'REJECTED')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.faqs (
+  id uuid primary key default gen_random_uuid(),
+  question text not null,
+  answer text,
+  category text not null
+    check (category in ('Products', 'Usage', 'Orders', 'Shipping', 'Support')),
+  status text not null default 'PENDING'
+    check (status in ('PENDING', 'APPROVED', 'REJECTED')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.claim_audits (
+  id uuid primary key default gen_random_uuid(),
+  claim text not null,
+  location text,
+  supporting_document text,
+  status text not null default 'UNVERIFIED'
+    check (status in ('UNVERIFIED', 'UNDER_REVIEW', 'APPROVED_FOR_PUBLICATION', 'REJECTED')),
+  responsible_reviewer text,
+  approval_date date,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create table if not exists public.compliance_audit_logs (
+  id uuid primary key default gen_random_uuid(),
+  "timestamp" timestamptz not null default now(),
+  actor text not null,
+  action text not null,
+  section text not null
+    check (section in ('licence', 'certifications', 'reviews', 'faqs', 'claims', 'products')),
+  summary text not null
+);
+
+-- Admin check used by RLS policies.
+create or replace function public.is_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.profiles
+    where id = auth.uid() and role = 'admin'
+  );
+$$;
+
+-- ---------------------------------------------------------------------------
 -- Indexes
 -- ---------------------------------------------------------------------------
 create index if not exists orders_user_id_idx on public.orders(user_id);
@@ -142,6 +264,11 @@ create index if not exists orders_status_idx on public.orders(status);
 create index if not exists orders_created_at_idx on public.orders(created_at desc);
 create index if not exists order_items_order_id_idx on public.order_items(order_id);
 create index if not exists products_slug_idx on public.products(slug);
+create index if not exists certifications_status_idx on public.certifications(status);
+create index if not exists customer_reviews_status_idx on public.customer_reviews(status);
+create index if not exists faqs_status_idx on public.faqs(status);
+create index if not exists compliance_audit_logs_timestamp_idx
+  on public.compliance_audit_logs("timestamp" desc);
 
 -- ---------------------------------------------------------------------------
 -- Row Level Security
@@ -183,6 +310,100 @@ create policy "order items follow their order"
 -- Writes to newsletter/contact are done through the service role in API routes,
 -- so no public insert policies are defined here. Catalogue, order and coupon
 -- mutations should also go through server routes or an admin role check.
+
+-- ---------------------------------------------------------------------------
+-- Compliance RLS: public reads verified/approved records only; admins manage all
+-- ---------------------------------------------------------------------------
+alter table public.fssai_licences enable row level security;
+alter table public.certifications enable row level security;
+alter table public.product_compliance enable row level security;
+alter table public.customer_reviews enable row level security;
+alter table public.faqs enable row level security;
+alter table public.claim_audits enable row level security;
+alter table public.compliance_audit_logs enable row level security;
+
+create policy "verified licence is publicly readable"
+  on public.fssai_licences for select using (
+    status = 'VERIFIED'
+    and licence_number is not null
+    and licence_holder is not null
+    and licence_category is not null
+    and document_url is not null
+    and (validity_to is null or validity_to >= current_date)
+  );
+
+create policy "verified certifications are publicly readable"
+  on public.certifications for select using (
+    status = 'VERIFIED'
+    and authority is not null
+    and expiry_date is not null
+    and expiry_date >= current_date
+    and document_url is not null
+  );
+
+create policy "verified product compliance is publicly readable"
+  on public.product_compliance for select using (
+    verification_status = 'VERIFIED'
+    and ingredient_statement is not null and btrim(ingredient_statement) <> ''
+    and allergen_info is not null and btrim(allergen_info) <> ''
+    and additives_preservatives is not null and btrim(additives_preservatives) <> ''
+    and serving_size is not null and btrim(serving_size) <> ''
+    and storage_instructions is not null and btrim(storage_instructions) <> ''
+    and manufacturer_details is not null and btrim(manufacturer_details) <> ''
+    and nutritional_info is not null and btrim(nutritional_info) <> ''
+  );
+
+create policy "approved customer reviews are publicly readable"
+  on public.customer_reviews for select using (
+    status = 'APPROVED'
+    and customer_name is not null and btrim(customer_name) <> ''
+    and description is not null and btrim(description) <> ''
+  );
+
+create policy "approved faqs are publicly readable"
+  on public.faqs for select using (
+    status = 'APPROVED'
+    and answer is not null and btrim(answer) <> ''
+  );
+
+-- Claim audits and audit logs are internal-only (no public policies).
+create policy "admins manage fssai licences"
+  on public.fssai_licences for all
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "admins manage certifications"
+  on public.certifications for all
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "admins manage product compliance"
+  on public.product_compliance for all
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "admins manage customer reviews"
+  on public.customer_reviews for all
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "admins manage faqs"
+  on public.faqs for all
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "admins manage claim audits"
+  on public.claim_audits for all
+  using (public.is_admin()) with check (public.is_admin());
+
+create policy "admins read compliance audit logs"
+  on public.compliance_audit_logs for select
+  using (public.is_admin());
+
+create policy "admins append compliance audit logs"
+  on public.compliance_audit_logs for insert
+  with check (public.is_admin());
+
+-- Storage (apply separately in the Supabase dashboard or migrations):
+-- create a PRIVATE bucket named "compliance-documents"; do not add public read
+-- policies. Uploads go through server-side admin routes using the service role
+-- and are served to visitors only after verification via the app's document
+-- route. Expired or unverified files must never be exposed.
 
 -- ---------------------------------------------------------------------------
 -- Seed coupons (match src/lib/data/content.ts)

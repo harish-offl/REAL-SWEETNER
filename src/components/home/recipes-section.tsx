@@ -14,7 +14,7 @@ export function RecipesSection() {
             <SectionHeading
               eyebrow="Recipes & lifestyle"
               title="Made for Your Favourite Recipes"
-              description="Explore delicious everyday ideas and discover new ways to bring Real Sweetner into your kitchen."
+              description="Explore everyday recipe ideas and discover new ways to bring Real Sweetener into your kitchen."
             />
           </Reveal>
           <Reveal delay={0.1}>

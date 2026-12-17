@@ -12,10 +12,12 @@ import { Quality } from "@/components/home/quality";
 import { FaqSection } from "@/components/home/faq-section";
 import { FinalCta } from "@/components/home/final-cta";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
-  title: "Real Sweetner — Natural Sweetener for Everyday Moments",
+  title: "Real Sweetener — Drops, Powder & Everyday Sachets",
   description:
-    "Discover Real Sweetner, a thoughtfully crafted natural sweetener for tea, coffee, breakfast and baking. Shop drops, powders, sachets and gift packs.",
+    "Explore Real Sweetener drops, powder, sachets and gift packs for tea, coffee, breakfast and baking. Clear product information and verified documentation.",
   alternates: { canonical: "/" },
 };
 

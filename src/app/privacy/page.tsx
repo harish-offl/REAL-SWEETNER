@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/layout/legal-page";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Real Sweetner collects, uses and protects your personal information.",
+    "How Real Sweetener collects, uses and protects your personal information.",
   alternates: { canonical: "/privacy" },
 };
 

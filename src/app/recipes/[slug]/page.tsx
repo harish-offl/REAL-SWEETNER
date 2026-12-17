@@ -27,7 +27,7 @@ export async function generateMetadata({
     description: recipe.excerpt,
     alternates: { canonical: `/recipes/${recipe.slug}` },
     openGraph: {
-      title: `${recipe.title} · Real Sweetner`,
+      title: `${recipe.title} · Real Sweetener`,
       description: recipe.excerpt,
       url: `/recipes/${recipe.slug}`,
     },
@@ -63,7 +63,7 @@ export default async function RecipePage({
     "@type": "Recipe",
     name: recipe.title,
     description: recipe.excerpt,
-    author: { "@type": "Organization", name: "Real Sweetner" },
+    author: { "@type": "Organization", name: "Real Sweetener" },
     recipeCategory: recipe.category,
     recipeYield: recipe.servings,
     totalTime: recipe.time,

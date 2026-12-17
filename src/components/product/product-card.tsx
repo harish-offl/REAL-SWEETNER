@@ -6,7 +6,7 @@ import { Eye, Heart, ShoppingBag } from "lucide-react";
 import { useState } from "react";
 import { useStore } from "@/components/providers/store";
 import { ProductVisual } from "@/components/ui/product-visual";
-import { Price, Stars } from "@/components/ui/ui";
+import { Price } from "@/components/ui/ui";
 import { QuickView } from "@/components/product/quick-view";
 import type { Product } from "@/lib/types";
 
@@ -46,12 +46,6 @@ export function ProductCard({
             </motion.div>
           </Link>
 
-          {product.badge ? (
-            <span className="absolute left-3 top-3 rounded-full bg-sage px-3 py-1 text-[9px] font-bold uppercase tracking-[0.14em] text-forest backdrop-blur group-hover:bg-lime group-hover:text-forest-dark transition-colors">
-              {product.badge}
-            </span>
-          ) : null}
-
           <button
             type="button"
             onClick={() => toggleWishlist(product.id)}
@@ -87,15 +81,6 @@ export function ProductCard({
               {product.shortName}
             </Link>
           </h3>
-          {product.rating ? (
-            <div className="mt-1.5 flex items-center gap-1.5">
-              <Stars rating={product.rating} size={12} />
-              <span className="text-[10px] text-muted">
-                {product.rating.toFixed(1)}
-                {product.reviewCount ? ` (${product.reviewCount})` : ""}
-              </span>
-            </div>
-          ) : null}
 
           <div className="mt-auto pt-4">
             <Price price={product.price} compareAtPrice={product.compareAtPrice} />

@@ -15,19 +15,23 @@ export function FaqAccordion({
   const [open, setOpen] = useState<number | null>(defaultOpen);
   const reduceMotion = useReducedMotion();
 
+  if (items.length === 0) return null;
+
   return (
     <div className="divide-y divide-line overflow-hidden rounded-3xl border border-line bg-white">
       {items.map((faq, index) => {
         const isOpen = open === index;
+        const triggerId = `faq-trigger-${faq.id}`;
+        const panelId = `faq-panel-${faq.id}`;
         return (
-          <div key={faq.question}>
+          <div key={faq.id}>
             <h3>
               <button
                 type="button"
                 onClick={() => setOpen(isOpen ? null : index)}
                 aria-expanded={isOpen}
-                aria-controls={`faq-panel-${index}`}
-                id={`faq-trigger-${index}`}
+                aria-controls={panelId}
+                id={triggerId}
                 className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-cream/60 sm:px-6 sm:py-5"
               >
                 <span className="font-display text-base text-forest sm:text-lg">
@@ -49,17 +53,17 @@ export function FaqAccordion({
             <AnimatePresence initial={false}>
               {isOpen ? (
                 <motion.div
-                  id={`faq-panel-${index}`}
+                  id={panelId}
                   role="region"
-                  aria-labelledby={`faq-trigger-${index}`}
+                  aria-labelledby={triggerId}
                   initial={reduceMotion ? false : { height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
                   className="overflow-hidden"
                 >
-                  <p className="px-5 pb-5 text-sm leading-7 text-muted sm:px-6 sm:pb-6">
-                    {faq.answer}
+                  <p className="whitespace-pre-line px-5 pb-5 text-sm leading-7 text-muted sm:px-6 sm:pb-6">
+                    {faq.answer ?? "An answer for this question has not been published yet."}
                   </p>
                 </motion.div>
               ) : null}

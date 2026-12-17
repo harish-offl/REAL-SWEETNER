@@ -5,7 +5,7 @@ import { Container } from "@/components/ui/ui";
 
 export const metadata: Metadata = {
   title: "Checkout",
-  description: "Complete your Real Sweetner order.",
+  description: "Complete your Real Sweetener order.",
   robots: { index: false, follow: false },
 };
 

@@ -9,7 +9,7 @@ import { siteConfig } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:
-    "Get in touch with Real Sweetner for product questions, order support, wholesale enquiries and more.",
+    "Get in touch with Real Sweetener for product questions, order support, wholesale enquiries and more.",
   alternates: { canonical: "/contact" },
 };
 
@@ -49,7 +49,7 @@ export default function ContactPage() {
     <>
       <PageHero
         eyebrow="We're here to help"
-        title="Contact Real Sweetner"
+        title="Contact Real Sweetener"
         description="Questions about a product, an order or a partnership? Send us a note and the right person will get back to you."
         breadcrumbs={[{ label: "Contact" }]}
       />
@@ -99,7 +99,7 @@ export default function ContactPage() {
                 Wholesale & partnerships
               </p>
               <p className="mt-2 text-sm leading-6 text-muted">
-                Interested in stocking Real Sweetner or collaborating? Choose “Wholesale
+                Interested in stocking Real Sweetener or collaborating? Choose “Wholesale
                 enquiry” in the form and share a few details about your business.
               </p>
             </div>

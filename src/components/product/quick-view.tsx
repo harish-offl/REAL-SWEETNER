@@ -6,7 +6,7 @@ import { ArrowRight, Minus, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "@/components/providers/store";
 import { ProductVisual } from "@/components/ui/product-visual";
-import { Button, Price, Stars } from "@/components/ui/ui";
+import { Button, Price } from "@/components/ui/ui";
 import { useBodyLock } from "@/lib/use-body-lock";
 import type { Product } from "@/lib/types";
 
@@ -94,14 +94,6 @@ export function QuickView({
                 <h2 className="mt-2 font-display text-2xl font-semibold leading-tight text-forest">
                   {product.name}
                 </h2>
-                {product.rating ? (
-                  <div className="mt-2 flex items-center gap-2">
-                    <Stars rating={product.rating} />
-                    <span className="text-[11px] text-muted">
-                      {product.rating.toFixed(1)} · {product.reviewCount} reviews
-                    </span>
-                  </div>
-                ) : null}
                 <p className="mt-3 text-sm leading-6 text-muted">{product.tagline}</p>
                 <div className="mt-4">
                   <Price price={price} compareAtPrice={compareAt} size="lg" />

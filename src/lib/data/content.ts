@@ -1,76 +1,80 @@
-import type {
-  Certification,
-  Coupon,
-  Faq,
-  Testimonial,
-} from "@/lib/types";
+import type { Coupon } from "@/lib/types";
+
+export {
+  defaultCertifications as certifications,
+  defaultClaimAudits as claimAudits,
+  defaultFaqs as faqs,
+  defaultLicence as fssaiLicence,
+  defaultReviews as customerReviews,
+  PLACEHOLDER_INGREDIENT_INFO,
+} from "@/lib/data/compliance";
 
 export const brandValues = [
   {
-    icon: "Leaf",
-    title: "Thoughtfully Crafted",
-    description: "Developed with a focus on taste, texture and everyday use.",
-  },
-  {
     icon: "Droplets",
-    title: "Everyday Sweetness",
-    description: "Formats designed for tea, coffee, breakfast and baking.",
+    title: "Everyday Formats",
+    description: "Drops, powder and sachets for tea, coffee, breakfast and baking.",
   },
   {
-    icon: "ShieldCheck",
-    title: "Quality Focused",
-    description: "Clear product information and careful production standards.",
+    icon: "ChefHat",
+    title: "Drop-by-Drop Control",
+    description: "Add sweetness a few drops or a spoon at a time and adjust to taste.",
+  },
+  {
+    icon: "FileText",
+    title: "Transparent Information",
+    description: "Product details are published only after they have been verified.",
   },
   {
     icon: "Sparkles",
-    title: "Convenient to Use",
-    description: "Simple formats that fit naturally into your daily routine.",
+    title: "Simple to Use",
+    description: "Straightforward formats that fit into everyday routines.",
   },
 ] as const;
 
 export const benefits = [
   {
     icon: "FlaskConical",
-    title: "Thoughtfully Formulated",
+    title: "Practical Formats",
     description:
-      "Each format is developed with a clear purpose — from drop-by-drop control to easy spoonable baking.",
+      "Drops for drinks, spoonable powder for recipes, and sachets for when you are on the move.",
   },
   {
     icon: "Coffee",
-    title: "Everyday Convenience",
+    title: "Made for Drinks",
     description:
-      "Designed to sit on your counter, in your bag or in the office drawer without fuss.",
+      "A drop-by-drop format for tea, coffee, lemonade, smoothies and other hot or cold drinks.",
   },
   {
     icon: "ChefHat",
-    title: "Versatile Usage",
+    title: "Made for the Kitchen",
     description:
-      "For hot drinks, cold drinks, breakfast bowls, desserts and everyday recipes.",
+      "A spoonable powder format for baking, breakfast bowls, desserts and everyday recipes.",
   },
   {
-    icon: "BadgeCheck",
-    title: "Quality-Focused Production",
+    icon: "ClipboardCheck",
+    title: "Clear Product Information",
     description:
-      "Careful sourcing and production practices, with product information printed clearly on every pack.",
+      "Specifications, usage and storage guidance are shared here as they are verified against pack documentation.",
   },
   {
     icon: "Sun",
-    title: "Modern Sweetness",
+    title: "Everyday Convenience",
     description:
-      "A contemporary approach to sweetness for people rethinking their everyday sugar habits.",
+      "Simple formats designed to sit on the counter, in a bag or in the office drawer.",
   },
   {
     icon: "HeartHandshake",
-    title: "Made for Daily Life",
+    title: "Support When You Need It",
     description:
-      "Approachable formats and honest communication, made for real kitchens and real routines.",
+      "Questions about a product, ingredient or order? Reach our team by email, phone or WhatsApp.",
   },
 ] as const;
 
 export const lifestyleCategories = [
   {
     title: "Tea",
-    description: "A clean cup, morning or evening.",
+    description: "A warm cup, morning or evening.",
     accent: "#2E6B45",
     icon: "Coffee",
   },
@@ -113,15 +117,11 @@ export const lifestyleCategories = [
 ] as const;
 
 export const comparison = {
-  columns: ["Traditional Sugar", "Real Sweetner", "Other Options"],
+  columns: ["Traditional Sugar", "Real Sweetener", "Other Options"],
   rows: [
     {
       label: "Ingredients",
-      values: [
-        "Refined sugar",
-        "Fruit-based sweetener blend",
-        "Varies by brand",
-      ],
+      values: ["Refined sugar", "Refer to pack label", "Varies by brand"],
     },
     {
       label: "Format",
@@ -133,174 +133,45 @@ export const comparison = {
     },
     {
       label: "Sweetness control",
-      values: ["Spoon measures", "Drop-by-drop or scoop", "Varies by brand"],
+      values: ["Spoon measures", "Drop-by-drop or spoon", "Varies by brand"],
     },
     {
       label: "Portability",
-      values: ["Loose or cubes", "Travel-friendly drops and sachets", "Varies by brand"],
+      values: ["Loose or cubes", "Drops and sachets for travel", "Varies by brand"],
     },
     {
       label: "Nutrition",
-      values: [
-        "Refer to pack",
-        "Refer to pack label",
-        "Refer to pack",
-      ],
+      values: ["Refer to pack", "Refer to pack label", "Refer to pack"],
     },
   ],
 } as const;
 
-export const testimonials: Testimonial[] = [
-  {
-    id: "t-1",
-    name: "Ananya R.",
-    location: "Bengaluru",
-    product: "Monk Fruit Drops",
-    quote:
-      "I keep the drops next to the kettle. Two drops in my morning tea and I am set. It has become a small ritual I look forward to.",
-    rating: 5,
-    sample: true,
-  },
-  {
-    id: "t-2",
-    name: "Rahul M.",
-    location: "Pune",
-    product: "Everyday Sachets",
-    quote:
-      "The sachets live in my laptop bag. Tidy, easy and no spills. Exactly the kind of thing I wanted for the office.",
-    rating: 5,
-    sample: true,
-  },
-  {
-    id: "t-3",
-    name: "Meera K.",
-    location: "Kochi",
-    product: "Monk Fruit Powder",
-    quote:
-      "I bake on weekends and the powder measures beautifully. The banana bread has become a family favourite.",
-    rating: 4,
-    sample: true,
-  },
-  {
-    id: "t-4",
-    name: "Sandeep V.",
-    location: "Hyderabad",
-    product: "Premium Trio",
-    quote:
-      "I gifted the trio box to my parents and kept one for myself. The packaging feels considered and genuinely gift-worthy.",
-    rating: 5,
-    sample: true,
-  },
-];
-
 export const qualityCards = [
   {
-    icon: "Factory",
-    title: "Manufacturing Quality",
-    description:
-      "Produced with careful process controls and clear batch documentation. Manufacturing details are available on request.",
-  },
-  {
     icon: "FileText",
-    title: "Ingredient Transparency",
+    title: "Verified Documentation",
     description:
-      "Ingredients and product information are printed clearly on every pack, and we share the latest details when asked.",
+      "FSSAI licence and certification details are published only after the documents have been checked and marked VERIFIED.",
   },
   {
     icon: "ClipboardCheck",
-    title: "Product Information",
+    title: "Ingredient Transparency",
     description:
-      "Straightforward specifications, storage guidance and usage suggestions for every product.",
+      "Ingredient and composition details are shared from verified pack information — never guessed or filled in.",
   },
   {
     icon: "BadgeCheck",
-    title: "Certifications & Documentation",
+    title: "Clear Labelling",
     description:
-      "We publish only documentation that is issued and verified. See the latest available documents below.",
+      "Where verified product information is not yet available, we say so and direct you to the pack label.",
+  },
+  {
+    icon: "HeartHandshake",
+    title: "Responsible Communication",
+    description:
+      "We do not publish health or disease-related claims or marketing statements that have not been verified.",
   },
 ] as const;
-
-export const certifications: Certification[] = [
-  {
-    id: "c-1",
-    title: "Food Safety Documentation",
-    authority: "To be published",
-    product: "All products",
-    status: "pending",
-  },
-  {
-    id: "c-2",
-    title: "Manufacturing Details",
-    authority: "To be published",
-    product: "All products",
-    status: "pending",
-  },
-  {
-    id: "c-3",
-    title: "Product Specification Sheet",
-    authority: "To be published",
-    product: "Monk Fruit Drops",
-    status: "pending",
-  },
-  {
-    id: "c-4",
-    title: "Ingredient Statement",
-    authority: "To be published",
-    product: "Monk Fruit Powder",
-    status: "pending",
-  },
-];
-
-export const faqs: Faq[] = [
-  {
-    question: "What is Real Sweetner?",
-    answer:
-      "Real Sweetner is a natural sweetener brand with a range of formats — drops, powders, sachets and gift packs — designed for everyday tea, coffee, breakfast and baking. Please refer to each product page and pack label for the exact ingredient statement.",
-    category: "Products",
-  },
-  {
-    question: "What ingredients are used?",
-    answer:
-      "Ingredients differ by product. The complete ingredient statement is printed on every pack and listed on each product page under Product Information. If you need the latest details or lab documentation, contact our team.",
-    category: "Products",
-  },
-  {
-    question: "How do I use Real Sweetner?",
-    answer:
-      "Use drops in drinks, a small spoon of powder in recipes, or a sachet at work and while travelling. Start with a small amount, taste, and adjust. Each product page includes specific usage suggestions.",
-    category: "Usage",
-  },
-  {
-    question: "Which products are available?",
-    answer:
-      "Our range includes Monk Fruit Drops, Monk Fruit Sweetener Powder, Everyday Sachets, a family-size jar and a Premium Trio gift pack. Availability is shown on each product page and at checkout.",
-    category: "Products",
-  },
-  {
-    question: "How should I store the product?",
-    answer:
-      "Store in a cool, dry place, away from direct sunlight. Reseal pouches and jars tightly after use, and keep drops capped. Detailed storage guidance is printed on each pack.",
-    category: "Usage",
-  },
-  {
-    question: "How can I contact customer support?",
-    answer:
-      "You can reach us through the Contact page, by email at support@realsweetner.com, or by phone during business hours. We aim to respond within one working day.",
-    category: "Support",
-  },
-  {
-    question: "What are the shipping and return policies?",
-    answer:
-      "We ship across India. Orders over ₹799 ship free; otherwise a flat shipping fee applies at checkout. Returns are accepted within 7 days of delivery for unopened products. See our Shipping and Returns pages for full details.",
-    category: "Shipping",
-  },
-  {
-    question: "How do I track my order?",
-    answer:
-      "Once your order is confirmed you will receive an order ID. You can check its status on the Track Order page. For orders placed in this demo environment, order data is stored locally in your browser.",
-    category: "Orders",
-  },
-];
 
 export const coupons: Coupon[] = [
   {
@@ -326,3 +197,9 @@ export function findCoupon(code: string): Coupon | undefined {
     (coupon) => coupon.code.toLowerCase() === code.trim().toLowerCase() && coupon.active,
   );
 }
+
+export const announcements = [
+  "Free shipping on orders over ₹799",
+  "Drops, powder and sachets for everyday sweetness",
+  "Easy returns within 7 days",
+] as const;

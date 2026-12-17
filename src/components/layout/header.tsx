@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import PillNav from "@/components/ui/pill-nav";
 import { Container } from "@/components/ui/ui";
+import { Logo } from "@/components/logo";
 import { useStore } from "@/components/providers/store";
 import { announcements, mainNav } from "@/lib/site";
 
@@ -92,6 +93,8 @@ export function Header() {
         <Container
           className={`flex min-h-[72px] items-center justify-between gap-4 lg:min-h-[88px] relative ${scrolled ? "border-b border-champagne/25" : "border-b border-transparent"}`}
         >
+          <Logo priority className="relative z-10 h-12 sm:h-14" />
+
           <div className="hidden flex-1 justify-center lg:flex">
             <PillNav
               logo={undefined}
@@ -122,7 +125,7 @@ export function Header() {
               <IconButton label="Wishlist" href="/wishlist" count={wishlist.length}>
                 <Heart className="size-[19px]" strokeWidth={1.8} aria-hidden="true" />
               </IconButton>
-              <IconButton label="Orders" href="/orders">
+              <IconButton label="Track order" href="/track-order">
                 <Package className="size-[19px]" strokeWidth={1.8} aria-hidden="true" />
               </IconButton>
               <IconButton label="Admin dashboard" href="/admin">

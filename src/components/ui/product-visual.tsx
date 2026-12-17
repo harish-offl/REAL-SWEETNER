@@ -11,13 +11,13 @@ function PackLabel({ product }: { product: Product }) {
         />
       </svg>
       <span className="text-[5.5px] font-bold uppercase tracking-[0.28em] opacity-70">
-        Real Sweetner
+        Real Sweetener
       </span>
       <span className="font-display text-[11px] font-semibold leading-tight">
         {product.shortName}
       </span>
       <span className="text-[5.5px] font-bold uppercase tracking-[0.2em] opacity-60">
-        Natural Sweetener
+        Everyday Sweetener
       </span>
       <span className="mt-0.5 rounded-full bg-black/15 px-2 py-0.5 text-[5.5px] font-bold uppercase tracking-[0.14em]">
         {product.weight}

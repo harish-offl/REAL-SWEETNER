@@ -75,7 +75,7 @@ export function SearchOverlay() {
             <div className="mx-auto w-full max-w-3xl px-5 py-6 sm:px-8 sm:py-8">
               <div className="flex items-center justify-between">
                 <p className="text-[10px] font-bold uppercase tracking-[0.26em] text-forest-light">
-                  Search Real Sweetner
+                  Search Real Sweetener
                 </p>
                 <button
                   type="button"

@@ -5,17 +5,21 @@ import { PageHero } from "@/components/layout/page-hero";
 import { FaqBrowser } from "@/components/faq-browser";
 import { Reveal } from "@/components/reveal";
 import { Container } from "@/components/ui/ui";
-import { faqs } from "@/lib/data/content";
 import { siteConfig } from "@/lib/site";
+import { getPublicCompliance } from "@/lib/server/public-data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Frequently Asked Questions",
   description:
-    "Answers to common questions about Real Sweetner products, ingredients, usage, shipping and returns.",
+    "Answers to common questions about Real Sweetener products, usage, orders, shipping and support.",
   alternates: { canonical: "/faq" },
 };
 
 export default function FaqPage() {
+  const { faqs } = getPublicCompliance();
+
   const faqJsonLd = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -24,26 +28,36 @@ export default function FaqPage() {
       name: faq.question,
       acceptedAnswer: {
         "@type": "Answer",
-        text: faq.answer,
+        text: faq.answer ?? "",
       },
     })),
   };
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
-      />
+      {faqs.length > 0 ? (
+        <script
+          type="application/ld+json"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
+      ) : null}
       <PageHero
         eyebrow="Good to know"
         title="Frequently Asked Questions"
-        description="Answers about our products, ingredients, usage, orders and shipping. If you need anything else, our team is a message away."
+        description="Answers about our products, usage, orders and shipping. If you need anything else, our team is a message away."
         breadcrumbs={[{ label: "FAQ" }]}
       />
       <section className="py-12 sm:py-16">
         <Container className="grid gap-10 lg:grid-cols-[1.25fr_0.75fr] lg:gap-14">
-          <FaqBrowser />
+          {faqs.length > 0 ? (
+            <FaqBrowser items={faqs} />
+          ) : (
+            <div className="rounded-3xl border border-dashed border-sand bg-white p-8 text-sm leading-7 text-muted">
+              Published answers will appear here as they are approved. For anything
+              else, please contact our support team.
+            </div>
+          )}
           <Reveal delay={0.1} className="lg:sticky lg:top-24 lg:self-start">
             <div className="rounded-3xl bg-forest p-6 text-cream">
               <h2 className="font-display text-xl font-semibold">Still have a question?</h2>
@@ -73,6 +87,7 @@ export default function FaqPage() {
                   { label: "Shipping policy", href: "/shipping" },
                   { label: "Returns & refunds", href: "/returns" },
                   { label: "Track your order", href: "/track-order" },
+                  { label: "Quality & transparency", href: "/quality" },
                   { label: "Our story", href: "/about" },
                 ].map((link) => (
                   <li key={link.href}>

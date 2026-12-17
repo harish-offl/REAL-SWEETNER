@@ -1,57 +1,58 @@
 "use client";
 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { ArrowRight, Leaf } from "lucide-react";
+import { ArrowRight, Droplets } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { Button, Container, Stars } from "@/components/ui/ui";
+import { Button, Container } from "@/components/ui/ui";
 import { getProductBySlug } from "@/lib/data/products";
 import { formatINR } from "@/lib/format";
+import { siteConfig } from "@/lib/site";
 
 const slides = [
   {
-    id: "feel-right",
-    eyebrow: "A new kind of sweetness",
-    line1: "Sweetness",
-    line2: "That Feels Right.",
+    id: "drops",
+    eyebrow: "Sweetener drops",
+    line1: "A little drop,",
+    line2: "A Little Sweetness.",
     description:
-      "Naturally sweet monk fruit — zero added sugar, no bitter aftertaste, crafted in small batches for your cup, your kitchen, and your everyday routine.",
+      "A pocket-sized liquid sweetener for tea, coffee and cold drinks. Add a few drops, stir and adjust to taste.",
     primary: { label: "Shop Now", href: "/shop" },
     secondary: { label: "Discover Our Story", href: "/about" },
-    productSlug: "monk-fruit-drops",
+    productSlug: "sweetener-drops",
     accent: "#173D2B",
     soft: "#DDE7D8",
-    pill: "Monk Fruit Drops",
-    note: "Drop-by-drop control",
+    pill: "Sweetener Drops",
+    note: "Drop-by-drop format",
   },
   {
-    id: "rethink-sweet",
-    eyebrow: "Everyday, reimagined",
-    line1: "Rethink Sweet.",
-    line2: "Live Better.",
+    id: "powder",
+    eyebrow: "Spoonable powder",
+    line1: "Made for the",
+    line2: "Everyday Kitchen.",
     description:
-      "Bring a thoughtful sweetness to your everyday moments with formats designed for real kitchens and real routines.",
+      "A spoonable powder for baking, breakfast bowls and recipes. Measure, stir or blend and adjust to taste.",
     primary: { label: "Explore Products", href: "/shop" },
     secondary: { label: "Browse Recipes", href: "/recipes" },
-    productSlug: "monk-fruit-sweetener-powder",
+    productSlug: "sweetener-powder",
     accent: "#2E6B45",
     soft: "#DDE7D8",
     pill: "Spoonable Powder",
-    note: "Made for baking",
+    note: "Spoonable format",
   },
   {
-    id: "nature-inspired",
-    eyebrow: "Crafted with intention",
-    line1: "Nature-Inspired.",
-    line2: "Everyday Ready.",
+    id: "sachets",
+    eyebrow: "Everyday sachets",
+    line1: "Sweetness",
+    line2: "Within Reach.",
     description:
-      "Meet the sweetness designed for your modern lifestyle — clean formats, honest information and effortless daily use.",
+      "Pre-measured sachets for the office drawer, handbag and travel kit — a tidy way to keep a little sweetness nearby.",
     primary: { label: "Learn More", href: "/quality" },
     secondary: { label: "Our Story", href: "/about" },
     productSlug: "everyday-sweetener-sachets",
     accent: "#A8C94A",
     soft: "#E7D5A6",
     pill: "Everyday Sachets",
-    note: "Take it anywhere",
+    note: "Pre-measured sachets",
   },
 ] as const;
 
@@ -141,20 +142,15 @@ export function HeroCarousel() {
               {product ? (
                 <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-semibold text-muted">
                   <span className="inline-flex items-center gap-1.5">
-                    <Leaf className="size-3.5 text-moss" aria-hidden="true" />
+                    <Droplets className="size-3.5 text-moss" aria-hidden="true" />
                     {slide.note}
                   </span>
-                  {product.rating ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      <Stars rating={product.rating} size={12} />
-                      {product.rating.toFixed(1)} · {product.reviewCount} reviews
-                    </span>
-                  ) : null}
                   <span className="font-bold text-forest">{formatINR(product.price)}</span>
                 </div>
               ) : null}
               <p className="mt-3 text-[10px] font-semibold tracking-[0.03em] text-muted">
-                ★★★★★ Loved by 4,800+ homes · Free shipping · Easy returns within 7 days
+                Free shipping over {formatINR(siteConfig.shipping.freeThreshold)} · Easy
+                returns within 7 days
               </p>
             </motion.div>
           </AnimatePresence>

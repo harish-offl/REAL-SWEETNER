@@ -6,10 +6,15 @@ import {
   AlertTriangle,
   ArrowUpRight,
   BadgeCheck,
+  ClipboardList,
   Download,
+  FileText,
+  HelpCircle,
+  History,
   LayoutDashboard,
   Lock,
   LogOut,
+  MessageSquare,
   Package,
   Settings,
   ShoppingCart,
@@ -17,14 +22,36 @@ import {
   Users,
 } from "lucide-react";
 import { useStore } from "@/components/providers/store";
+import {
+  AuditLogSection,
+  CertificationsSection,
+  ClaimsSection,
+  FaqsSection,
+  LicenceSection,
+  ProductComplianceSection,
+  ReviewsSection,
+  type Feedback,
+  type UploadHandler,
+  type UploadResult,
+} from "@/components/admin/admin-compliance-sections";
 import { products } from "@/lib/data/products";
-import { coupons, certifications } from "@/lib/data/content";
+import { coupons } from "@/lib/data/content";
 import { formatDate, formatINR } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
-import type { DemoOrder, OrderStatus } from "@/lib/types";
+import type {
+  AuditLogEntry,
+  Certification,
+  ClaimAudit,
+  ComplianceData,
+  ComplianceSection,
+  CustomerReview,
+  DemoOrder,
+  Faq,
+  FssaiLicence,
+  OrderStatus,
+  ProductCompliance,
+} from "@/lib/types";
 
-const ADMIN_KEY = process.env.NEXT_PUBLIC_ADMIN_DEMO_KEY ?? "demo-admin";
-const SESSION_KEY = "rs.admin.unlocked";
 const LOW_STOCK = 25;
 
 const statuses: OrderStatus[] = [
@@ -40,13 +67,50 @@ const tabs = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "orders", label: "Orders", icon: ShoppingCart },
   { id: "products", label: "Products", icon: Package },
+  { id: "product-info", label: "Product Information", icon: ClipboardList },
   { id: "customers", label: "Customers", icon: Users },
   { id: "coupons", label: "Coupons", icon: Tag },
-  { id: "content", label: "Content", icon: BadgeCheck },
+  { id: "fssai", label: "FSSAI Licence", icon: FileText },
+  { id: "certifications", label: "Certifications", icon: BadgeCheck },
+  { id: "reviews", label: "Customer Reviews", icon: MessageSquare },
+  { id: "faqs", label: "FAQs", icon: HelpCircle },
+  { id: "claims", label: "Claims Review", icon: AlertTriangle },
+  { id: "audit", label: "Audit Log", icon: History },
   { id: "settings", label: "Settings", icon: Settings },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
+
+const TAB_SECTION: Partial<Record<TabId, ComplianceSection>> = {
+  "product-info": "products",
+  fssai: "licence",
+  certifications: "certifications",
+  reviews: "reviews",
+  faqs: "faqs",
+  claims: "claims",
+};
+
+type Drafts = {
+  licence: FssaiLicence;
+  certifications: Certification[];
+  reviews: CustomerReview[];
+  faqs: Faq[];
+  claims: ClaimAudit[];
+  products: ProductCompliance[];
+};
+
+type Phase = "checking" | "login" | "ready" | "unconfigured";
+
+function draftsFromData(data: ComplianceData): Drafts {
+  return {
+    licence: data.licence,
+    certifications: data.certifications,
+    reviews: data.reviews,
+    faqs: data.faqs,
+    claims: data.claims,
+    products: data.productCompliance,
+  };
+}
 
 function downloadOrders(orders: DemoOrder[]) {
   const header = ["Order ID", "Date", "Customer", "Email", "Items", "Total", "Status", "Demo"];
@@ -67,24 +131,100 @@ function downloadOrders(orders: DemoOrder[]) {
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `real-sweetner-orders-${Date.now()}.csv`;
+  anchor.download = `real-sweetener-orders-${Date.now()}.csv`;
   anchor.click();
   URL.revokeObjectURL(url);
 }
 
 export function AdminDashboard() {
   const { orders, updateOrderStatus, hydrated } = useStore();
-  const [unlocked, setUnlocked] = useState(false);
+  const [phase, setPhase] = useState<Phase>("checking");
   const [passcode, setPasscode] = useState("");
-  const [error, setError] = useState("");
+  const [authError, setAuthError] = useState("");
+  const [authBusy, setAuthBusy] = useState(false);
   const [tab, setTab] = useState<TabId>("overview");
 
+  const [serverData, setServerData] = useState<ComplianceData | null>(null);
+  const [drafts, setDrafts] = useState<Drafts | null>(null);
+  const [dirty, setDirty] = useState<Set<ComplianceSection>>(new Set());
+  const [loadingData, setLoadingData] = useState(false);
+  const [saving, setSaving] = useState<ComplianceSection | null>(null);
+  const [feedback, setFeedback] = useState<
+    ({ section: ComplianceSection } & Exclude<Feedback, null>) | null
+  >(null);
+
+  const loadCompliance = async (): Promise<boolean> => {
+    setLoadingData(true);
+    try {
+      const response = await fetch("/api/admin/compliance", { cache: "no-store" });
+      const json = (await response.json().catch(() => ({}))) as {
+        data?: ComplianceData;
+        message?: string;
+      };
+      if (response.status === 401) {
+        setPhase("login");
+        setAuthError("Your admin session has expired. Please sign in again.");
+        return false;
+      }
+      if (!response.ok || !json.data) {
+        setPhase("login");
+        setAuthError(json.message ?? "Unable to load compliance data.");
+        return false;
+      }
+      setServerData(json.data);
+      setDrafts(draftsFromData(json.data));
+      setDirty(new Set());
+      setFeedback(null);
+      setPhase("ready");
+      return true;
+    } catch {
+      setAuthError("Unable to reach the server. Please try again.");
+      return false;
+    } finally {
+      setLoadingData(false);
+    }
+  };
+
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      if (window.sessionStorage.getItem(SESSION_KEY) === "1") setUnlocked(true);
-    }, 0);
-    return () => window.clearTimeout(timer);
+    let cancelled = false;
+    const check = async () => {
+      try {
+        const response = await fetch("/api/admin/session", { cache: "no-store" });
+        const json = (await response.json()) as {
+          configured?: boolean;
+          authenticated?: boolean;
+        };
+        if (cancelled) return;
+        if (!json.configured) {
+          setPhase("unconfigured");
+          return;
+        }
+        if (json.authenticated) {
+          await loadCompliance();
+        } else {
+          setPhase("login");
+        }
+      } catch {
+        if (!cancelled) {
+          setPhase("login");
+          setAuthError("Unable to reach the server. Please try again.");
+        }
+      }
+    };
+    void check();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  useEffect(() => {
+    if (dirty.size === 0) return;
+    const handler = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [dirty]);
 
   const customers = useMemo(() => {
     const map = new Map<string, { name: string; email: string; orders: number; total: number }>();
@@ -109,64 +249,228 @@ export function AdminDashboard() {
   const revenue = orders.reduce((sum, order) => sum + order.total, 0);
   const lowStock = products.filter((product) => product.stock < LOW_STOCK);
 
-  const unlock = (event: React.FormEvent<HTMLFormElement>) => {
+  const submitLogin = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (passcode.trim() === ADMIN_KEY) {
-      window.sessionStorage.setItem(SESSION_KEY, "1");
-      setUnlocked(true);
-      setError("");
-    } else {
-      setError("Incorrect passcode. Try the demo passcode shown below.");
+    if (authBusy) return;
+    setAuthBusy(true);
+    setAuthError("");
+    try {
+      const response = await fetch("/api/admin/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password: passcode }),
+      });
+      const json = (await response.json().catch(() => ({}))) as { message?: string };
+      if (!response.ok) {
+        setAuthError(json.message ?? "Unable to sign in.");
+        return;
+      }
+      setPasscode("");
+      await loadCompliance();
+    } catch {
+      setAuthError("Unable to reach the server. Please try again.");
+    } finally {
+      setAuthBusy(false);
     }
   };
 
-  const lock = () => {
-    window.sessionStorage.removeItem(SESSION_KEY);
-    setUnlocked(false);
+  const lock = async () => {
+    try {
+      await fetch("/api/admin/logout", { method: "POST" });
+    } catch {
+      // Ignore network failures while locking; the client state is cleared below.
+    }
+    setPhase("login");
+    setServerData(null);
+    setDrafts(null);
+    setDirty(new Set());
+    setFeedback(null);
     setPasscode("");
+    setAuthError("");
+    setTab("overview");
   };
 
-  if (!unlocked) {
+  const patchDraft = (section: ComplianceSection, value: unknown) => {
+    setDrafts((prev) => (prev ? ({ ...prev, [section]: value } as Drafts) : prev));
+    setDirty((prev) => {
+      const next = new Set(prev);
+      next.add(section);
+      return next;
+    });
+    setFeedback(null);
+  };
+
+  const saveSection = async (section: ComplianceSection, summary?: string) => {
+    if (!drafts) return;
+    setSaving(section);
+    setFeedback(null);
+    try {
+      const response = await fetch("/api/admin/compliance", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ section, value: drafts[section], summary }),
+      });
+      const json = (await response.json().catch(() => ({}))) as {
+        data?: ComplianceData;
+        message?: string;
+      };
+      if (response.status === 401) {
+        setPhase("login");
+        setAuthError("Your admin session has expired. Please sign in again.");
+        return;
+      }
+      if (!response.ok || !json.data) {
+        setFeedback({
+          section,
+          type: "error",
+          message: json.message ?? "Unable to save changes. Please check the entries and try again.",
+        });
+        return;
+      }
+      const saved = json.data;
+      setServerData(saved);
+      const savedValue = draftsFromData(saved)[section];
+      setDrafts((prev) =>
+        prev ? ({ ...prev, [section]: savedValue } as Drafts) : draftsFromData(saved),
+      );
+      setDirty((prev) => {
+        const next = new Set(prev);
+        next.delete(section);
+        return next;
+      });
+      setFeedback({
+        section,
+        type: "ok",
+        message: "Saved. Verified information is now live on the storefront.",
+      });
+    } catch {
+      setFeedback({
+        section,
+        type: "error",
+        message: "Unable to reach the server. Your changes were not saved.",
+      });
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  const upload: UploadHandler = async (file: File): Promise<UploadResult> => {
+    try {
+      const form = new FormData();
+      form.append("file", file);
+      const response = await fetch("/api/admin/uploads", { method: "POST", body: form });
+      const json = (await response.json().catch(() => ({}))) as {
+        upload?: { filename?: string };
+        message?: string;
+      };
+      if (response.status === 401) {
+        setPhase("login");
+        setAuthError("Your admin session has expired. Please sign in again.");
+        return { ok: false, error: "Session expired. Please sign in again." };
+      }
+      if (!response.ok || !json.upload?.filename) {
+        return { ok: false, error: json.message ?? "Upload failed. Please try again." };
+      }
+      return { ok: true, filename: json.upload.filename };
+    } catch {
+      return { ok: false, error: "Unable to reach the server. Upload failed." };
+    }
+  };
+
+  if (phase === "checking") {
+    return (
+      <div className="mx-auto w-full max-w-md rounded-[2rem] border border-line bg-white p-7 text-center shadow-card">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-sage text-forest">
+          <Lock className="size-6" aria-hidden="true" />
+        </span>
+        <p className="mt-4 text-sm text-muted">Checking admin session…</p>
+      </div>
+    );
+  }
+
+  if (phase === "unconfigured") {
+    return (
+      <div className="mx-auto w-full max-w-lg rounded-[2rem] border border-line bg-white p-7 shadow-card">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-amber/15 text-amber">
+          <AlertTriangle className="size-6" aria-hidden="true" />
+        </span>
+        <h2 className="mt-4 text-center font-display text-2xl font-semibold text-forest">
+          Admin access is not configured
+        </h2>
+        <p className="mt-2 text-center text-sm leading-6 text-muted">
+          For security, the admin dashboard requires server-side credentials. Set the
+          following environment variables on the server and restart the app:
+        </p>
+        <ul className="mt-4 grid gap-2 rounded-xl border border-dashed border-sand bg-cream p-4 text-sm text-ink/80">
+          <li>
+            <code className="font-semibold text-forest">ADMIN_PASSWORD</code> — a strong admin
+            password.
+          </li>
+          <li>
+            <code className="font-semibold text-forest">ADMIN_SESSION_SECRET</code> — a random
+            string of at least 16 characters used to sign session cookies.
+          </li>
+        </ul>
+        <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">
+          Credentials are verified on the server and are never shown in the browser. In local
+          development only, leaving both variables unset uses a development passcode.
+        </p>
+        <div className="mt-5 text-center">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+          >
+            Back to store <ArrowUpRight className="size-3.5" aria-hidden="true" />
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (phase === "login") {
     return (
       <div className="mx-auto w-full max-w-md rounded-[2rem] border border-line bg-white p-7 shadow-card">
         <span className="mx-auto grid size-14 place-items-center rounded-full bg-forest text-lime">
           <Lock className="size-6" aria-hidden="true" />
         </span>
         <h2 className="mt-4 text-center font-display text-2xl font-semibold text-forest">
-          Admin access
+          Admin sign in
         </h2>
         <p className="mt-1.5 text-center text-sm text-muted">
-          Enter the passcode to open the demo dashboard.
+          Enter the server-configured admin password to manage compliance information.
         </p>
-        <form onSubmit={unlock} className="mt-5 grid gap-2.5">
+        <form onSubmit={submitLogin} className="mt-5 grid gap-2.5">
           <label htmlFor="admin-passcode" className="sr-only">
-            Passcode
+            Admin password
           </label>
           <input
             id="admin-passcode"
             type="password"
+            autoComplete="current-password"
             value={passcode}
             onChange={(event) => {
               setPasscode(event.target.value);
-              setError("");
+              setAuthError("");
             }}
-            placeholder="Passcode"
+            placeholder="Admin password"
             className="w-full rounded-xl border border-line bg-cream px-4 py-3 text-sm outline-none focus:border-forest/40"
           />
           <button
             type="submit"
-            className="rounded-full bg-forest px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition hover:bg-forest-dark"
+            disabled={authBusy || loadingData}
+            className="rounded-full bg-forest px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition hover:bg-forest-dark disabled:opacity-60"
           >
-            Unlock dashboard
+            {authBusy || loadingData ? "Signing in…" : "Sign in"}
           </button>
         </form>
-        {error ? <p className="mt-2 text-center text-xs text-red-700">{error}</p> : null}
-        <p className="mt-4 rounded-xl border border-dashed border-sand bg-cream px-3 py-2 text-center text-[11px] text-muted">
-          Demo passcode: <span className="font-bold text-forest">{ADMIN_KEY}</span>
-        </p>
-        <p className="mt-2 text-center text-[10px] text-muted">
-          This is a demo gate, not production authentication. Set{" "}
-          <code className="text-forest">NEXT_PUBLIC_ADMIN_DEMO_KEY</code> to change it.
+        {authError ? (
+          <p role="alert" className="mt-2 text-center text-xs text-red-700">
+            {authError}
+          </p>
+        ) : null}
+        <p className="mt-4 rounded-xl border border-dashed border-sand bg-cream px-3 py-2 text-center text-[11px] leading-relaxed text-muted">
+          Passwords are verified on the server. No passcode or credential is displayed or
+          stored in the browser.
         </p>
       </div>
     );
@@ -179,42 +483,164 @@ export function AdminDashboard() {
     { label: "Customers", value: String(customers.length), note: "from demo orders" },
   ];
 
+  const licenceStatus = drafts?.licence.status ?? "PENDING";
+  const verifiedCerts =
+    drafts?.certifications.filter((cert) => cert.status === "VERIFIED").length ?? 0;
+  const approvedReviews =
+    drafts?.reviews.filter((review) => review.status === "APPROVED").length ?? 0;
+  const publishedFaqs =
+    drafts?.faqs.filter((faq) => faq.status === "APPROVED" && faq.answer).length ?? 0;
+  const openClaims =
+    drafts?.claims.filter(
+      (claim) => claim.status === "UNVERIFIED" || claim.status === "UNDER_REVIEW",
+    ).length ?? 0;
+  const pendingProducts =
+    drafts?.products.filter((item) => item.verificationStatus !== "VERIFIED").length ?? 0;
+
+  const complianceStats = [
+    {
+      label: "FSSAI licence",
+      value: licenceStatus.replace(/_/g, " "),
+      note: licenceStatus === "VERIFIED" ? "Eligible for public display" : "Not shown publicly",
+    },
+    {
+      label: "Verified certifications",
+      value: String(verifiedCerts),
+      note: `${drafts?.certifications.length ?? 0} total in dashboard`,
+    },
+    {
+      label: "Published reviews",
+      value: String(approvedReviews),
+      note: `${drafts?.reviews.length ?? 0} total, approved only`,
+    },
+    {
+      label: "Published FAQs",
+      value: String(publishedFaqs),
+      note: `${drafts?.faqs.length ?? 0} total, approved with answers`,
+    },
+    {
+      label: "Claims needing review",
+      value: String(openClaims),
+      note: "Unverified or under review",
+    },
+    {
+      label: "Products pending verification",
+      value: String(pendingProducts),
+      note: `${drafts?.products.length ?? 0} products tracked`,
+    },
+  ];
+
+  const pendingTasks: { label: string; tabId: TabId }[] = [];
+  if (licenceStatus !== "VERIFIED") {
+    pendingTasks.push({ label: "FSSAI licence is not yet verified", tabId: "fssai" });
+  }
+  if (pendingProducts > 0) {
+    pendingTasks.push({
+      label: `${pendingProducts} product(s) need verified product information`,
+      tabId: "product-info",
+    });
+  }
+  if (drafts) {
+    const pendingFaqCount = drafts.faqs.filter((faq) => faq.status !== "APPROVED").length;
+    if (pendingFaqCount > 0) {
+      pendingTasks.push({
+        label: `${pendingFaqCount} FAQ(s) pending verification`,
+        tabId: "faqs",
+      });
+    }
+    const pendingReviewCount = drafts.reviews.filter((review) => review.status === "PENDING").length;
+    if (pendingReviewCount > 0) {
+      pendingTasks.push({
+        label: `${pendingReviewCount} customer review(s) awaiting moderation`,
+        tabId: "reviews",
+      });
+    }
+    const pendingCertCount = drafts.certifications.filter(
+      (cert) => cert.status !== "VERIFIED",
+    ).length;
+    if (pendingCertCount > 0) {
+      pendingTasks.push({
+        label: `${pendingCertCount} certification(s) not verified`,
+        tabId: "certifications",
+      });
+    }
+  }
+  if (openClaims > 0) {
+    pendingTasks.push({ label: `${openClaims} marketing claim(s) awaiting review`, tabId: "claims" });
+  }
+
+  const auditLog: AuditLogEntry[] = serverData?.auditLog ?? [];
+
+  const sectionFeedback = (section: ComplianceSection): Feedback =>
+    feedback && feedback.section === section
+      ? { type: feedback.type, message: feedback.message }
+      : null;
+
+  const commonProps = (section: ComplianceSection) => ({
+    onSave: (summary?: string) => {
+      void saveSection(section, summary);
+    },
+    saving: saving === section,
+    dirty: dirty.has(section),
+    feedback: sectionFeedback(section),
+    upload,
+  });
+
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-sand bg-cream px-4 py-3">
-        <p className="flex items-center gap-2 text-[11px] text-muted">
+        <p className="flex items-center gap-2 text-[11px] leading-relaxed text-muted">
           <AlertTriangle className="size-4 shrink-0 text-amber" aria-hidden="true" />
-          Demo admin — data is stored locally in this browser and is not secured for
-          production.
+          Internal admin — compliance data is saved server-side. Enter only verified, real
+          information. Session expires after 8 hours.
+          {dirty.size > 0 ? (
+            <span className="font-bold text-amber">· {dirty.size} unsaved section(s)</span>
+          ) : null}
         </p>
         <button
           type="button"
-          onClick={lock}
+          onClick={() => void lock()}
           className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.12em] text-forest"
         >
-          <LogOut className="size-3.5" aria-hidden="true" /> Lock
+          <LogOut className="size-3.5" aria-hidden="true" /> Sign out
         </button>
       </div>
+
+      {loadingData && !drafts ? (
+        <div className="mt-5 rounded-2xl border border-line bg-white p-6 text-sm text-muted">
+          Loading compliance data…
+        </div>
+      ) : null}
 
       <div className="mt-5 grid gap-6 lg:grid-cols-[220px_1fr]">
         <aside>
           <nav aria-label="Admin sections" className="no-scrollbar flex gap-1 overflow-x-auto lg:grid lg:gap-1">
-            {tabs.map(({ id, label, icon: IconCmp }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTab(id)}
-                className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${
-                  tab === id ? "bg-forest text-white" : "text-ink/70 hover:bg-forest/5"
-                }`}
-              >
-                <IconCmp
-                  className={`size-4 ${tab === id ? "text-lime" : "text-moss"}`}
-                  aria-hidden="true"
-                />
-                {label}
-              </button>
-            ))}
+            {tabs.map(({ id, label, icon: IconCmp }) => {
+              const section = TAB_SECTION[id];
+              const isDirty = section ? dirty.has(section) : false;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => setTab(id)}
+                  className={`flex shrink-0 items-center gap-2.5 rounded-xl px-3.5 py-2.5 text-left text-sm font-semibold transition ${
+                    tab === id ? "bg-forest text-white" : "text-ink/70 hover:bg-forest/5"
+                  }`}
+                >
+                  <IconCmp
+                    className={`size-4 ${tab === id ? "text-lime" : "text-moss"}`}
+                    aria-hidden="true"
+                  />
+                  <span className="flex-1">{label}</span>
+                  {isDirty ? (
+                    <span
+                      aria-label="Unsaved changes"
+                      className={`size-1.5 rounded-full ${tab === id ? "bg-lime" : "bg-amber"}`}
+                    />
+                  ) : null}
+                </button>
+              );
+            })}
           </nav>
         </aside>
 
@@ -235,7 +661,48 @@ export function AdminDashboard() {
                 ))}
               </div>
 
+              <h3 className="mt-6 font-display text-lg font-semibold text-forest">
+                Compliance overview
+              </h3>
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {complianceStats.map((stat) => (
+                  <div key={stat.label} className="rounded-2xl border border-line bg-white p-4">
+                    <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted">
+                      {stat.label}
+                    </p>
+                    <p className="mt-1 text-sm font-bold text-forest">{stat.value}</p>
+                    <p className="text-[10px] text-muted">{stat.note}</p>
+                  </div>
+                ))}
+              </div>
+
               <div className="mt-5 grid gap-4 lg:grid-cols-2">
+                <div className="rounded-2xl border border-line bg-white p-4">
+                  <h3 className="font-display text-lg font-semibold text-forest">
+                    Pending verification tasks
+                  </h3>
+                  {pendingTasks.length === 0 ? (
+                    <p className="mt-2 text-xs text-muted">
+                      No pending compliance tasks in this dashboard.
+                    </p>
+                  ) : (
+                    <ul className="mt-3 grid gap-2">
+                      {pendingTasks.map((task) => (
+                        <li key={task.label}>
+                          <button
+                            type="button"
+                            onClick={() => setTab(task.tabId)}
+                            className="flex w-full items-center justify-between gap-3 rounded-xl bg-cream px-3 py-2.5 text-left text-xs font-semibold text-forest transition hover:bg-sage/60"
+                          >
+                            {task.label}
+                            <ArrowUpRight className="size-3.5 shrink-0" aria-hidden="true" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
                 <div className="rounded-2xl border border-line bg-white p-4">
                   <h3 className="font-display text-lg font-semibold text-forest">Recent orders</h3>
                   {orders.length === 0 ? (
@@ -258,25 +725,31 @@ export function AdminDashboard() {
                     </ul>
                   )}
                 </div>
-                <div className="rounded-2xl border border-line bg-white p-4">
-                  <h3 className="font-display text-lg font-semibold text-forest">Low stock</h3>
-                  {lowStock.length === 0 ? (
-                    <p className="mt-2 text-xs text-muted">All products are above the threshold.</p>
-                  ) : (
-                    <ul className="mt-3 divide-y divide-line">
-                      {lowStock.slice(0, 5).map((product) => (
-                        <li key={product.id} className="flex items-center justify-between py-2.5">
-                          <span className="text-xs font-semibold text-forest">
-                            {product.shortName}
-                          </span>
-                          <span className="inline-flex items-center gap-1 rounded-full bg-amber/15 px-2 py-0.5 text-[10px] font-bold text-amber">
-                            {product.stock} left
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </div>
+              </div>
+
+              <div className="mt-5 rounded-2xl border border-line bg-white p-4">
+                <h3 className="font-display text-lg font-semibold text-forest">Low stock</h3>
+                {lowStock.length === 0 ? (
+                  <p className="mt-2 text-xs text-muted">
+                    All products are above the threshold.
+                  </p>
+                ) : (
+                  <ul className="mt-3 grid gap-2 sm:grid-cols-2">
+                    {lowStock.map((product) => (
+                      <li
+                        key={product.id}
+                        className="flex items-center justify-between rounded-xl bg-cream px-3 py-2"
+                      >
+                        <span className="text-xs font-semibold text-forest">
+                          {product.shortName}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-amber/15 px-2 py-0.5 text-[10px] font-bold text-amber">
+                          {product.stock} left
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </div>
           ) : null}
@@ -370,7 +843,10 @@ export function AdminDashboard() {
                   Products ({products.length})
                 </h3>
                 <p className="mt-1 text-[11px] text-muted">
-                  Inventory snapshot. Connect Supabase to edit prices, stock and images.
+                  Catalogue price and stock snapshot. Catalogue prices and stock live in{" "}
+                  <code className="text-forest">src/lib/data/products.ts</code>. Use the Product
+                  Information tab to manage verified ingredients, nutrition and manufacturer
+                  details.
                 </p>
               </div>
               <div className="overflow-x-auto">
@@ -382,38 +858,55 @@ export function AdminDashboard() {
                       <th className="p-3">Price</th>
                       <th className="p-3">Stock</th>
                       <th className="p-3">Status</th>
+                      <th className="p-3">Info</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {products.map((product) => (
-                      <tr key={product.id} className="border-b border-line/60 last:border-0">
-                        <td className="p-3 font-semibold text-forest">{product.shortName}</td>
-                        <td className="p-3 text-muted">{product.category}</td>
-                        <td className="p-3 text-forest">{formatINR(product.price)}</td>
-                        <td className="p-3">
-                          <span
-                            className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                              product.stock < LOW_STOCK
-                                ? "bg-amber/15 text-amber"
-                                : "bg-sage text-forest"
-                            }`}
-                          >
-                            {product.stock}
-                          </span>
-                        </td>
-                        <td className="p-3">
-                          {product.inStock ? (
-                            <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-moss">
-                              Active
+                    {products.map((product) => {
+                      const compliance = drafts?.products.find(
+                        (item) => item.productId === product.id,
+                      );
+                      return (
+                        <tr key={product.id} className="border-b border-line/60 last:border-0">
+                          <td className="p-3 font-semibold text-forest">{product.shortName}</td>
+                          <td className="p-3 text-muted">{product.category}</td>
+                          <td className="p-3 text-forest">{formatINR(product.price)}</td>
+                          <td className="p-3">
+                            <span
+                              className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                                product.stock < LOW_STOCK
+                                  ? "bg-amber/15 text-amber"
+                                  : "bg-sage text-forest"
+                              }`}
+                            >
+                              {product.stock}
                             </span>
-                          ) : (
-                            <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-red-600">
-                              Out of stock
+                          </td>
+                          <td className="p-3">
+                            {product.inStock ? (
+                              <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-moss">
+                                Active
+                              </span>
+                            ) : (
+                              <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-red-600">
+                                Out of stock
+                              </span>
+                            )}
+                          </td>
+                          <td className="p-3">
+                            <span
+                              className={`inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.08em] ${
+                                compliance?.verificationStatus === "VERIFIED"
+                                  ? "bg-sage text-forest"
+                                  : "bg-amber/15 text-amber"
+                              }`}
+                            >
+                              {(compliance?.verificationStatus ?? "PENDING").replace("_", " ")}
                             </span>
-                          )}
-                        </td>
-                      </tr>
-                    ))}
+                          </td>
+                        </tr>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -463,7 +956,7 @@ export function AdminDashboard() {
               </h3>
               <p className="mt-1 text-[11px] text-muted">
                 These coupons are live in the demo store. Edit them in{" "}
-                <code className="text-forest">lib/data/content.ts</code>.
+                <code className="text-forest">src/lib/data/content.ts</code>.
               </p>
               <ul className="mt-3 grid gap-2">
                 {coupons.map((coupon) => (
@@ -486,42 +979,55 @@ export function AdminDashboard() {
             </div>
           ) : null}
 
-          {tab === "content" ? (
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-line bg-white p-4">
-                <h3 className="font-display text-lg font-semibold text-forest">
-                  Certifications ({certifications.length})
-                </h3>
-                <p className="mt-1 text-[11px] text-muted">
-                  Upload verified documents before showing them on the storefront.
-                </p>
-                <ul className="mt-3 grid gap-2">
-                  {certifications.map((certificate) => (
-                    <li
-                      key={certificate.id}
-                      className="flex items-center justify-between gap-2 rounded-xl bg-cream px-3 py-2.5"
-                    >
-                      <span className="text-xs font-semibold text-forest">
-                        {certificate.title}
-                      </span>
-                      <span className="rounded-full bg-amber/15 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.1em] text-amber">
-                        {certificate.status}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="rounded-2xl border border-line bg-white p-4">
-                <h3 className="font-display text-lg font-semibold text-forest">
-                  Storefront content
-                </h3>
-                <p className="mt-1 text-[11px] text-muted">
-                  Homepage sections, recipes and FAQs currently live in the codebase.
-                  A full CMS is the next integration step.
-                </p>
-              </div>
-            </div>
+          {tab === "product-info" && drafts ? (
+            <ProductComplianceSection
+              value={drafts.products}
+              onChange={(next) => patchDraft("products", next)}
+              {...commonProps("products")}
+            />
           ) : null}
+
+          {tab === "fssai" && drafts ? (
+            <LicenceSection
+              value={drafts.licence}
+              onChange={(next) => patchDraft("licence", next)}
+              {...commonProps("licence")}
+            />
+          ) : null}
+
+          {tab === "certifications" && drafts ? (
+            <CertificationsSection
+              value={drafts.certifications}
+              onChange={(next) => patchDraft("certifications", next)}
+              {...commonProps("certifications")}
+            />
+          ) : null}
+
+          {tab === "reviews" && drafts ? (
+            <ReviewsSection
+              value={drafts.reviews}
+              onChange={(next) => patchDraft("reviews", next)}
+              {...commonProps("reviews")}
+            />
+          ) : null}
+
+          {tab === "faqs" && drafts ? (
+            <FaqsSection
+              value={drafts.faqs}
+              onChange={(next) => patchDraft("faqs", next)}
+              {...commonProps("faqs")}
+            />
+          ) : null}
+
+          {tab === "claims" && drafts ? (
+            <ClaimsSection
+              value={drafts.claims}
+              onChange={(next) => patchDraft("claims", next)}
+              {...commonProps("claims")}
+            />
+          ) : null}
+
+          {tab === "audit" ? <AuditLogSection entries={auditLog} /> : null}
 
           {tab === "settings" ? (
             <div className="rounded-2xl border border-line bg-white p-4">
@@ -531,10 +1037,12 @@ export function AdminDashboard() {
                   ["Brand", siteConfig.name],
                   ["Support email", siteConfig.supportEmail],
                   ["Phone", siteConfig.phone],
+                  ["Website", siteConfig.url],
                   ["Free shipping threshold", formatINR(siteConfig.shipping.freeThreshold)],
                   ["Flat shipping rate", formatINR(siteConfig.shipping.flatRate)],
                   ["Currency", "INR"],
-                  ["Admin passcode", ADMIN_KEY],
+                  ["Compliance data storage", "Server-side JSON store + private uploads"],
+                  ["Admin authentication", "Server-verified password + signed httpOnly cookie"],
                 ].map(([label, value]) => (
                   <div
                     key={label}
@@ -545,11 +1053,22 @@ export function AdminDashboard() {
                   </div>
                 ))}
               </dl>
-              <p className="mt-3 text-[11px] text-muted">
-                Edit these values in <code className="text-forest">src/lib/site.ts</code>.
-                Set <code className="text-forest">NEXT_PUBLIC_ADMIN_DEMO_KEY</code> to
-                change the demo passcode.
+              <p className="mt-3 text-[11px] leading-relaxed text-muted">
+                Edit brand, contact and shipping values in{" "}
+                <code className="text-forest">src/lib/site.ts</code>. Admin credentials are
+                configured only through server environment variables (
+                <code className="text-forest">ADMIN_PASSWORD</code> and{" "}
+                <code className="text-forest">ADMIN_SESSION_SECRET</code>) and are never shown
+                here. Compliance data is stored at{" "}
+                <code className="text-forest">data/compliance.json</code> (or{" "}
+                <code className="text-forest">COMPLIANCE_DATA_DIR</code> when set).
               </p>
+            </div>
+          ) : null}
+
+          {!drafts && tab !== "overview" && tab !== "orders" && tab !== "products" && tab !== "customers" && tab !== "coupons" && tab !== "audit" && tab !== "settings" ? (
+            <div className="rounded-2xl border border-line bg-white p-6 text-sm text-muted">
+              {loadingData ? "Loading compliance data…" : "Compliance data is not available."}
             </div>
           ) : null}
         </div>

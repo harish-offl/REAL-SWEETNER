@@ -1,13 +1,12 @@
 import Image from "next/image";
 import { Check, Leaf } from "lucide-react";
-import { MonkFruitCluster } from "@/components/monk-fruit";
 import { Reveal } from "@/components/reveal";
 import { Button, Container, Eyebrow } from "@/components/ui/ui";
 
 const points = [
   "Thoughtful product development",
-  "A focus on taste and everyday use",
-  "Clear, honest product information",
+  "Formats for drinks, breakfast and baking",
+  "Clear product information, shared as it is verified",
 ];
 
 export function Intro() {
@@ -20,10 +19,11 @@ export function Intro() {
             Discover a New Kind of Sweetness
           </h2>
           <p className="mt-5 text-[15px] leading-7 text-muted">
-            Real Sweetner brings a modern perspective to everyday sweetness,
-            combining thoughtful product development with a focus on quality,
-            taste and convenience. From a few drops in your tea to a spoon in
-            your favourite bake, our formats are designed to fit real routines.
+            Real Sweetener brings a straightforward approach to everyday
+            sweetness, combining thoughtful product development with a focus on
+            format, taste and convenience. From a few drops in your tea to a
+            spoon in your favourite bake, our formats are designed to fit real
+            routines.
           </p>
           <ul className="mt-6 grid gap-3">
             {points.map((point) => (
@@ -50,7 +50,7 @@ export function Intro() {
           <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-forest shadow-soft">
             <Image
               src="/images/botanical-launch.jpg"
-              alt="Real Sweetner natural sweetener ingredients in a warm, botanical setting"
+              alt="Real Sweetener packaging illustration in a warm, botanical setting"
               fill
               priority
               quality={85}
@@ -67,12 +67,11 @@ export function Intro() {
                   At the heart of it
                 </p>
                 <p className="font-display text-sm text-cream">
-                  Natural, everyday sweetness
+                  Simple, everyday sweetness
                 </p>
               </div>
             </div>
           </div>
-          <MonkFruitCluster className="absolute -bottom-8 -right-6 w-36 drop-shadow-lg sm:w-44" />
         </Reveal>
       </Container>
     </section>

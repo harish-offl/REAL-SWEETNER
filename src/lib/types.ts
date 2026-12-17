@@ -34,11 +34,7 @@ export type Product = {
   accentSoft: string;
   price: number;
   compareAtPrice?: number;
-  badge?: string;
-  rating?: number;
-  reviewCount?: number;
   featured: boolean;
-  bestseller?: boolean;
   isNew?: boolean;
   inStock: boolean;
   stock: number;
@@ -118,28 +114,34 @@ export type DemoOrder = {
   demo: boolean;
 };
 
-export type Testimonial = {
-  id: string;
-  name: string;
-  location: string;
-  product: string;
-  quote: string;
-  rating: number;
-  sample: boolean;
-};
+export type LicenceStatus = "PENDING" | "UNDER_REVIEW" | "VERIFIED";
+export type ReviewStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type ClaimStatus =
+  | "UNVERIFIED"
+  | "UNDER_REVIEW"
+  | "APPROVED_FOR_PUBLICATION"
+  | "REJECTED";
+export type FaqItemStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type FaqCategory = "Products" | "Usage" | "Orders" | "Shipping" | "Support";
 
 export type Faq = {
+  id: string;
   question: string;
-  answer: string;
-  category: "Products" | "Usage" | "Orders" | "Shipping" | "Support";
+  answer: string | null;
+  category: FaqCategory;
+  status: FaqItemStatus;
 };
 
 export type Certification = {
   id: string;
   title: string;
-  authority: string;
-  product: string;
-  status: "available" | "pending";
+  authority: string | null;
+  product: string | null;
+  issueDate: string | null;
+  expiryDate: string | null;
+  status: LicenceStatus;
+  documentUrl: string | null;
+  uploadedAt: string | null;
 };
 
 export type Coupon = {
@@ -149,4 +151,82 @@ export type Coupon = {
   value: number;
   minSubtotal: number;
   active: boolean;
+};
+
+export type FssaiLicence = {
+  id: string;
+  licenceNumber: string | null;
+  licenceHolder: string | null;
+  licenceCategory: string | null;
+  validityFrom: string | null;
+  validityTo: string | null;
+  status: LicenceStatus;
+  documentUrl: string | null;
+  uploadedAt: string | null;
+  updatedAt: string | null;
+};
+
+export type CustomerReview = {
+  id: string;
+  customerName: string;
+  productPurchased: string;
+  description: string;
+  rating: number;
+  reviewDate: string;
+  verifiedPurchase: boolean;
+  status: ReviewStatus;
+};
+
+export type ClaimAudit = {
+  id: string;
+  claim: string;
+  location: string;
+  supportingDocument: string | null;
+  status: ClaimStatus;
+  responsibleReviewer: string | null;
+  approvalDate: string | null;
+};
+
+export type ProductCompliance = {
+  productId: string;
+  ingredientStatement: string | null;
+  ingredientQuantities: string | null;
+  ingredientFunction: string | null;
+  allergenInfo: string | null;
+  additivesPreservatives: string | null;
+  servingSize: string | null;
+  storageInstructions: string | null;
+  manufacturerDetails: string | null;
+  nutritionalInfo: string | null;
+  verificationStatus: LicenceStatus;
+  updatedAt: string | null;
+};
+
+export type ComplianceSection =
+  | "licence"
+  | "certifications"
+  | "reviews"
+  | "faqs"
+  | "claims"
+  | "products";
+
+export type AuditLogEntry = {
+  id: string;
+  timestamp: string;
+  actor: string;
+  action: string;
+  section: ComplianceSection;
+  summary: string;
+};
+
+export type ComplianceData = {
+  version: number;
+  licence: FssaiLicence;
+  certifications: Certification[];
+  reviews: CustomerReview[];
+  faqs: Faq[];
+  claims: ClaimAudit[];
+  productCompliance: ProductCompliance[];
+  auditLog: AuditLogEntry[];
+  updatedAt: string;
 };

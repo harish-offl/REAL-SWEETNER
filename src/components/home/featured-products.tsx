@@ -14,7 +14,7 @@ export function FeaturedProducts() {
             <SectionHeading
               eyebrow="The collection"
               title="Discover Our Sweet Collection"
-              description="Two clean, easy formats for your cup, your kitchen, and every day."
+              description="Simple formats for your cup, your kitchen, and every day."
             />
           </Reveal>
           <Reveal delay={0.1}>

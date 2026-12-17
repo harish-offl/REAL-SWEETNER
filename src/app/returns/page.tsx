@@ -4,7 +4,7 @@ import { LegalPage } from "@/components/layout/legal-page";
 export const metadata: Metadata = {
   title: "Returns & Refunds",
   description:
-    "How to return an item and how refunds are processed for Real Sweetner orders.",
+    "How to return an item and how refunds are processed for Real Sweetener orders.",
   alternates: { canonical: "/returns" },
 };
 

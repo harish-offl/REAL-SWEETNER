@@ -5,9 +5,9 @@ import { Container } from "@/components/ui/ui";
 import { ValueStrip } from "@/components/home/value-strip";
 
 export const metadata: Metadata = {
-  title: "Shop Natural Sweeteners",
+  title: "Shop Sweetener Drops, Powder & Sachets",
   description:
-    "Shop the Real Sweetner collection — monk fruit drops, spoonable powder, everyday sachets and gift packs. Free shipping over ₹799.",
+    "Shop the Real Sweetener collection — sweetener drops, spoonable powder, everyday sachets and gift packs. Free shipping over ₹799.",
   alternates: { canonical: "/shop" },
 };
 

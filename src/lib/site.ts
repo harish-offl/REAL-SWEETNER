@@ -1,16 +1,16 @@
 export const siteConfig = {
-  name: "Real Sweetner",
-  shortName: "Real Sweetner",
-  tagline: "Natural Sweetener",
+  name: "Real Sweetener",
+  shortName: "Real Sweetener",
+  tagline: "Everyday Sweetener",
   description:
-    "Discover Real Sweetner, a thoughtfully crafted natural sweetener for everyday sweetness. Shop drops, powders and everyday formats made for tea, coffee, baking and more.",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://realsweetner.com",
+    "Discover Real Sweetener — drops, powder, sachets and gift packs for tea, coffee, breakfast and baking. Clear product information, shared as it is verified.",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://realsweetener.com",
   email: "hello@realsweetner.com",
   supportEmail: "support@realsweetner.com",
   phone: "+91 96771 56002",
   whatsapp: "919677156002",
   address: {
-    line1: "Real Sweetner Foods",
+    line1: "Real Sweetener Foods",
     line2: "Kochi, Kerala",
     country: "India",
   },
@@ -43,7 +43,7 @@ export const footerNav = {
     { label: "Our Story", href: "/about" },
     { label: "Benefits", href: "/benefits" },
     { label: "Recipes", href: "/recipes" },
-    { label: "Quality & Certifications", href: "/quality" },
+    { label: "Quality & Transparency", href: "/quality" },
   ],
   support: [
     { label: "Contact Us", href: "/contact" },
@@ -62,7 +62,6 @@ export const footerNav = {
 
 export const announcements = [
   "Free shipping on orders over ₹799",
-  "New: Monk Fruit Drops — zero added sugar",
-  "Thoughtfully made in small batches",
+  "Drops, powder and sachets for everyday sweetness",
   "Easy returns within 7 days",
 ] as const;

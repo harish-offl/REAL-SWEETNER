@@ -3,7 +3,7 @@ import { LegalPage } from "@/components/layout/legal-page";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
-  description: "The terms that apply when you use the Real Sweetner website and store.",
+  description: "The terms that apply when you use the Real Sweetener website and store.",
   alternates: { canonical: "/terms" },
 };
 
@@ -44,7 +44,7 @@ export default function TermsPage() {
         {
           heading: "Intellectual property",
           paragraphs: [
-            "The Real Sweetner name, logo, product names, text, design and graphics on this site are owned by us or our licensors and may not be copied or reused without permission.",
+            "The Real Sweetener name, logo, product names, text, design and graphics on this site are owned by us or our licensors and may not be copied or reused without permission.",
           ],
         },
         {

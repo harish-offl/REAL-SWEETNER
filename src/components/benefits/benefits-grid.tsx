@@ -3,57 +3,22 @@
 import { useState } from "react";
 import { Reveal } from "@/components/reveal";
 import { Icon } from "@/components/ui/icon";
+import { benefits } from "@/lib/data/content";
 
-const healthBenefits = [
-  {
-    icon: "Heart",
-    title: "Zero Added Sugar",
-    description: "Sweetness without the sugar spike. Perfect for those monitoring their sugar intake or following low-sugar diets.",
-    details: "Monk fruit extract provides natural sweetness without adding sugar to your diet.",
-  },
-  {
-    icon: "Leaf",
-    title: "Low Glycemic Index",
-    description: "Doesn't cause rapid blood sugar spikes, making it suitable for people with diabetes or insulin sensitivity.",
-    details: "With a glycemic index of nearly zero, it's a safe choice for maintaining stable blood sugar levels.",
-  },
-  {
-    icon: "Scale",
-    title: "Calorie Conscious",
-    description: "Contains minimal calories compared to traditional sugar, supporting weight management goals.",
-    details: "Approximately 0-5 calories per serving versus 16 calories per teaspoon of sugar.",
-  },
-  {
-    icon: "Sparkles",
-    title: "Natural & Clean",
-    description: "Made from monk fruit extract without artificial sweeteners, colors, or preservatives.",
-    details: "Our extraction process preserves the natural compounds of monk fruit while maintaining purity.",
-  },
-  {
-    icon: "Tooth",
-    title: "Tooth Friendly",
-    description: "Doesn't promote tooth decay like sugar, making it a better choice for dental health.",
-    details: "Monk fruit sweeteners are non-cariogenic, meaning they don't contribute to cavities.",
-  },
-  {
-    icon: "FlaskConical",
-    title: "Rich in Antioxidants",
-    description: "Monk fruit contains mogrosides, natural compounds with antioxidant properties.",
-    details: "These compounds may help combat oxidative stress in the body when consumed regularly.",
-  },
-  {
-    icon: "UtensilsCrossed",
-    title: "Versatile Cooking",
-    description: "Heat-stable and perfect for baking, cooking, and all your favorite recipes.",
-    details: "Stable at high temperatures up to 400°F (204°C), making it ideal for baking and cooking.",
-  },
-  {
-    icon: "Droplet",
-    title: "Easy to Use",
-    description: "Available in convenient formats - drops for drinks, powder for baking, sachets for on-the-go.",
-    details: "Each format is designed for specific uses, making it easy to incorporate into your daily routine.",
-  },
-];
+const details: Record<string, string> = {
+  "Practical Formats":
+    "Drops are designed for drinks, powder for recipes and baking, and sachets for the office drawer, handbag or travel kit.",
+  "Made for Drinks":
+    "Add a few drops to tea, coffee, lemonade, smoothies or other hot and cold drinks, then stir and adjust to taste.",
+  "Made for the Kitchen":
+    "Measure the powder with a spoon into breakfast bowls, batters, desserts and everyday recipes, adjusting to taste.",
+  "Clear Product Information":
+    "Ingredient, nutritional and manufacturing details are published per product only after they have been verified against pack documentation.",
+  "Everyday Convenience":
+    "Simple, tidy formats that sit on the counter, in a bag or in a drawer without asking you to change your routine.",
+  "Support When You Need It":
+    "Reach our team by email, phone or WhatsApp for help with product details, ingredients or an order.",
+};
 
 export function BenefitsGrid() {
   const [expandedId, setExpandedId] = useState<string | null>(null);
@@ -63,18 +28,19 @@ export function BenefitsGrid() {
   };
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-      {healthBenefits.map((benefit, index) => {
+    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {benefits.map((benefit, index) => {
         const id = `benefit-${index}`;
         const isExpanded = expandedId === id;
-        
+        const detail = details[benefit.title] ?? benefit.description;
+
         return (
           <Reveal key={benefit.title} delay={Math.min(index * 0.05, 0.3)}>
-            <article 
+            <article
               className={`group relative h-full overflow-hidden rounded-3xl border ${
-                isExpanded 
-                  ? 'border-champagne/70 bg-white shadow-card' 
-                  : 'border-line bg-white hover:border-champagne/60'
+                isExpanded
+                  ? "border-champagne/70 bg-white shadow-card"
+                  : "border-line bg-white hover:border-champagne/60"
               } p-6 transition-all duration-300 hover:shadow-card`}
               onClick={() => toggleExpand(id)}
             >
@@ -84,43 +50,39 @@ export function BenefitsGrid() {
                 </span>
                 <button
                   type="button"
-                  aria-label={isExpanded ? "Show less" : "Learn more"}
+                  aria-label={isExpanded ? "Show less" : "Show details"}
+                  aria-expanded={isExpanded}
                   className="grid size-8 place-items-center rounded-full text-forest/60 hover:bg-forest/10"
-                  onClick={(e) => {
-                    e.stopPropagation();
+                  onClick={(event) => {
+                    event.stopPropagation();
                     toggleExpand(id);
                   }}
                 >
-                  <Icon 
-                    name={isExpanded ? "Minus" : "Plus"} 
-                    className="size-4" 
-                  />
+                  <Icon name={isExpanded ? "Minus" : "Plus"} className="size-4" />
                 </button>
               </div>
-              
+
               <h3 className="mt-6 font-display text-xl text-forest">
                 {benefit.title}
               </h3>
               <p className="mt-2 text-sm leading-6 text-charcoal/75">
                 {benefit.description}
               </p>
-              
-              <div 
+
+              <div
                 className={`overflow-hidden transition-all duration-300 ${
-                  isExpanded ? 'mt-4 max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                  isExpanded ? "mt-4 max-h-96 opacity-100" : "max-h-0 opacity-0"
                 }`}
               >
                 <div className="border-t border-line pt-4">
-                  <p className="text-sm leading-6 text-muted">
-                    {benefit.details}
-                  </p>
+                  <p className="text-sm leading-6 text-muted">{detail}</p>
                 </div>
               </div>
-              
+
               <div className="mt-6 flex items-center text-xs font-semibold text-forest-light">
                 <span className="flex items-center gap-1.5">
                   <Icon name="ChevronRight" className="size-3" />
-                  {isExpanded ? "Show less" : "Learn more"}
+                  {isExpanded ? "Show less" : "Show details"}
                 </span>
               </div>
             </article>

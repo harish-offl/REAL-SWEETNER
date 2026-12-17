@@ -10,9 +10,9 @@ export function Benefits({ heading = true }: { heading?: boolean }) {
         {heading ? (
           <Reveal>
             <SectionHeading
-              eyebrow="Why Real Sweetner"
-              title="Why Choose Real Sweetner?"
-              description="Six considered reasons to bring a little more intention to your everyday sweetness."
+              eyebrow="Why Real Sweetener"
+              title="Why Choose Real Sweetener?"
+              description="Six practical reasons to bring a little more intention to your everyday sweetness."
               align="center"
             />
           </Reveal>

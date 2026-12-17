@@ -1,4 +1,4 @@
-import { Check, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { Button, Container, DemoNote, SectionHeading } from "@/components/ui/ui";
 import { comparison } from "@/lib/data/content";
@@ -10,9 +10,9 @@ export function Comparison() {
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <Reveal>
             <SectionHeading
-              eyebrow="Compare"
+              eyebrow="At a glance"
               title="Find Your Everyday Sweetener"
-              description="A simple look at how Real Sweetner fits alongside traditional sugar and other options."
+              description="A simple look at how Real Sweetener fits alongside traditional sugar and other options."
             />
           </Reveal>
           <Reveal delay={0.1}>
@@ -45,10 +45,10 @@ export function Comparison() {
                         className="mx-auto size-4 text-champagne"
                       />
                       <p className="mt-1.5 font-display text-base sm:text-lg">
-                        Real Sweetner
+                        {comparison.columns[1]}
                       </p>
                       <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-champagne">
-                        The everyday choice
+                        Our range
                       </p>
                     </div>
                   </th>
@@ -76,10 +76,7 @@ export function Comparison() {
                       {row.values[0]}
                     </td>
                     <td className="border-t border-forest/10 bg-sage/60 p-4 text-center text-sm font-semibold text-forest sm:p-5">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Check className="size-3.5 text-forest-light" aria-hidden="true" />
-                        {row.values[1]}
-                      </span>
+                      {row.values[1]}
                     </td>
                     <td className="border-t border-line p-4 text-center text-sm text-ink/70 sm:p-5">
                       {row.values[2]}

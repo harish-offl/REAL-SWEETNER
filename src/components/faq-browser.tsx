@@ -1,23 +1,82 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Search, X } from "lucide-react";
 import { FaqAccordion } from "@/components/faq-accordion";
-import { faqs } from "@/lib/data/content";
+import type { Faq, FaqCategory } from "@/lib/types";
 
-const categories = ["All", "Products", "Usage", "Orders", "Shipping", "Support"] as const;
+const categories: (FaqCategory | "All")[] = [
+  "All",
+  "Products",
+  "Usage",
+  "Orders",
+  "Shipping",
+  "Support",
+];
 
-export function FaqBrowser() {
+export function FaqBrowser({ items }: { items: Faq[] }) {
   const [category, setCategory] = useState<(typeof categories)[number]>("All");
+  const [query, setQuery] = useState("");
 
-  const items = useMemo(
-    () => (category === "All" ? faqs : faqs.filter((faq) => faq.category === category)),
-    [category],
+  const counts = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const faq of items) {
+      map.set(faq.category, (map.get(faq.category) ?? 0) + 1);
+    }
+    return map;
+  }, [items]);
+
+  const visibleCategories = categories.filter(
+    (item) => item === "All" || (counts.get(item) ?? 0) > 0,
   );
+
+  const term = query.trim().toLowerCase();
+
+  const filtered = useMemo(
+    () =>
+      items.filter((faq) => {
+        if (category !== "All" && faq.category !== category) return false;
+        if (!term) return true;
+        const haystack = `${faq.question} ${faq.answer ?? ""} ${faq.category}`.toLowerCase();
+        return haystack.includes(term);
+      }),
+    [items, category, term],
+  );
+
+  const reset = () => {
+    setCategory("All");
+    setQuery("");
+  };
 
   return (
     <div>
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
-        {categories.map((item) => (
+      <div className="relative">
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted"
+          aria-hidden="true"
+        />
+        <input
+          type="search"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          placeholder="Search questions…"
+          aria-label="Search frequently asked questions"
+          className="w-full rounded-full border border-line bg-white py-3 pl-11 pr-10 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-forest/40"
+        />
+        {query ? (
+          <button
+            type="button"
+            onClick={() => setQuery("")}
+            aria-label="Clear search"
+            className="absolute right-3 top-1/2 grid size-7 -translate-y-1/2 place-items-center rounded-full text-muted hover:bg-forest/5 hover:text-forest"
+          >
+            <X className="size-4" aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
+
+      <div className="no-scrollbar -mx-5 mt-4 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
+        {visibleCategories.map((item) => (
           <button
             key={item}
             type="button"
@@ -29,12 +88,37 @@ export function FaqBrowser() {
             }`}
           >
             {item}
+            {item !== "All" ? (
+              <span className="ml-1.5 opacity-60">{counts.get(item) ?? 0}</span>
+            ) : null}
           </button>
         ))}
       </div>
 
-      <div className="mt-7">
-        <FaqAccordion key={category} items={items} defaultOpen={-1} />
+      <p className="mt-5 text-xs text-muted" role="status">
+        {filtered.length} {filtered.length === 1 ? "question" : "questions"}
+      </p>
+
+      <div className="mt-3">
+        {filtered.length > 0 ? (
+          <FaqAccordion key={`${category}-${term}`} items={filtered} defaultOpen={-1} />
+        ) : (
+          <div className="rounded-3xl border border-dashed border-sand bg-white p-8 text-center">
+            <p className="font-display text-lg font-semibold text-forest">
+              No matching questions
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              Try a different search term or category.
+            </p>
+            <button
+              type="button"
+              onClick={reset}
+              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-forest px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white"
+            >
+              Clear search
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
