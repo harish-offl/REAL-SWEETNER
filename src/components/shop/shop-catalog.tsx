@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, Filter, Search, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "@/components/product/product-card";
-import { products, productCategories } from "@/lib/data/products";
+import { storefrontProducts as products, productCategories } from "@/lib/data/products";
 import { formatINR } from "@/lib/format";
 import type { ProductCategory } from "@/lib/types";
 

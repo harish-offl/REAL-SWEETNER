@@ -36,21 +36,6 @@ const slides = [
     pill: "Spoonable Powder",
     note: "Spoonable format",
   },
-  {
-    id: "sachets",
-    eyebrow: "Everyday sachets",
-    line1: "Sweetness",
-    line2: "Within Reach.",
-    description:
-      "Pre-measured sachets for the office drawer, handbag and travel kit — a tidy way to keep a little sweetness nearby.",
-    primary: { label: "Learn More", href: "/quality" },
-    secondary: { label: "Our Story", href: "/about" },
-    productSlug: "everyday-sweetener-sachets",
-    accent: "#A8C94A",
-    soft: "#E7D5A6",
-    pill: "Everyday Sachets",
-    note: "Pre-measured sachets",
-  },
 ] as const;
 
 export function HeroCarousel() {

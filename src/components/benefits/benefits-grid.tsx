@@ -7,7 +7,7 @@ import { benefits } from "@/lib/data/content";
 
 const details: Record<string, string> = {
   "Practical Formats":
-    "Drops are designed for drinks, powder for recipes and baking, and sachets for the office drawer, handbag or travel kit.",
+    "Drops are designed for drinks, while spoonable powder suits recipes and baking.",
   "Made for Drinks":
     "Add a few drops to tea, coffee, lemonade, smoothies or other hot and cold drinks, then stir and adjust to taste.",
   "Made for the Kitchen":

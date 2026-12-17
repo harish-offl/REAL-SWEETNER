@@ -57,7 +57,7 @@ export function Footer() {
               <LogoTile className="size-28 sm:size-32" />
 
               <p className="mt-5 max-w-sm text-sm leading-7 text-sage/90">
-              Drops, powder and sachets for tea, coffee, breakfast and baking —
+              Drops and powder for tea, coffee, breakfast and baking —
               with clear product information shared as it is verified.
             </p>
 

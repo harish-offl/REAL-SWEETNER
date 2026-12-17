@@ -6,7 +6,7 @@ import { BenefitsGrid } from "@/components/benefits/benefits-grid";
 export const metadata: Metadata = {
   title: "Benefits & Everyday Use",
   description:
-    "See how Real Sweetener drops, powder and sachets fit into tea, coffee, breakfast, baking and everyday routines.",
+    "See how Real Sweetener drops and powder fit into tea, coffee, breakfast, baking and everyday routines.",
   alternates: { canonical: "/benefits" },
 };
 
@@ -53,8 +53,7 @@ export default function BenefitsPage() {
               Find Your Everyday Format
             </h2>
             <p className="text-lead text-sage">
-              Drops for drinks, spoonable powder for recipes and pre-measured sachets
-              for when you are on the move.
+              Drops for drinks and spoonable powder for recipes and baking.
             </p>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center sm:gap-4">
               <Link

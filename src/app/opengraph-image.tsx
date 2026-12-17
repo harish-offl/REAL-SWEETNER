@@ -1,6 +1,6 @@
 import { ImageResponse } from "next/og";
 
-export const alt = "Real Sweetener — drops, powder and everyday sachets";
+export const alt = "Real Sweetener — drops and powder";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -112,12 +112,12 @@ export default function OpengraphImage() {
               maxWidth: 720,
             }}
           >
-            Drops, powder and sachets for tea, coffee, breakfast and baking.
+            Drops and powder for tea, coffee, breakfast and baking.
           </span>
         </div>
 
         <div style={{ display: "flex", gap: 14 }}>
-          {["Drops", "Powder", "Sachets"].map((label) => (
+          {["Drops", "Powder"].map((label) => (
             <div
               key={label}
               style={{

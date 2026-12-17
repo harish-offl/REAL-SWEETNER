@@ -14,7 +14,7 @@ import { Reveal } from "@/components/reveal";
 import { Container, Eyebrow } from "@/components/ui/ui";
 import { formatDate } from "@/lib/format";
 import { getPublicCompliance, getPublicProductCompliance } from "@/lib/server/public-data";
-import { products } from "@/lib/data/products";
+import { storefrontProducts } from "@/lib/data/products";
 import type { Product, ProductCompliance } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -109,7 +109,7 @@ function ProductInfoCard({
 export default function QualityPage() {
   const { licence, certifications, faqs } = getPublicCompliance();
   const complianceByProduct = new Map(
-    products.map((product) => [product.id, getPublicProductCompliance(product.id)]),
+    storefrontProducts.map((product) => [product.id, getPublicProductCompliance(product.id)]),
   );
 
   return (
@@ -168,7 +168,7 @@ export default function QualityPage() {
                   </tr>
                 </thead>
                 <tbody>
-                  {products.map((product) => {
+                  {storefrontProducts.map((product) => {
                     const compliance = complianceByProduct.get(product.id);
                     const verified = compliance?.verificationStatus === "VERIFIED";
                     return (
@@ -224,7 +224,7 @@ export default function QualityPage() {
           </Reveal>
 
           <div className="mt-9 grid gap-5 lg:grid-cols-2">
-            {products.map((product) => {
+            {storefrontProducts.map((product) => {
               const compliance = complianceByProduct.get(product.id);
               if (!compliance) return null;
               const verified = compliance.verificationStatus === "VERIFIED";
@@ -409,7 +409,7 @@ export default function QualityPage() {
           </Reveal>
 
           <div className="mt-9 grid gap-5 lg:grid-cols-2">
-            {products.map((product) => {
+            {storefrontProducts.map((product) => {
               const compliance = complianceByProduct.get(product.id);
               if (!compliance) return null;
               const verified = compliance.verificationStatus === "VERIFIED";
@@ -447,7 +447,7 @@ export default function QualityPage() {
           </Reveal>
 
           <div className="mt-9 grid gap-5 lg:grid-cols-2">
-            {products.map((product) => {
+            {storefrontProducts.map((product) => {
               const compliance = complianceByProduct.get(product.id);
               if (!compliance) return null;
               const verified = compliance.verificationStatus === "VERIFIED";

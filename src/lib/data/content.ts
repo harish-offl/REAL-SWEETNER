@@ -13,7 +13,7 @@ export const brandValues = [
   {
     icon: "Droplets",
     title: "Everyday Formats",
-    description: "Drops, powder and sachets for tea, coffee, breakfast and baking.",
+    description: "Drops and powder for tea, coffee, breakfast and baking.",
   },
   {
     icon: "ChefHat",
@@ -37,7 +37,7 @@ export const benefits = [
     icon: "FlaskConical",
     title: "Practical Formats",
     description:
-      "Drops for drinks, spoonable powder for recipes, and sachets for when you are on the move.",
+      "Drops for drinks and spoonable powder for recipes and baking.",
   },
   {
     icon: "Coffee",
@@ -125,7 +125,7 @@ export const comparison = {
     },
     {
       label: "Format",
-      values: ["Crystalline", "Drops, powder, sachets", "Varies by brand"],
+      values: ["Crystalline", "Drops and spoonable powder", "Varies by brand"],
     },
     {
       label: "Everyday use",
@@ -137,7 +137,7 @@ export const comparison = {
     },
     {
       label: "Portability",
-      values: ["Loose or cubes", "Drops and sachets for travel", "Varies by brand"],
+      values: ["Loose or cubes", "Pocket-sized drops and powder pouch", "Varies by brand"],
     },
     {
       label: "Nutrition",
@@ -200,6 +200,6 @@ export function findCoupon(code: string): Coupon | undefined {
 
 export const announcements = [
   "Free shipping on orders over ₹799",
-  "Drops, powder and sachets for everyday sweetness",
+  "Drops and powder for everyday sweetness",
   "Easy returns within 7 days",
 ] as const;

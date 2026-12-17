@@ -7,10 +7,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStore } from "@/components/providers/store";
 import { ProductVisual } from "@/components/ui/product-visual";
 import { formatINR } from "@/lib/format";
-import { products } from "@/lib/data/products";
+import { storefrontProducts as products } from "@/lib/data/products";
 import { useBodyLock } from "@/lib/use-body-lock";
 
-const popular = ["Drops", "Powder", "Sachets", "Gift pack"];
+const popular = ["Drops", "Powder"];
 
 export function SearchOverlay() {
   const { searchOpen, closeSearch } = useStore();
@@ -118,7 +118,7 @@ export function SearchOverlay() {
                     ))}
                   </div>
                   <div className="mt-6 grid gap-1">
-                    {products.slice(0, 3).map((product) => (
+                    {products.map((product) => (
                       <Link
                         key={product.id}
                         href={`/shop/${product.slug}`}

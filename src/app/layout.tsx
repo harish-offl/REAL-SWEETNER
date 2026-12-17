@@ -18,7 +18,7 @@ const bricolageGrotesque = Bricolage_Grotesque({
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: "Real Sweetener — Drops, Powder & Everyday Sachets",
+    default: "Real Sweetener — Drops & Powder",
     template: "%s · Real Sweetener",
   },
   description: siteConfig.description,
@@ -28,7 +28,6 @@ export const metadata: Metadata = {
     "sweetener",
     "sweetener drops",
     "sweetener powder",
-    "sweetener sachets",
     "sweetener India",
   ],
   authors: [{ name: siteConfig.name }],
@@ -40,12 +39,12 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: "/",
     siteName: siteConfig.name,
-    title: "Real Sweetener — Drops, Powder & Everyday Sachets",
+    title: "Real Sweetener — Drops & Powder",
     description: siteConfig.description,
   },
   twitter: {
     card: "summary_large_image",
-    title: "Real Sweetener — Drops, Powder & Everyday Sachets",
+    title: "Real Sweetener — Drops & Powder",
     description: siteConfig.description,
   },
   robots: { index: true, follow: true },

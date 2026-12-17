@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { products } from "@/lib/data/products";
+import { storefrontProducts } from "@/lib/data/products";
 import { recipes } from "@/lib/data/recipes";
 import { siteConfig } from "@/lib/site";
 
@@ -23,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/track-order`, lastModified: now, changeFrequency: "yearly", priority: 0.3 },
   ];
 
-  const productRoutes: MetadataRoute.Sitemap = products.map((product) => ({
+  const productRoutes: MetadataRoute.Sitemap = storefrontProducts.map((product) => ({
     url: `${base}/shop/${product.slug}`,
     lastModified: now,
     changeFrequency: "weekly",

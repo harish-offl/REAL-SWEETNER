@@ -15,9 +15,9 @@ import { FinalCta } from "@/components/home/final-cta";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Real Sweetener — Drops, Powder & Everyday Sachets",
+  title: "Real Sweetener — Drops & Powder",
   description:
-    "Explore Real Sweetener drops, powder, sachets and gift packs for tea, coffee, breakfast and baking. Clear product information and verified documentation.",
+    "Explore Real Sweetener drops and spoonable powder for tea, coffee, breakfast and baking. Clear product information and verified documentation.",
   alternates: { canonical: "/" },
 };
 

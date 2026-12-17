@@ -5,12 +5,14 @@ import { ArrowRight, Heart, Package, Truck, UserRound } from "lucide-react";
 import { useStore } from "@/components/providers/store";
 import { ProductCard } from "@/components/product/product-card";
 import { Button, DemoNote } from "@/components/ui/ui";
-import { products } from "@/lib/data/products";
+import { storefrontProducts } from "@/lib/data/products";
 import { formatDate, formatINR } from "@/lib/format";
 
 export function AccountView() {
   const { orders, wishlist, hydrated } = useStore();
-  const wishlistProducts = products.filter((product) => wishlist.includes(product.id));
+  const wishlistProducts = storefrontProducts.filter((product) =>
+    wishlist.includes(product.id),
+  );
 
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">

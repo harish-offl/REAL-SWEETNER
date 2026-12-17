@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ProductCard } from "@/components/product/product-card";
 import { Reveal } from "@/components/reveal";
 import { Button, Container, SectionHeading } from "@/components/ui/ui";
-import { products } from "@/lib/data/products";
+import { storefrontProducts } from "@/lib/data/products";
 
 export function FeaturedProducts() {
   return (
@@ -32,7 +32,7 @@ export function FeaturedProducts() {
         </div>
 
         <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6">
-          {products.slice(0, 2).map((product, index) => (
+          {storefrontProducts.map((product, index) => (
             <ProductCard key={product.id} product={product} index={index} />
           ))}
         </div>

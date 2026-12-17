@@ -5,11 +5,11 @@ import { Heart } from "lucide-react";
 import { useStore } from "@/components/providers/store";
 import { ProductCard } from "@/components/product/product-card";
 import { Button } from "@/components/ui/ui";
-import { products } from "@/lib/data/products";
+import { storefrontProducts } from "@/lib/data/products";
 
 export function WishlistView() {
   const { wishlist, hydrated } = useStore();
-  const items = products.filter((product) => wishlist.includes(product.id));
+  const items = storefrontProducts.filter((product) => wishlist.includes(product.id));
 
   if (!hydrated) {
     return <div className="h-64 animate-pulse rounded-3xl bg-sand/40" />;

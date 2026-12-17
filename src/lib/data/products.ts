@@ -223,6 +223,29 @@ export const products: Product[] = [
   },
 ];
 
+const storefrontProductSlugs = new Set(["sweetener-drops", "sweetener-powder"]);
+
+export const storefrontProducts: Product[] = products
+  .filter((product) => storefrontProductSlugs.has(product.slug))
+  .map((product) => {
+    if (product.slug !== "sweetener-powder") return product;
+
+    return {
+      ...product,
+      variants: product.variants?.filter((variant) => variant.id === "v-250"),
+      highlights: ["Spoonable powder format", "250 g pouch"],
+      specifications: product.specifications.map((specification) =>
+        specification.label === "Net quantity"
+          ? { ...specification, value: "250 g" }
+          : specification,
+      ),
+    };
+  });
+
+export function getStorefrontProductBySlug(slug: string): Product | undefined {
+  return storefrontProducts.find((product) => product.slug === slug);
+}
+
 export function getProductBySlug(slug: string): Product | undefined {
   return products.find((product) => product.slug === slug);
 }
@@ -232,7 +255,7 @@ export function getProductById(id: string): Product | undefined {
 }
 
 export const productCategories = Array.from(
-  new Set(products.map((product) => product.category)),
+  new Set(storefrontProducts.map((product) => product.category)),
 );
 
-export const featuredProducts = products.filter((product) => product.featured);
+export const featuredProducts = storefrontProducts.filter((product) => product.featured);

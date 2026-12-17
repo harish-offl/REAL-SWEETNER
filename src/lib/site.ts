@@ -3,7 +3,7 @@ export const siteConfig = {
   shortName: "Real Sweetener",
   tagline: "Everyday Sweetener",
   description:
-    "Discover Real Sweetener — drops, powder, sachets and gift packs for tea, coffee, breakfast and baking. Clear product information, shared as it is verified.",
+    "Discover Real Sweetener drops and spoonable powder for tea, coffee, breakfast and baking. Clear product information, shared as it is verified.",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://realsweetener.com",
   email: "hello@realsweetner.com",
   supportEmail: "support@realsweetner.com",
@@ -62,6 +62,6 @@ export const footerNav = {
 
 export const announcements = [
   "Free shipping on orders over ₹799",
-  "Drops, powder and sachets for everyday sweetness",
+  "Drops and powder for everyday sweetness",
   "Easy returns within 7 days",
 ] as const;

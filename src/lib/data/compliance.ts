@@ -211,7 +211,7 @@ export const defaultFaqs: Faq[] = [
     id: "faq-1",
     question: "What is Real Sweetener?",
     answer:
-      "Real Sweetener is a sweetener brand with a range of formats — drops, powders, sachets and gift packs — for everyday tea, coffee, breakfast and baking. Please refer to each product page and pack label for the exact ingredient statement.",
+      "Real Sweetener offers drops and spoonable powder for everyday tea, coffee, breakfast and baking. Please refer to each product page and pack label for the exact ingredient statement.",
     category: "Products",
     status: "APPROVED",
   },

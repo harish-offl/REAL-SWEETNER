@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/product/product-detail";
 import { FaqAccordion } from "@/components/faq-accordion";
 import { Container, SectionHeading } from "@/components/ui/ui";
-import { getProductBySlug, products } from "@/lib/data/products";
+import { getStorefrontProductBySlug, storefrontProducts } from "@/lib/data/products";
 import { getPublicCompliance, getPublicProductCompliance } from "@/lib/server/public-data";
 import { siteConfig } from "@/lib/site";
 
@@ -15,7 +15,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = getStorefrontProductBySlug(slug);
   if (!product) return { title: "Product not found" };
   const description = `${product.tagline} ${product.description}`.slice(0, 158);
   return {
@@ -37,12 +37,16 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const product = getProductBySlug(slug);
+  const product = getStorefrontProductBySlug(slug);
   if (!product) notFound();
 
   const related = [
-    ...products.filter((item) => item.category === product.category && item.id !== product.id),
-    ...products.filter((item) => item.category !== product.category && item.id !== product.id),
+    ...storefrontProducts.filter(
+      (item) => item.category === product.category && item.id !== product.id,
+    ),
+    ...storefrontProducts.filter(
+      (item) => item.category !== product.category && item.id !== product.id,
+    ),
   ].slice(0, 3);
 
   const compliance = getPublicProductCompliance(product.id);

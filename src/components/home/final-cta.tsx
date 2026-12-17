@@ -2,15 +2,12 @@ import { ArrowRight, Droplets } from "lucide-react";
 import { ProductVisual } from "@/components/ui/product-visual";
 import { Reveal } from "@/components/reveal";
 import { Button, Container, Eyebrow } from "@/components/ui/ui";
-import { getProductBySlug } from "@/lib/data/products";
+import { storefrontProducts } from "@/lib/data/products";
 import { formatINR } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
 
 export function FinalCta() {
-  const drops = getProductBySlug("sweetener-drops");
-  const powder = getProductBySlug("sweetener-powder");
-  const sachets = getProductBySlug("everyday-sweetener-sachets");
-  const featured = [drops, powder, sachets].filter(Boolean);
+  const featured = storefrontProducts;
 
   return (
     <section className="pb-14 sm:pb-20 lg:pb-24">
@@ -57,27 +54,25 @@ export function FinalCta() {
                 </div>
                 <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-[11px] font-bold uppercase tracking-[0.1em] text-sage/80 sm:text-xs">
                   <span className="inline-flex items-center gap-1.5">
-                    <Droplets className="size-3.5 text-champagne" aria-hidden="true" /> Drops,
-                    powder &amp; sachets
+                    <Droplets className="size-3.5 text-champagne" aria-hidden="true" /> Drops
+                    &amp; powder
                   </span>
                   <span>Free shipping over {formatINR(siteConfig.shipping.freeThreshold)}</span>
                   <span>Easy 7-day returns</span>
                 </div>
               </div>
 
-              <div className="relative grid grid-cols-3 items-end gap-2 sm:gap-3">
-                {featured.map((product) =>
-                  product ? (
-                    <ProductVisual
-                      key={product.id}
-                      product={product}
-                      scale={0.85}
-                      className={`h-36 overflow-hidden rounded-2xl [--pv-scale:0.6] sm:h-48 sm:[--pv-scale:0.86] lg:h-52 lg:[--pv-scale:0.74] xl:[--pv-scale:0.92] ${
-                        product.id === "p-powder-250" ? "mb-4" : ""
-                      }`}
-                    />
-                  ) : null,
-                )}
+              <div className="relative grid grid-cols-2 items-end gap-2 sm:gap-3">
+                {featured.map((product) => (
+                  <ProductVisual
+                    key={product.id}
+                    product={product}
+                    scale={0.85}
+                    className={`h-36 overflow-hidden rounded-2xl [--pv-scale:0.6] sm:h-48 sm:[--pv-scale:0.86] lg:h-52 lg:[--pv-scale:0.74] xl:[--pv-scale:0.92] ${
+                      product.id === "p-powder-250" ? "mb-4" : ""
+                    }`}
+                  />
+                ))}
               </div>
             </div>
           </div>
