@@ -73,7 +73,7 @@ export function CartDrawer() {
                 type="button"
                 onClick={closeCart}
                 aria-label="Close"
-                className="grid size-9 place-items-center rounded-full text-forest transition hover:bg-forest/8"
+                className="grid size-11 shrink-0 place-items-center rounded-full text-forest transition hover:bg-forest/8"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
@@ -82,11 +82,11 @@ export function CartDrawer() {
             {cartLines.length > 0 ? (
               <div className="border-b border-line px-5 py-4 sm:px-6">
                 {remaining > 0 ? (
-                  <p className="text-[11px] font-semibold text-forest">
+                  <p className="text-xs font-semibold text-forest">
                     You&apos;re {formatINR(remaining)} away from free shipping
                   </p>
                 ) : (
-                  <p className="text-[11px] font-semibold text-moss">
+                  <p className="text-xs font-semibold text-moss">
                     You&apos;ve unlocked free shipping
                   </p>
                 )}
@@ -148,7 +148,7 @@ export function CartDrawer() {
                           style={{ backgroundColor: line.product.accent }}
                         />
                         <span
-                          className="relative rounded-md px-1.5 py-2 text-center text-[7px] font-bold uppercase leading-tight tracking-[0.12em] text-white"
+                          className="relative rounded-md px-2 py-2 text-center text-[11px] font-bold uppercase leading-4 tracking-[0.04em] text-white"
                           style={{ backgroundColor: line.product.accent }}
                         >
                           {line.product.shortName}
@@ -156,7 +156,7 @@ export function CartDrawer() {
                       </Link>
                       <div className="flex min-w-0 flex-1 flex-col">
                         <div className="flex items-start justify-between gap-2">
-                          <div className="min-w-0">
+                          <div className="min-w-0 flex-1">
                             <Link
                               href={`/shop/${line.product.slug}`}
                               onClick={closeCart}
@@ -164,7 +164,7 @@ export function CartDrawer() {
                             >
                               {line.product.name}
                             </Link>
-                            <p className="mt-0.5 text-[11px] uppercase tracking-[0.12em] text-muted">
+                            <p className="mt-0.5 text-xs uppercase tracking-[0.06em] text-muted">
                               {line.variantLabel ?? line.product.weight}
                             </p>
                           </div>
@@ -172,12 +172,12 @@ export function CartDrawer() {
                             type="button"
                             onClick={() => removeFromCart(line.productId, line.variantId)}
                             aria-label={`Remove ${line.product.name}`}
-                            className="grid size-8 shrink-0 place-items-center rounded-full text-muted transition hover:bg-forest/8 hover:text-forest"
+                            className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full text-muted transition hover:bg-forest/8 hover:text-forest"
                           >
                             <Trash2 className="size-4" aria-hidden="true" />
                           </button>
                         </div>
-                        <div className="mt-auto flex items-center justify-between gap-3 pt-2">
+                        <div className="mt-auto flex items-center justify-between gap-2 pt-2">
                           <div className="inline-flex items-center rounded-full border border-line bg-white">
                             <button
                               type="button"
@@ -189,11 +189,11 @@ export function CartDrawer() {
                                 )
                               }
                               aria-label="Decrease quantity"
-                              className="grid size-8 place-items-center rounded-full text-forest hover:bg-forest/5"
+                              className="grid size-11 place-items-center rounded-full text-forest hover:bg-forest/5"
                             >
-                              <Minus className="size-3.5" aria-hidden="true" />
+                              <Minus className="size-4" aria-hidden="true" />
                             </button>
-                            <span className="w-7 text-center text-xs font-semibold text-ink">
+                            <span className="w-5 text-center text-xs font-semibold text-ink">
                               {line.quantity}
                             </span>
                             <button
@@ -206,9 +206,9 @@ export function CartDrawer() {
                                 )
                               }
                               aria-label="Increase quantity"
-                              className="grid size-8 place-items-center rounded-full text-forest hover:bg-forest/5"
+                              className="grid size-11 place-items-center rounded-full text-forest hover:bg-forest/5"
                             >
-                              <Plus className="size-3.5" aria-hidden="true" />
+                              <Plus className="size-4" aria-hidden="true" />
                             </button>
                           </div>
                           <span className="text-sm font-semibold text-forest">
@@ -228,7 +228,7 @@ export function CartDrawer() {
                   <span className="text-muted">Subtotal</span>
                   <Price price={cartSubtotal} size="md" />
                 </div>
-                <p className="mt-1 text-[11px] text-muted">
+                <p className="mt-1 text-xs leading-5 text-muted">
                   Shipping and taxes calculated at checkout.
                 </p>
                 <div className="mt-4 grid gap-2.5">

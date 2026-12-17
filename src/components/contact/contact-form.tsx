@@ -14,7 +14,7 @@ const subjects = [
 ];
 
 const inputClass =
-  "w-full rounded-2xl border border-line bg-white px-4 py-3 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-forest/40";
+  "min-h-11 w-full rounded-2xl border border-line bg-white px-4 py-3 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-forest/40 sm:text-sm";
 
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
@@ -77,13 +77,13 @@ export function ContactForm() {
     <form onSubmit={onSubmit} className="grid gap-4" noValidate>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-name" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+          <label htmlFor="contact-name" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
             Full name
           </label>
           <input id="contact-name" name="name" className={inputClass} placeholder="Your name" autoComplete="name" />
         </div>
         <div>
-          <label htmlFor="contact-email" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+          <label htmlFor="contact-email" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
             Email
           </label>
           <input id="contact-email" name="email" type="email" className={inputClass} placeholder="you@example.com" autoComplete="email" />
@@ -91,13 +91,13 @@ export function ContactForm() {
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label htmlFor="contact-phone" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+          <label htmlFor="contact-phone" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
             Phone <span className="font-normal normal-case tracking-normal">(optional)</span>
           </label>
           <input id="contact-phone" name="phone" type="tel" className={inputClass} placeholder="+91 90000 00000" autoComplete="tel" />
         </div>
         <div>
-          <label htmlFor="contact-subject" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+          <label htmlFor="contact-subject" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
             Subject
           </label>
           <select id="contact-subject" name="subject" className={inputClass}>
@@ -108,26 +108,26 @@ export function ContactForm() {
         </div>
       </div>
       <div>
-        <label htmlFor="contact-message" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+        <label htmlFor="contact-message" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
           Message
         </label>
         <textarea
           id="contact-message"
           name="message"
           rows={5}
-          className={inputClass}
+          className={`${inputClass} min-h-32`}
           placeholder="How can we help?"
         />
       </div>
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-[11px] text-muted">
+        <p className="text-xs leading-5 text-muted">
           By sending, you agree to our privacy policy.
         </p>
         <button
           type="submit"
           disabled={status === "loading"}
-          className="inline-flex items-center justify-center gap-2 rounded-full bg-forest px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition hover:bg-forest-dark disabled:opacity-60"
+          className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-forest px-6 py-3 text-xs font-bold uppercase tracking-[0.08em] text-white transition hover:bg-forest-dark disabled:opacity-60 sm:w-auto"
         >
           {status === "loading" ? (
             <Loader2 className="size-4 animate-spin" aria-hidden="true" />

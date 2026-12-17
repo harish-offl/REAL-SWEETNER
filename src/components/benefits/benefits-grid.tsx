@@ -28,31 +28,31 @@ export function BenefitsGrid() {
   };
 
   return (
-    <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    <div className="grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
       {benefits.map((benefit, index) => {
         const id = `benefit-${index}`;
         const isExpanded = expandedId === id;
         const detail = details[benefit.title] ?? benefit.description;
 
         return (
-          <Reveal key={benefit.title} delay={Math.min(index * 0.05, 0.3)}>
+          <Reveal key={benefit.title} className="h-full" delay={Math.min(index * 0.05, 0.3)}>
             <article
               className={`group relative h-full overflow-hidden rounded-3xl border ${
                 isExpanded
                   ? "border-champagne/70 bg-white shadow-card"
                   : "border-line bg-white hover:border-champagne/60"
-              } p-6 transition-all duration-300 hover:shadow-card`}
+              } p-5 transition-all duration-300 hover:shadow-card sm:p-6`}
               onClick={() => toggleExpand(id)}
             >
               <div className="flex items-start justify-between">
-                <span className="grid size-12 place-items-center rounded-2xl bg-sage text-forest-light transition group-hover:bg-forest group-hover:text-champagne">
-                  <Icon name={benefit.icon} className="size-6" />
+                <span className="grid size-11 place-items-center rounded-2xl bg-sage text-forest-light transition group-hover:bg-forest group-hover:text-champagne sm:size-12">
+                  <Icon name={benefit.icon} className="size-5 sm:size-6" />
                 </span>
                 <button
                   type="button"
                   aria-label={isExpanded ? "Show less" : "Show details"}
                   aria-expanded={isExpanded}
-                  className="grid size-8 place-items-center rounded-full text-forest/60 hover:bg-forest/10"
+                  className="-mr-1 -mt-1 grid size-11 place-items-center rounded-full text-forest/60 hover:bg-forest/10"
                   onClick={(event) => {
                     event.stopPropagation();
                     toggleExpand(id);
@@ -62,7 +62,7 @@ export function BenefitsGrid() {
                 </button>
               </div>
 
-              <h3 className="mt-6 font-display text-xl text-forest">
+              <h3 className="mt-4 font-display text-card-title text-forest sm:mt-6">
                 {benefit.title}
               </h3>
               <p className="mt-2 text-sm leading-6 text-charcoal/75">
@@ -79,7 +79,7 @@ export function BenefitsGrid() {
                 </div>
               </div>
 
-              <div className="mt-6 flex items-center text-xs font-semibold text-forest-light">
+              <div className="mt-5 flex items-center text-xs font-semibold text-forest-light sm:mt-6">
                 <span className="flex items-center gap-1.5">
                   <Icon name="ChevronRight" className="size-3" />
                   {isExpanded ? "Show less" : "Show details"}

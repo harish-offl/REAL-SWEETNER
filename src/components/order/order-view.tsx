@@ -27,19 +27,19 @@ export function OrderView({ id }: { id: string }) {
 
   if (!order) {
     return (
-      <div className="rounded-[2rem] border border-line bg-white px-6 py-16 text-center">
-        <h2 className="font-display text-2xl font-semibold text-forest">
+      <div className="rounded-2xl border border-line bg-white px-5 py-12 text-center sm:rounded-[2rem] sm:px-6 sm:py-16">
+        <h2 className="font-display text-xl font-semibold text-forest sm:text-2xl">
           Order not found
         </h2>
-        <p className="mt-1.5 text-sm text-muted">
+        <p className="mt-1.5 text-sm leading-6 text-muted">
           We couldn&apos;t find this order in this browser. Demo orders are stored locally,
           so they won&apos;t appear on another device.
         </p>
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <Button href="/track-order" size="md" variant="secondary">
+        <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
+          <Button href="/track-order" size="md" variant="secondary" className="w-full sm:w-auto">
             Track an order
           </Button>
-          <Button href="/shop" size="md">
+          <Button href="/shop" size="md" className="w-full sm:w-auto">
             Continue shopping
           </Button>
         </div>
@@ -48,23 +48,23 @@ export function OrderView({ id }: { id: string }) {
   }
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.2fr_0.8fr] lg:gap-8">
-      <div className="space-y-5">
-        <div className="rounded-3xl border border-line bg-white p-6">
-          <div className="flex items-center gap-3">
-            <span className="grid size-11 place-items-center rounded-full bg-sage text-moss">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-8">
+      <div className="min-w-0 space-y-5">
+        <div className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6">
+          <div className="flex items-start gap-3">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-sage text-moss">
               <CheckCircle2 className="size-5" aria-hidden="true" />
             </span>
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+            <div className="min-w-0">
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 Order confirmed
               </p>
-              <h2 className="font-display text-2xl font-semibold text-forest">
+              <h2 className="mt-0.5 break-words font-display text-xl font-semibold text-forest sm:text-2xl">
                 Thank you, {order.customer.name.split(" ")[0]}!
               </h2>
             </div>
           </div>
-          <p className="mt-3 text-sm leading-6 text-muted">
+          <p className="mt-3 break-words text-sm leading-6 text-muted">
             Your order <span className="font-semibold text-forest">{order.id}</span> was
             placed on {formatDate(order.createdAt)}. A confirmation would normally be
             sent to {order.customer.email}.
@@ -80,7 +80,7 @@ export function OrderView({ id }: { id: string }) {
           ) : null}
         </div>
 
-        <div className="rounded-3xl border border-line bg-white p-6">
+        <div className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6">
           <h3 className="font-display text-lg font-semibold text-forest">Order status</h3>
           <div className="mt-5 grid grid-cols-4 gap-1">
             {timeline.map((step, index) => {
@@ -89,7 +89,7 @@ export function OrderView({ id }: { id: string }) {
                 <div key={step.status} className="flex flex-col items-center text-center">
                   <div className="relative flex w-full items-center justify-center">
                     <span
-                      className={`grid size-9 place-items-center rounded-full text-[11px] font-bold ${
+                      className={`grid size-9 place-items-center rounded-full text-xs font-bold ${
                         done ? "bg-forest text-lime" : "bg-sage text-muted"
                       }`}
                     >
@@ -98,14 +98,14 @@ export function OrderView({ id }: { id: string }) {
                     {index < timeline.length - 1 ? (
                       <span
                         aria-hidden="true"
-                        className={`absolute left-[calc(50%+18px)] right-[calc(-50%+18px)] top-1/2 h-0.5 ${
+                        className={`absolute left-[calc(50%+20px)] right-[calc(-50%+20px)] top-1/2 h-0.5 ${
                           index < activeIndex ? "bg-forest" : "bg-sand"
                         }`}
                       />
                     ) : null}
                   </div>
                   <span
-                    className={`mt-2 text-[10px] font-semibold ${
+                    className={`mt-2 text-[11px] font-semibold leading-4 sm:text-xs ${
                       done ? "text-forest" : "text-muted"
                     }`}
                   >
@@ -117,21 +117,21 @@ export function OrderView({ id }: { id: string }) {
           </div>
         </div>
 
-        <div className="rounded-3xl border border-line bg-white p-6">
+        <div className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6">
           <h3 className="font-display text-lg font-semibold text-forest">Items</h3>
           <ul className="mt-3 divide-y divide-line">
             {order.lines.map((line, index) => (
               <li
                 key={`${line.productId}-${index}`}
-                className="flex items-center justify-between gap-3 py-3"
+                className="flex items-start justify-between gap-3 py-3"
               >
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-forest">{line.name}</p>
-                  <p className="text-[11px] text-muted">
+                  <p className="break-words text-sm font-semibold text-forest">{line.name}</p>
+                  <p className="mt-0.5 text-xs leading-5 text-muted">
                     {line.variantLabel ? `${line.variantLabel} · ` : ""}Qty {line.quantity}
                   </p>
                 </div>
-                <span className="text-sm font-semibold text-forest">
+                <span className="shrink-0 text-sm font-semibold text-forest">
                   {formatINR(line.unitPrice * line.quantity)}
                 </span>
               </li>
@@ -140,12 +140,12 @@ export function OrderView({ id }: { id: string }) {
         </div>
       </div>
 
-      <aside className="space-y-4">
-        <div className="rounded-3xl border border-line bg-white p-6">
+      <aside className="min-w-0 space-y-4">
+        <div className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6">
           <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-forest">
-            <MapPin className="size-4 text-moss" aria-hidden="true" /> Delivery
+            <MapPin className="size-4 shrink-0 text-moss" aria-hidden="true" /> Delivery
           </h3>
-          <address className="mt-2 text-sm not-italic leading-6 text-muted">
+          <address className="mt-2 break-words text-sm not-italic leading-6 text-muted">
             {order.customer.name}
             <br />
             {order.customer.address}
@@ -156,9 +156,9 @@ export function OrderView({ id }: { id: string }) {
           </address>
         </div>
 
-        <div className="rounded-3xl border border-line bg-white p-6">
+        <div className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6">
           <h3 className="flex items-center gap-2 font-display text-lg font-semibold text-forest">
-            <Package className="size-4 text-moss" aria-hidden="true" /> Summary
+            <Package className="size-4 shrink-0 text-moss" aria-hidden="true" /> Summary
           </h3>
           <dl className="mt-3 space-y-2 text-sm">
             <div className="flex justify-between">
@@ -184,27 +184,27 @@ export function OrderView({ id }: { id: string }) {
               </dd>
             </div>
           </dl>
-          <p className="mt-2 text-[11px] text-muted">
+          <p className="mt-2 text-xs leading-5 text-muted">
             Payment: {order.paymentMethod === "cod" ? "Cash on delivery" : "Razorpay"}
             {order.demo ? " (demo)" : ""}
           </p>
         </div>
 
-        <div className="rounded-3xl bg-forest p-5 text-cream">
-          <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-lime">
-            <Truck className="size-4" aria-hidden="true" /> What happens next
+        <div className="rounded-2xl bg-forest p-5 text-cream sm:rounded-3xl">
+          <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-lime">
+            <Truck className="size-4 shrink-0" aria-hidden="true" /> What happens next
           </p>
           <p className="mt-2 text-sm leading-6 text-cream/70">
             In a live store, you would receive tracking updates by email and SMS. You can
             revisit this page using your order ID.
           </p>
           <div className="mt-4 grid gap-2">
-            <Button href="/track-order" variant="lime" size="sm">
+            <Button href="/track-order" variant="lime" size="sm" className="w-full">
               Track this order
             </Button>
             <Link
               href="/shop"
-              className="text-center text-[10px] font-bold uppercase tracking-[0.14em] text-cream/70 underline underline-offset-4"
+              className="inline-flex min-h-11 items-center justify-center text-center text-xs font-bold uppercase tracking-[0.08em] text-cream/70 underline underline-offset-4"
             >
               Continue shopping
             </Link>

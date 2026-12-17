@@ -18,7 +18,7 @@ function AnnouncementBar() {
         {items.map((item, index) => (
           <span
             key={`${item}-${index}`}
-            className="flex items-center gap-4 whitespace-nowrap px-6 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-ivory/80 sm:text-[11px]"
+            className="flex items-center gap-3 whitespace-nowrap px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ivory/85 sm:px-6 sm:text-xs"
           >
             <span aria-hidden="true" className="size-1 rounded-full bg-champagne" />
             {item}
@@ -43,12 +43,12 @@ function IconButton({
   count?: number;
 }) {
   const classes =
-    "relative grid size-10 place-items-center rounded-full text-forest transition hover:bg-forest/8 sm:size-11";
+    "relative grid size-11 shrink-0 place-items-center rounded-full text-forest transition hover:bg-forest/8";
   const content = (
     <>
       {children}
       {typeof count === "number" && count > 0 ? (
-        <span className="absolute -right-0.5 -top-0.5 grid size-[18px] place-items-center rounded-full bg-forest text-[10px] font-bold text-white ring-2 ring-cream">
+        <span className="absolute -right-0.5 -top-0.5 grid size-5 place-items-center rounded-full bg-forest text-[11px] font-bold leading-none text-white ring-2 ring-cream">
           {count > 99 ? "99+" : count}
         </span>
       ) : null}
@@ -142,7 +142,7 @@ export function Header() {
               type="button"
               onClick={openMenu}
               aria-label="Open menu"
-              className="grid size-10 place-items-center rounded-full text-forest transition hover:bg-forest/8 lg:hidden"
+              className="grid size-11 shrink-0 place-items-center rounded-full text-forest transition hover:bg-forest/8 lg:hidden"
             >
               <Menu className="size-5" strokeWidth={1.8} aria-hidden="true" />
             </button>

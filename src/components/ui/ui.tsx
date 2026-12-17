@@ -14,7 +14,7 @@ export function Container({
   children: ReactNode;
 }) {
   return (
-    <div className={`mx-auto w-full max-w-7xl min-w-0 px-4 sm:px-8 lg:px-10 ${className ?? ""}`}>
+    <div className={`page-shell ${className ?? ""}`}>
       {children}
     </div>
   );
@@ -24,7 +24,7 @@ type ButtonVariant = "primary" | "secondary" | "lime" | "ghost" | "dark";
 type ButtonSize = "sm" | "md" | "lg";
 
 const buttonBase =
-  "inline-flex min-h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition duration-300 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex min-h-11 min-w-11 items-center justify-center gap-2 whitespace-nowrap rounded-full font-semibold transition duration-300 disabled:cursor-not-allowed disabled:opacity-50";
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
@@ -37,9 +37,9 @@ const buttonVariants: Record<ButtonVariant, string> = {
 };
 
 const buttonSizes: Record<ButtonSize, string> = {
-  sm: "px-4 py-2.5 text-[11px] uppercase tracking-[0.12em]",
-  md: "px-6 py-3.5 text-[11px] uppercase tracking-[0.14em]",
-  lg: "px-7 py-4 text-[11px] uppercase tracking-[0.16em] sm:text-xs",
+  sm: "px-4 py-2.5 text-xs uppercase tracking-[0.1em]",
+  md: "px-6 py-3 text-xs uppercase tracking-[0.12em]",
+  lg: "px-7 py-3.5 text-xs uppercase tracking-[0.14em] sm:text-[13px]",
 };
 
 type ButtonProps = {
@@ -86,7 +86,7 @@ export function Eyebrow({
 }) {
   return (
     <span
-      className={`inline-flex items-center gap-2.5 text-[10px] font-bold uppercase tracking-organic sm:text-[11px] ${
+      className={`inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-organic sm:text-xs ${
         tone === "light" ? "text-champagne" : "text-moss"
       } ${className ?? ""}`}
     >
@@ -121,7 +121,7 @@ export function SectionHeading({
       {eyebrow ? <Eyebrow tone={tone}>{eyebrow}</Eyebrow> : null}
       <Reveal variant="line" delay={0.05}>
         <h2
-          className={`mt-4 font-display text-[clamp(1.9rem,3.6vw,3.15rem)] leading-[1.04] tracking-geometric text-balance ${
+          className={`mt-4 font-display text-section-title text-balance ${
             tone === "light" ? "text-white" : "text-forest"
           }`}
         >
@@ -130,7 +130,7 @@ export function SectionHeading({
       </Reveal>
       {description ? (
         <p
-          className={`mt-4 font-sans text-[15px] leading-botanic ${
+          className={`mt-4 font-sans text-lead ${
             tone === "light" ? "text-sage" : "text-muted"
           }`}
         >
@@ -197,7 +197,7 @@ export function Price({
           <span className={`text-muted line-through ${compareClass}`}>
             {formatINR(compareAtPrice!)}
           </span>
-          <span className="rounded-full bg-sage px-2 py-0.5 text-[10px] font-bold text-forest">
+          <span className="rounded-full bg-sage px-2 py-0.5 text-[11px] font-bold leading-4 text-forest">
             {percent}% off
           </span>
         </>
@@ -215,7 +215,7 @@ export function DemoNote({
 }) {
   return (
     <p
-      className={`rounded-xl border border-dashed border-sand bg-sand/30 px-3 py-2 text-[11px] leading-relaxed text-muted ${className ?? ""}`}
+      className={`rounded-xl border border-dashed border-sand bg-sand/30 px-3 py-2.5 text-xs leading-relaxed text-muted ${className ?? ""}`}
     >
       {children}
     </p>

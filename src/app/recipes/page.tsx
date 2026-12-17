@@ -25,7 +25,7 @@ export default async function RecipesPage({
         description="Explore everyday recipe ideas and discover new ways to bring Real Sweetener into your kitchen."
         breadcrumbs={[{ label: "Recipes" }]}
       />
-      <section className="py-10 sm:py-14">
+      <section className="section-space-sm">
         <Container>
           <RecipesBrowser initialCategory={category} />
         </Container>

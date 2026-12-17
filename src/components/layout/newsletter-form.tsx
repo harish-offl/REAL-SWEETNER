@@ -55,12 +55,12 @@ export function NewsletterForm() {
             if (status !== "idle") setStatus("idle");
           }}
           placeholder="Your email address"
-          className="min-w-0 flex-1 bg-transparent px-3 py-2 text-sm text-ivory placeholder:text-ivory/45 focus:outline-none"
+          className="min-h-11 min-w-0 flex-1 bg-transparent px-3 py-2 text-base text-ivory placeholder:text-ivory/50 focus:outline-none sm:text-sm"
         />
         <button
           type="submit"
           disabled={status === "loading"}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-champagne px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-forest transition hover:bg-soft-gold disabled:opacity-60"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full bg-champagne px-4 py-2.5 text-xs font-bold uppercase tracking-[0.1em] text-forest transition hover:bg-soft-gold disabled:opacity-60"
         >
           {status === "loading" ? (
             <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
@@ -71,10 +71,10 @@ export function NewsletterForm() {
         </button>
       </div>
       {status === "error" ? (
-        <p className="mt-2 text-[11px] text-red-200">{message}</p>
+        <p className="mt-2 text-xs leading-5 text-red-200">{message}</p>
       ) : null}
       {status === "success" || status === "demo" ? (
-        <p className="mt-2 flex items-start gap-1.5 text-[11px] text-ivory/70">
+        <p className="mt-2 flex items-start gap-1.5 text-xs leading-5 text-ivory/75">
           <CheckCircle2 className="mt-0.5 size-3.5 shrink-0 text-champagne" aria-hidden="true" />
           {message}
         </p>

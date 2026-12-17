@@ -20,13 +20,18 @@ export function RecipesBrowser({ initialCategory }: { initialCategory?: string }
 
   return (
     <div>
-      <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 sm:mx-0 sm:flex-wrap sm:px-0">
+      <div
+        role="group"
+        aria-label="Filter recipes by category"
+        className="no-scrollbar -mx-[var(--page-gutter)] flex snap-x snap-mandatory gap-2 overflow-x-auto overscroll-x-contain px-[var(--page-gutter)] pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0"
+      >
         {(["All", ...recipeCategories] as const).map((item) => (
           <button
             key={item}
             type="button"
             onClick={() => setCategory(item)}
-            className={`whitespace-nowrap rounded-full border px-4 py-2.5 text-[11px] font-bold uppercase tracking-[0.12em] transition ${
+            aria-pressed={category === item}
+            className={`inline-flex min-h-11 shrink-0 snap-start items-center whitespace-nowrap rounded-full border px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] transition ${
               category === item
                 ? "border-forest bg-forest text-white"
                 : "border-line bg-white text-forest hover:border-forest/30"
@@ -37,7 +42,7 @@ export function RecipesBrowser({ initialCategory }: { initialCategory?: string }
         ))}
       </div>
 
-      <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mt-7 grid gap-4 sm:mt-8 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
         {filtered.map((recipe) => (
           <RecipeCard key={recipe.id} recipe={recipe} />
         ))}

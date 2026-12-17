@@ -10,34 +10,34 @@ export function FaqSection() {
   const featuredFaqs = faqs.slice(0, 6);
 
   return (
-    <section className="py-16 sm:py-24">
-      <Container className="grid gap-10 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+    <section className="section-space">
+      <Container className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-14">
         <Reveal>
           <Eyebrow>Good to know</Eyebrow>
-          <h2 className="mt-4 font-display text-[clamp(2rem,3.6vw,3.1rem)] leading-[1.04] tracking-[-0.02em] text-forest text-balance">
+          <h2 className="mt-4 font-display text-section-title text-forest text-balance">
             Frequently Asked Questions
           </h2>
-          <p className="mt-4 max-w-md text-[15px] leading-7 text-muted">
+          <p className="mt-4 max-w-md text-lead text-muted">
             Everything you need to know about our products, usage and orders. Can&apos;t
             find your answer?
           </p>
           <Link
             href="/faq"
-            className="mt-5 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-forest underline-offset-4 hover:underline"
+            className="mt-4 inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.1em] text-forest underline-offset-4 hover:underline"
           >
             Read all FAQs
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
-          <div className="mt-8 rounded-2xl border border-line bg-sage/50 p-5">
-            <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-forest-light">
+          <div className="mt-6 rounded-2xl border border-line bg-sage/50 p-5 sm:mt-8 sm:p-6">
+            <p className="text-xs font-bold uppercase tracking-[0.12em] text-forest-light">
               Still curious?
             </p>
-            <p className="mt-1.5 text-sm text-ink/75">
+            <p className="mt-1.5 text-sm leading-6 text-ink/75">
               Our team is happy to help with product details, ingredients and orders.
             </p>
             <Link
               href="/contact"
-              className="mt-3 inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.14em] text-forest"
+              className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-forest"
             >
               Contact support <ArrowRight className="size-3.5" aria-hidden="true" />
             </Link>
@@ -48,7 +48,7 @@ export function FaqSection() {
           {featuredFaqs.length > 0 ? (
             <FaqAccordion items={featuredFaqs} />
           ) : (
-            <div className="rounded-3xl border border-dashed border-sand bg-white p-8 text-sm leading-7 text-muted">
+            <div className="rounded-3xl border border-dashed border-sand bg-white p-6 text-sm leading-7 text-muted sm:p-8">
               Published answers will appear here as they are approved. For anything
               else, please contact our support team.
             </div>

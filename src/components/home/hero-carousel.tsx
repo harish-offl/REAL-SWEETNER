@@ -1,8 +1,5 @@
-"use client";
-
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import Image from "next/image";
 import { ArrowRight, Droplets } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
 import { Button, Container } from "@/components/ui/ui";
 import { getProductBySlug } from "@/lib/data/products";
 import { formatINR } from "@/lib/format";
@@ -57,59 +54,49 @@ const slides = [
 ] as const;
 
 export function HeroCarousel() {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const reduceMotion = useReducedMotion();
-  const slide = slides[index];
-  const product = useMemo(() => getProductBySlug(slide.productSlug), [slide.productSlug]);
-
-  useEffect(() => {
-    if (reduceMotion || paused) return;
-    const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % slides.length);
-    }, 6500);
-    return () => window.clearInterval(timer);
-  }, [reduceMotion, paused]);
+  const slide = slides[0];
+  const product = getProductBySlug(slide.productSlug);
 
   return (
     <section
       className="relative isolate overflow-hidden bg-cream"
       aria-label="Featured collections"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
     >
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <motion.div
-          key={slide.id}
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.9 }}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+        <Image
+          src="/images/monk-fruit-drops-hero.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="hidden object-cover object-top lg:block"
+        />
+        <Image
+          src="/images/monk-fruit-drops-hero-mobile.png"
+          alt=""
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center lg:hidden"
+        />
+        <div
           className="absolute -right-40 -top-28 size-[42rem] rounded-full blur-[2px]"
           style={{
             background: `radial-gradient(circle at center, ${slide.soft} 0%, transparent 68%)`,
           }}
         />
-        <div className="leaf-grid absolute inset-y-0 right-0 hidden w-[54%] opacity-60 [mask-image:radial-gradient(ellipse_at_60%_40%,black_8%,transparent_72%)] lg:block" />
-        <div className="absolute -left-24 bottom-0 size-80 rounded-full bg-[radial-gradient(circle_at_center,#E7D5A6_0%,transparent_70%)]" />
       </div>
 
-      <Container className="flex flex-col items-center justify-center gap-10 pb-12 pt-8 sm:pb-16 sm:pt-10 lg:min-h-[calc(100svh-174px)] lg:py-10">
-        <div className="relative z-10 max-w-xl mx-auto text-center">
-          <AnimatePresence mode="wait" initial={false}>
-            <motion.div
-              key={slide.id}
-              initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -12 }}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <p className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-[0.3em] text-forest-light sm:text-[11px]">
-                <span aria-hidden="true" className="h-px w-7 bg-champagne/60" />
+      <Container className="relative z-10 flex min-h-[calc(100svh-104px)] flex-col items-center justify-center gap-8 pb-10 pt-8 sm:gap-10 sm:pb-14 sm:pt-10 lg:min-h-[calc(100svh-120px)] lg:items-start lg:py-12">
+        <div className="hidden max-w-[760px] text-center lg:relative lg:mx-0 lg:block lg:w-[58%] lg:text-left">
+          <div>
+              <p className="flex items-center justify-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-forest-light sm:text-xs lg:justify-start">
+                <span aria-hidden="true" className="h-px w-6 bg-champagne/60 sm:w-7" />
                 {slide.eyebrow}
               </p>
-              <h1 className="mt-5 max-w-[700px] font-display text-[clamp(2.35rem,5.5vw,4.5rem)] leading-[0.95] tracking-[-0.03em] text-forest text-balance">
-                {slide.line1}
-                <span className="relative mt-1 block w-fit">
+              <h1 className="mx-auto mt-5 max-w-[700px] font-display text-hero font-bold text-forest text-balance lg:mx-0">
+                <span className="block">{slide.line1}</span>
+                <span className="relative mx-auto mt-1 block w-fit whitespace-nowrap font-bold text-[0.82em] lg:mx-0">
                   {slide.line2}
                   <svg
                     aria-hidden="true"
@@ -127,20 +114,25 @@ export function HeroCarousel() {
                   </svg>
                 </span>
               </h1>
-              <p className="mt-6 max-w-lg text-[15px] leading-7 text-muted sm:text-base sm:leading-8">
+              <p className="mx-auto mt-6 max-w-lg text-lead text-muted lg:mx-0">
                 {slide.description}
               </p>
-              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center">
-                <Button href={slide.primary.href} size="lg">
+              <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-center lg:justify-start">
+                <Button href={slide.primary.href} size="lg" className="w-full sm:w-auto">
                   {slide.primary.label}
                   <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Button>
-                <Button href={slide.secondary.href} variant="secondary" size="lg">
+                <Button
+                  href={slide.secondary.href}
+                  variant="secondary"
+                  size="lg"
+                  className="w-full sm:w-auto"
+                >
                   {slide.secondary.label}
                 </Button>
               </div>
               {product ? (
-                <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-[11px] font-semibold text-muted">
+                <div className="mt-7 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-semibold text-muted lg:justify-start">
                   <span className="inline-flex items-center gap-1.5">
                     <Droplets className="size-3.5 text-moss" aria-hidden="true" />
                     {slide.note}
@@ -148,12 +140,11 @@ export function HeroCarousel() {
                   <span className="font-bold text-forest">{formatINR(product.price)}</span>
                 </div>
               ) : null}
-              <p className="mt-3 text-[10px] font-semibold tracking-[0.03em] text-muted">
+              <p className="mx-auto mt-3 max-w-sm text-xs font-semibold leading-5 tracking-[0.01em] text-muted lg:mx-0">
                 Free shipping over {formatINR(siteConfig.shipping.freeThreshold)} · Easy
                 returns within 7 days
               </p>
-            </motion.div>
-          </AnimatePresence>
+          </div>
         </div>
       </Container>
     </section>

@@ -160,7 +160,7 @@ export function ProductVisual({
       <div className="leaf-grid absolute inset-0 opacity-30" />
       <div
         className="relative z-10"
-        style={{ transform: `translateY(0.25rem) scale(${scale})` }}
+        style={{ transform: `translateY(0.25rem) scale(var(--pv-scale, ${scale}))` }}
       >
         {product.shape === "bottle" ? (
           <Bottle product={product} style={packStyle} />

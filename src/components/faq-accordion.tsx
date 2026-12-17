@@ -32,13 +32,13 @@ export function FaqAccordion({
                 aria-expanded={isOpen}
                 aria-controls={panelId}
                 id={triggerId}
-                className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-cream/60 sm:px-6 sm:py-5"
+                className="flex min-h-11 w-full items-center justify-between gap-4 px-5 py-4 text-left transition hover:bg-cream/60 sm:px-6 sm:py-5"
               >
                 <span className="font-display text-base text-forest sm:text-lg">
                   {faq.question}
                 </span>
                 <span
-                  className={`grid size-8 shrink-0 place-items-center rounded-full transition ${
+                  className={`grid size-9 shrink-0 place-items-center rounded-full transition ${
                     isOpen ? "bg-forest text-champagne" : "bg-sage text-forest"
                   }`}
                 >

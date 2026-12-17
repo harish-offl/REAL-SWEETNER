@@ -53,6 +53,53 @@
   --radius-4xl: 2rem;
 }
 
+:root {
+  --page-max: 90rem;
+  --page-gutter: clamp(1rem, 4vw, 4.5rem);
+}
+
+@utility page-shell {
+  margin-inline: auto;
+  width: 100%;
+  max-width: var(--page-max);
+  min-width: 0;
+  padding-inline: var(--page-gutter);
+}
+
+@utility section-space {
+  padding-block: clamp(3.5rem, 2rem + 5vw, 7.5rem);
+}
+
+@utility section-space-sm {
+  padding-block: clamp(3rem, 2rem + 3vw, 5.5rem);
+}
+
+@utility section-space-lg {
+  padding-block: clamp(4rem, 2.5rem + 6vw, 8.5rem);
+}
+
+@utility text-hero {
+  font-size: clamp(2.5rem, 6.4vw, 5.75rem);
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+}
+
+@utility text-section-title {
+  font-size: clamp(1.75rem, 3.6vw, 3.1rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+@utility text-card-title {
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.25rem);
+  line-height: 1.25;
+}
+
+@utility text-lead {
+  font-size: clamp(0.9375rem, 0.88rem + 0.35vw, 1.0625rem);
+  line-height: 1.65;
+}
+
 @keyframes marquee {
   0% {
     transform: translateX(0);
@@ -126,7 +173,7 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   body {
@@ -136,7 +183,7 @@
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     min-width: 320px;
-    overflow-x: hidden;
+    overflow-x: clip;
   }
 
   .grainient-background {

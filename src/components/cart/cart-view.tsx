@@ -37,24 +37,24 @@ export function CartView() {
 
   if (cartLines.length === 0) {
     return (
-      <div className="rounded-[2rem] border border-line bg-white px-6 py-16 text-center">
-        <span className="mx-auto grid size-16 place-items-center rounded-full bg-sage text-forest">
-          <ShoppingBag className="size-7" strokeWidth={1.6} aria-hidden="true" />
+      <div className="rounded-2xl border border-line bg-white px-5 py-12 text-center sm:rounded-[2rem] sm:px-6 sm:py-16">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-sage text-forest sm:size-16">
+          <ShoppingBag className="size-6 sm:size-7" strokeWidth={1.6} aria-hidden="true" />
         </span>
-        <h2 className="mt-5 font-display text-2xl font-semibold text-forest">
+        <h2 className="mt-5 font-display text-xl font-semibold text-forest sm:text-2xl">
           Your bag is empty
         </h2>
         <p className="mt-1.5 text-sm text-muted">
           Add a little sweetness to your day — explore the collection.
         </p>
         <div className="mt-6 flex justify-center">
-          <Button href="/shop" size="md">
+          <Button href="/shop" size="md" className="w-full sm:w-auto">
             Shop the collection
           </Button>
         </div>
         <Link
           href="/recipes"
-          className="mt-4 inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-forest underline underline-offset-4"
+          className="mt-2 inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.08em] text-forest underline underline-offset-4"
         >
           Or browse recipes
         </Link>
@@ -63,48 +63,48 @@ export function CartView() {
   }
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.45fr_0.55fr] lg:gap-10">
-      <div>
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-xl font-semibold text-forest">
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1.45fr)_minmax(0,0.55fr)] lg:gap-10">
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-lg font-semibold text-forest sm:text-xl">
             Your bag ({cartCount})
           </h2>
           <Link
             href="/shop"
-            className="text-[11px] font-bold uppercase tracking-[0.14em] text-forest underline underline-offset-4"
+            className="inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.08em] text-forest underline underline-offset-4"
           >
             Continue shopping
           </Link>
         </div>
 
-        <ul className="mt-4 divide-y divide-line rounded-3xl border border-line bg-white">
+        <ul className="mt-3 divide-y divide-line rounded-2xl border border-line bg-white sm:mt-4 sm:rounded-3xl">
           {cartLines.map((line) => (
             <li
               key={`${line.productId}-${line.variantId ?? "base"}`}
-              className="flex gap-4 p-4 sm:p-5"
+              className="p-4 sm:p-5"
             >
-              <Link
-                href={`/shop/${line.product.slug}`}
-                className="shrink-0 overflow-hidden rounded-2xl"
-              >
-                <ProductVisual
-                  product={line.product}
-                  scale={0.5}
-                  className="h-28 w-24 sm:h-32 sm:w-28"
-                />
-              </Link>
-              <div className="flex min-w-0 flex-1 flex-col">
-                <div className="flex items-start justify-between gap-3">
+              <div className="flex gap-3.5 sm:gap-4">
+                <Link
+                  href={`/shop/${line.product.slug}`}
+                  className="shrink-0 self-start overflow-hidden rounded-2xl"
+                >
+                  <ProductVisual
+                    product={line.product}
+                    scale={0.5}
+                    className="h-24 w-20 [--pv-scale:0.42] sm:h-32 sm:w-28 sm:[--pv-scale:0.5]"
+                  />
+                </Link>
+                <div className="flex min-w-0 flex-1 items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-muted">
+                    <p className="text-xs font-bold uppercase tracking-[0.06em] text-muted">
                       {line.product.category}
                     </p>
-                    <h3 className="mt-0.5 font-display text-lg font-semibold leading-snug text-forest">
+                    <h3 className="mt-0.5 font-display text-base font-semibold leading-snug text-forest sm:text-lg">
                       <Link href={`/shop/${line.product.slug}`} className="hover:underline">
                         {line.product.name}
                       </Link>
                     </h3>
-                    <p className="mt-0.5 text-[11px] uppercase tracking-[0.1em] text-muted">
+                    <p className="mt-1 text-xs uppercase tracking-[0.06em] text-muted">
                       {line.variantLabel ?? line.product.weight}
                     </p>
                   </div>
@@ -112,64 +112,71 @@ export function CartView() {
                     type="button"
                     onClick={() => removeFromCart(line.productId, line.variantId)}
                     aria-label={`Remove ${line.product.name}`}
-                    className="grid size-9 shrink-0 place-items-center rounded-full text-muted transition hover:bg-forest/8 hover:text-forest"
+                    className="-mr-2 -mt-2 grid size-11 shrink-0 place-items-center rounded-full text-muted transition hover:bg-forest/8 hover:text-forest"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
                 </div>
+              </div>
 
-                <div className="mt-auto flex flex-wrap items-end justify-between gap-3 pt-3">
-                  <div className="inline-flex items-center rounded-full border border-line">
-                    <button
-                      type="button"
-                      onClick={() => setQuantity(line.productId, line.quantity - 1, line.variantId)}
-                      aria-label="Decrease quantity"
-                      className="grid size-9 place-items-center rounded-full text-forest hover:bg-forest/5"
-                    >
-                      <Minus className="size-3.5" aria-hidden="true" />
-                    </button>
-                    <span className="w-8 text-center text-sm font-semibold">{line.quantity}</span>
-                    <button
-                      type="button"
-                      onClick={() => setQuantity(line.productId, line.quantity + 1, line.variantId)}
-                      aria-label="Increase quantity"
-                      className="grid size-9 place-items-center rounded-full text-forest hover:bg-forest/5"
-                    >
-                      <Plus className="size-3.5" aria-hidden="true" />
-                    </button>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm font-semibold text-forest">{formatINR(line.lineTotal)}</p>
-                    <p className="text-[10px] text-muted">{formatINR(line.unitPrice)} each</p>
-                  </div>
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-3 border-t border-line/70 pt-3 sm:mt-4 sm:pt-4">
+                <div className="inline-flex items-center rounded-full border border-line">
+                  <button
+                    type="button"
+                    onClick={() => setQuantity(line.productId, line.quantity - 1, line.variantId)}
+                    aria-label="Decrease quantity"
+                    className="grid size-11 place-items-center rounded-full text-forest hover:bg-forest/5"
+                  >
+                    <Minus className="size-3.5" aria-hidden="true" />
+                  </button>
+                  <span className="w-6 text-center text-sm font-semibold">{line.quantity}</span>
+                  <button
+                    type="button"
+                    onClick={() => setQuantity(line.productId, line.quantity + 1, line.variantId)}
+                    aria-label="Increase quantity"
+                    className="grid size-11 place-items-center rounded-full text-forest hover:bg-forest/5"
+                  >
+                    <Plus className="size-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-semibold text-forest sm:text-base">
+                    {formatINR(line.lineTotal)}
+                  </p>
+                  <p className="text-xs text-muted">{formatINR(line.unitPrice)} each</p>
                 </div>
               </div>
             </li>
           ))}
         </ul>
 
-        <div className="mt-4 flex items-center gap-2.5 rounded-2xl border border-line bg-sage/40 px-4 py-3 text-[11px] text-forest">
-          <Tag className="size-4 shrink-0 text-moss" aria-hidden="true" />
-          {cartSubtotal >= siteConfig.shipping.freeThreshold
-            ? "You've unlocked free shipping."
-            : `Add ${formatINR(siteConfig.shipping.freeThreshold - cartSubtotal)} more for free shipping.`}
+        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-line bg-sage/40 px-4 py-3 text-xs leading-5 text-forest">
+          <Tag className="mt-0.5 size-4 shrink-0 text-moss" aria-hidden="true" />
+          <span>
+            {cartSubtotal >= siteConfig.shipping.freeThreshold
+              ? "You've unlocked free shipping."
+              : `Add ${formatINR(siteConfig.shipping.freeThreshold - cartSubtotal)} more for free shipping.`}
+          </span>
         </div>
       </div>
 
-      <aside>
-        <div className="sticky top-24 rounded-3xl border border-line bg-white p-5 sm:p-6">
-          <h2 className="font-display text-xl font-semibold text-forest">Order summary</h2>
+      <aside className="min-w-0">
+        <div className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6 lg:sticky lg:top-24">
+          <h2 className="font-display text-lg font-semibold text-forest sm:text-xl">
+            Order summary
+          </h2>
 
           <div className="mt-4">
             {coupon ? (
-              <div className="flex items-center justify-between rounded-xl bg-sage px-3.5 py-2.5">
-                <span className="inline-flex items-center gap-2 text-xs font-semibold text-forest">
-                  <Tag className="size-3.5" aria-hidden="true" /> {coupon.code}
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sage px-3.5 py-2.5">
+                <span className="inline-flex min-w-0 items-center gap-2 text-xs font-semibold text-forest">
+                  <Tag className="size-3.5 shrink-0" aria-hidden="true" />
+                  <span className="break-all">{coupon.code}</span>
                 </span>
                 <button
                   type="button"
                   onClick={clearCoupon}
-                  className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[0.1em] text-muted hover:text-forest"
+                  className="inline-flex min-h-11 items-center gap-1 px-1 text-xs font-bold uppercase tracking-[0.06em] text-muted hover:text-forest"
                 >
                   <X className="size-3" aria-hidden="true" /> Remove
                 </button>
@@ -181,7 +188,7 @@ export function CartView() {
                   onChange={(event) => setCode(event.target.value)}
                   placeholder="Coupon code"
                   aria-label="Coupon code"
-                  className="min-w-0 flex-1 rounded-xl border border-line bg-cream px-3 py-2.5 text-sm outline-none focus:border-forest/40"
+                  className="min-h-11 min-w-0 flex-1 rounded-xl border border-line bg-cream px-3 py-2.5 text-base outline-none focus:border-forest/40 sm:text-sm"
                 />
                 <button
                   type="button"
@@ -189,7 +196,7 @@ export function CartView() {
                     const ok = applyCoupon(code);
                     if (ok) setCode("");
                   }}
-                  className="rounded-xl bg-forest px-4 py-2.5 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-forest-dark"
+                  className="min-h-11 shrink-0 rounded-xl bg-forest px-4 py-2.5 text-xs font-bold uppercase tracking-[0.06em] text-white transition hover:bg-forest-dark"
                 >
                   Apply
                 </button>
@@ -225,14 +232,23 @@ export function CartView() {
           <Button href="/checkout" size="lg" className="mt-5 w-full">
             Proceed to checkout
           </Button>
-          <p className="mt-2.5 text-center text-[10px] text-muted">
+          <p className="mt-2.5 text-center text-xs text-muted">
             Taxes included. Secure checkout.
           </p>
 
-          <ul className="mt-4 grid gap-1.5 text-[11px] text-muted">
-            <li className="flex items-center gap-1.5">✓ Free shipping over ₹799</li>
-            <li className="flex items-center gap-1.5">✓ 7-day returns on unopened products</li>
-            <li className="flex items-center gap-1.5">✓ Secure Indian payment options</li>
+          <ul className="mt-4 grid gap-1.5 text-xs leading-5 text-muted">
+            <li className="flex items-start gap-2">
+              <span aria-hidden="true" className="text-moss">✓</span>
+              Free shipping over ₹799
+            </li>
+            <li className="flex items-start gap-2">
+              <span aria-hidden="true" className="text-moss">✓</span>
+              7-day returns on unopened products
+            </li>
+            <li className="flex items-start gap-2">
+              <span aria-hidden="true" className="text-moss">✓</span>
+              Secure Indian payment options
+            </li>
           </ul>
         </div>
       </aside>

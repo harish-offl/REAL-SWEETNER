@@ -61,7 +61,7 @@ export function MobileMenu() {
                 type="button"
                 onClick={closeMenu}
                 aria-label="Close menu"
-                className="grid size-9 place-items-center rounded-full text-forest transition hover:bg-forest/8"
+                className="grid size-11 place-items-center rounded-full text-forest transition hover:bg-forest/8"
               >
                 <X className="size-5" aria-hidden="true" />
               </button>
@@ -74,7 +74,7 @@ export function MobileMenu() {
                   closeMenu();
                   openSearch();
                 }}
-                className="flex w-full items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-sm text-muted"
+                className="flex min-h-11 w-full items-center gap-3 rounded-2xl border border-line bg-white px-4 py-3 text-sm text-muted"
               >
                 <Search className="size-4" aria-hidden="true" />
                 Search products
@@ -87,10 +87,10 @@ export function MobileMenu() {
                       <Link
                         href={item.href}
                         onClick={closeMenu}
-                        className="flex items-center justify-between border-b border-line/70 py-3.5 font-display text-xl text-forest"
+                        className="flex min-h-11 items-center justify-between border-b border-line/70 py-3 font-display text-xl text-forest"
                       >
                         {item.label}
-                        <span className="text-[10px] font-sans font-bold tracking-[0.18em] text-muted">
+                        <span className="font-sans text-xs font-bold tracking-[0.12em] text-muted">
                           0{index + 1}
                         </span>
                       </Link>
@@ -103,44 +103,44 @@ export function MobileMenu() {
                 <Link
                   href="/wishlist"
                   onClick={closeMenu}
-                  className="flex items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
+                  className="flex min-h-11 items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
                 >
-                  <Heart className="size-4" aria-hidden="true" /> Wishlist ({wishlist.length})
+                  <Heart className="size-4 shrink-0" aria-hidden="true" /> Wishlist ({wishlist.length})
                 </Link>
                 <Link
                   href="/cart"
                   onClick={closeMenu}
-                  className="flex items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
+                  className="flex min-h-11 items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
                 >
-                  <ShoppingBag className="size-4" aria-hidden="true" /> Bag ({cartCount})
+                  <ShoppingBag className="size-4 shrink-0" aria-hidden="true" /> Bag ({cartCount})
                 </Link>
                 <Link
                   href="/account"
                   onClick={closeMenu}
-                  className="flex items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
+                  className="flex min-h-11 items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
                 >
-                  <LogIn className="size-4" aria-hidden="true" /> Account
+                  <LogIn className="size-4 shrink-0" aria-hidden="true" /> Account
                 </Link>
                 <Link
                   href="/track-order"
                   onClick={closeMenu}
-                  className="flex items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
+                  className="flex min-h-11 items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
                 >
-                  <Truck className="size-4" aria-hidden="true" /> Track order
+                  <Truck className="size-4 shrink-0" aria-hidden="true" /> Track order
                 </Link>
               </div>
 
               <div className="mt-6">
-                <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-muted">
+                <p className="text-xs font-bold uppercase tracking-[0.16em] text-muted">
                   Support
                 </p>
-                <ul className="mt-2 grid gap-1">
+                <ul className="mt-2 grid gap-0.5">
                   {footerNav.support.slice(0, 4).map((item) => (
                     <li key={item.href}>
                       <Link
                         href={item.href}
                         onClick={closeMenu}
-                        className="flex items-center justify-between rounded-lg py-2 text-sm text-ink/75 hover:text-forest"
+                        className="flex min-h-11 items-center justify-between rounded-lg py-2 text-sm text-ink/75 hover:text-forest"
                       >
                         {item.label}
                         <ArrowRight className="size-3.5 text-muted" aria-hidden="true" />
@@ -154,18 +154,33 @@ export function MobileMenu() {
             <div className="border-t border-line px-5 py-4">
               <a
                 href={`mailto:${siteConfig.email}`}
-                className="flex items-center gap-2 text-xs font-semibold text-forest"
+                className="flex min-h-11 items-center gap-2 break-all text-xs font-semibold text-forest"
               >
-                <Mail className="size-4" aria-hidden="true" /> {siteConfig.email}
+                <Mail className="size-4 shrink-0" aria-hidden="true" /> {siteConfig.email}
               </a>
-              <div className="mt-3 flex gap-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-muted">
-                <a href={siteConfig.socials.instagram} target="_blank" rel="noreferrer">
+              <div className="mt-1 flex flex-wrap gap-x-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
+                <a
+                  href={siteConfig.socials.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center"
+                >
                   Instagram
                 </a>
-                <a href={siteConfig.socials.facebook} target="_blank" rel="noreferrer">
+                <a
+                  href={siteConfig.socials.facebook}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center"
+                >
                   Facebook
                 </a>
-                <a href={siteConfig.socials.youtube} target="_blank" rel="noreferrer">
+                <a
+                  href={siteConfig.socials.youtube}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="inline-flex min-h-11 items-center"
+                >
                   YouTube
                 </a>
               </div>

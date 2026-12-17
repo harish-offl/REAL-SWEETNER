@@ -17,27 +17,27 @@ export function WishlistView() {
 
   if (items.length === 0) {
     return (
-      <div className="rounded-[2rem] border border-line bg-white px-6 py-16 text-center">
-        <span className="mx-auto grid size-16 place-items-center rounded-full bg-sage text-forest">
-          <Heart className="size-7" strokeWidth={1.6} aria-hidden="true" />
+      <div className="rounded-2xl border border-line bg-white px-5 py-12 text-center sm:rounded-[2rem] sm:px-6 sm:py-16">
+        <span className="mx-auto grid size-14 place-items-center rounded-full bg-sage text-forest sm:size-16">
+          <Heart className="size-6 sm:size-7" strokeWidth={1.6} aria-hidden="true" />
         </span>
-        <h2 className="mt-5 font-display text-2xl font-semibold text-forest">
+        <h2 className="mt-5 font-display text-xl font-semibold text-forest sm:text-2xl">
           Your wishlist is empty
         </h2>
         <p className="mt-1.5 text-sm text-muted">
           Tap the heart on any product to save it here for later.
         </p>
-        <div className="mt-6 flex justify-center gap-2">
-          <Button href="/shop" size="md">
+        <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+          <Button href="/shop" size="md" className="w-full sm:w-auto">
             Explore products
           </Button>
-          <Button href="/recipes" size="md" variant="secondary">
+          <Button href="/recipes" size="md" variant="secondary" className="w-full sm:w-auto">
             Browse recipes
           </Button>
         </div>
         <Link
           href="/account"
-          className="mt-4 inline-block text-[11px] font-bold uppercase tracking-[0.14em] text-forest underline underline-offset-4"
+          className="mt-2 inline-flex min-h-11 items-center text-xs font-bold uppercase tracking-[0.08em] text-forest underline underline-offset-4"
         >
           Go to account
         </Link>
@@ -51,7 +51,7 @@ export function WishlistView() {
         <span className="font-semibold text-forest">{items.length}</span>{" "}
         {items.length === 1 ? "item" : "items"} saved
       </p>
-      <div className="mt-4 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
         {items.map((product, index) => (
           <ProductCard key={product.id} product={product} index={index} />
         ))}

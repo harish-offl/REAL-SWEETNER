@@ -1,92 +1,97 @@
-import { Sparkles } from "lucide-react";
+import { Box, FlaskConical, Sparkles } from "lucide-react";
 import { Reveal } from "@/components/reveal";
 import { Button, Container, DemoNote, SectionHeading } from "@/components/ui/ui";
 import { comparison } from "@/lib/data/content";
 
+const comparisonIcons = [Box, Sparkles, FlaskConical] as const;
+
 export function Comparison() {
   return (
-    <section className="bg-white py-16 sm:py-24">
+    <section className="section-space bg-sage/20">
       <Container>
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <Reveal>
-            <SectionHeading
-              eyebrow="At a glance"
-              title="Find Your Everyday Sweetener"
-              description="A simple look at how Real Sweetener fits alongside traditional sugar and other options."
-            />
-          </Reveal>
-          <Reveal delay={0.1}>
-            <Button href="/shop" size="md" variant="secondary">
-              Explore the collection
-            </Button>
-          </Reveal>
+        <Reveal>
+          <SectionHeading
+            eyebrow="At a glance"
+            title="Compare Everyday Sweetener Options"
+            description="A simple look at how Real Sweetener fits alongside traditional sugar and other options."
+            align="center"
+          />
+        </Reveal>
+
+        <div className="mx-auto mt-10 grid max-w-6xl grid-cols-1 items-stretch gap-6 lg:mt-14 lg:grid-cols-3">
+          {comparison.columns.map((column, columnIndex) => {
+            const Icon = comparisonIcons[columnIndex];
+            const isFeatured = columnIndex === 1;
+
+            return (
+              <Reveal
+                key={column}
+                delay={columnIndex * 0.08}
+                className={`h-full ${isFeatured ? "relative z-10 lg:-translate-y-2" : ""}`}
+              >
+                <article
+                  aria-labelledby={`comparison-column-${columnIndex}`}
+                  className={`relative flex h-full flex-col rounded-3xl border bg-white px-5 pb-6 pt-7 sm:px-6 sm:pb-7 ${
+                    isFeatured
+                      ? "border-champagne shadow-lift"
+                      : "border-white shadow-soft"
+                  }`}
+                >
+                  {isFeatured ? (
+                    <span className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full bg-champagne px-5 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+                      Our range
+                    </span>
+                  ) : null}
+                  <div
+                    className={`mx-auto grid size-14 place-items-center rounded-full ${
+                      isFeatured ? "bg-forest text-champagne" : "bg-soft-gold/35 text-amber"
+                    }`}
+                  >
+                    <Icon className="size-6" strokeWidth={1.8} aria-hidden="true" />
+                  </div>
+                  <h3
+                    id={`comparison-column-${columnIndex}`}
+                    className="mt-4 text-center font-display text-lg font-semibold text-forest"
+                  >
+                    {column}
+                  </h3>
+                  <div className="mb-1 mt-5 border-t border-sand/60" />
+                  <ul className="flex-1">
+                    {comparison.rows.map((row) => (
+                      <li
+                        key={row.label}
+                        className="flex gap-3 border-b border-line/70 py-3 text-sm leading-5 text-ink/75 last:border-b-0"
+                      >
+                        <span
+                          aria-hidden="true"
+                          className="mt-1.5 size-2 shrink-0 rounded-full bg-champagne"
+                        />
+                        <span>
+                          <span className="block text-[10px] font-bold uppercase tracking-[0.08em] text-muted">
+                            {row.label}
+                          </span>
+                          <span
+                            className={`mt-0.5 block ${
+                              isFeatured ? "font-semibold text-forest" : ""
+                            }`}
+                          >
+                            {row.values[columnIndex]}
+                          </span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </article>
+              </Reveal>
+            );
+          })}
         </div>
 
-        <Reveal delay={0.15} className="mt-10">
-          <div className="no-scrollbar overflow-x-auto rounded-3xl border border-line bg-cream">
-            <table className="w-full min-w-[680px] border-collapse text-left">
-              <thead>
-                <tr>
-                  <th className="w-[26%] p-4 sm:p-5" scope="col">
-                    <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
-                      At a glance
-                    </span>
-                  </th>
-                  <th
-                    scope="col"
-                    className="p-4 text-center text-sm font-bold text-ink/70 sm:p-5"
-                  >
-                    Traditional Sugar
-                  </th>
-                  <th scope="col" className="p-2 sm:p-3">
-                    <div className="relative overflow-hidden rounded-2xl bg-forest px-4 py-5 text-center text-cream">
-                      <Sparkles
-                        aria-hidden="true"
-                        className="mx-auto size-4 text-champagne"
-                      />
-                      <p className="mt-1.5 font-display text-base sm:text-lg">
-                        {comparison.columns[1]}
-                      </p>
-                      <p className="mt-0.5 text-[9px] font-bold uppercase tracking-[0.16em] text-champagne">
-                        Our range
-                      </p>
-                    </div>
-                  </th>
-                  <th
-                    scope="col"
-                    className="p-4 text-center text-sm font-bold text-ink/70 sm:p-5"
-                  >
-                    Other Options
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {comparison.rows.map((row, rowIndex) => (
-                  <tr
-                    key={row.label}
-                    className={rowIndex % 2 === 0 ? "bg-white/60" : ""}
-                  >
-                    <th
-                      scope="row"
-                      className="border-t border-line p-4 text-left text-xs font-bold uppercase tracking-[0.12em] text-muted sm:p-5"
-                    >
-                      {row.label}
-                    </th>
-                    <td className="border-t border-line p-4 text-center text-sm text-ink/70 sm:p-5">
-                      {row.values[0]}
-                    </td>
-                    <td className="border-t border-forest/10 bg-sage/60 p-4 text-center text-sm font-semibold text-forest sm:p-5">
-                      {row.values[1]}
-                    </td>
-                    <td className="border-t border-line p-4 text-center text-sm text-ink/70 sm:p-5">
-                      {row.values[2]}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Reveal>
+        <div className="mt-8 flex justify-center">
+          <Button href="/shop" size="md" variant="secondary">
+            Explore the collection
+          </Button>
+        </div>
 
         <div className="mt-4">
           <DemoNote>

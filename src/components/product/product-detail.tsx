@@ -14,7 +14,7 @@ import {
 import { useState } from "react";
 import { useStore } from "@/components/providers/store";
 import { ProductVisual } from "@/components/ui/product-visual";
-import { Button, Price } from "@/components/ui/ui";
+import { Button, Container, Price } from "@/components/ui/ui";
 import { discountPercent, formatINR, formatDate } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
 import type { Product, ProductCompliance } from "@/lib/types";
@@ -32,8 +32,8 @@ type TabItem = (typeof tabItems)[number];
 
 function InfoRow({ label, value }: { label: string; value: string | null }) {
   return (
-    <div className="flex flex-col gap-1 border-b border-line py-2.5 last:border-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
-      <dt className="shrink-0 text-[10px] font-bold uppercase tracking-[0.12em] text-muted sm:pt-0.5">
+    <div className="flex flex-col gap-1 border-b border-line py-3 last:border-0 sm:flex-row sm:items-start sm:justify-between sm:gap-6">
+      <dt className="shrink-0 text-[11px] font-bold uppercase tracking-[0.1em] text-muted sm:pt-0.5">
         {label}
       </dt>
       <dd className="whitespace-pre-line text-sm leading-6 text-forest sm:text-right">
@@ -73,28 +73,28 @@ export function ProductDetail({
 
   return (
     <>
-      <div className="bg-cream pb-16 pt-6 sm:pb-20">
-        <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-10">
-          <nav aria-label="Breadcrumb" className="mb-6 text-[11px] text-muted">
-            <Link href="/" className="hover:text-forest">
+      <div className="bg-cream pb-14 pt-4 sm:pb-20 sm:pt-6">
+        <Container>
+          <nav aria-label="Breadcrumb" className="mb-4 flex flex-wrap items-center gap-x-1.5 text-xs text-muted">
+            <Link href="/" className="inline-flex min-h-11 items-center hover:text-forest">
               Home
             </Link>
-            <span className="mx-1.5">/</span>
-            <Link href="/shop" className="hover:text-forest">
+            <span aria-hidden="true" className="text-muted/60">/</span>
+            <Link href="/shop" className="inline-flex min-h-11 items-center hover:text-forest">
               Shop
             </Link>
-            <span className="mx-1.5">/</span>
-            <span className="text-forest">{product.shortName}</span>
+            <span aria-hidden="true" className="text-muted/60">/</span>
+            <span className="break-words py-2 text-forest">{product.shortName}</span>
           </nav>
 
           <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-            <div className="lg:sticky lg:top-24 lg:self-start">
-              <div className="group relative overflow-hidden rounded-[2rem] ring-1 ring-line">
+            <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+              <div className="group relative overflow-hidden rounded-2xl ring-1 ring-line sm:rounded-[2rem]">
                 <ProductVisual
                   product={product}
                   scale={1.35}
                   background={galleryTints[tint]}
-                  className="aspect-square w-full transition-transform duration-700 group-hover:scale-[1.04]"
+                  className="aspect-square w-full transition-transform duration-700 [--pv-scale:1.05] group-hover:scale-[1.04] sm:[--pv-scale:1.4] lg:[--pv-scale:1.9]"
                   key={tint}
                 />
                 <button
@@ -102,7 +102,7 @@ export function ProductDetail({
                   onClick={() => toggleWishlist(product.id)}
                   aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
                   aria-pressed={wishlisted}
-                  className={`absolute right-4 top-4 grid size-10 place-items-center rounded-full shadow-sm backdrop-blur transition ${
+                  className={`absolute right-3 top-3 grid size-11 place-items-center rounded-full shadow-sm backdrop-blur transition sm:right-4 sm:top-4 ${
                     wishlisted ? "bg-forest text-champagne" : "bg-white/90 text-forest hover:bg-white"
                   }`}
                 >
@@ -110,7 +110,7 @@ export function ProductDetail({
                 </button>
               </div>
 
-              <div className="mt-3 grid grid-cols-3 gap-3">
+              <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
                 {galleryTints.map((color, index) => (
                   <button
                     key={color}
@@ -118,8 +118,8 @@ export function ProductDetail({
                     onClick={() => setTint(index)}
                     aria-label={`View packaging angle ${index + 1}`}
                     aria-pressed={tint === index}
-                    className={`overflow-hidden rounded-2xl ring-1 transition ${
-                      tint === index ? "ring-champagne" : "ring-line hover:ring-champagne/40"
+                    className={`min-h-11 overflow-hidden rounded-2xl ring-1 transition ${
+                      tint === index ? "ring-2 ring-champagne" : "ring-line hover:ring-champagne/40"
                     }`}
                     style={{ backgroundColor: color }}
                   >
@@ -133,36 +133,36 @@ export function ProductDetail({
                 ))}
               </div>
 
-              <p className="mt-3 rounded-xl border border-dashed border-sand bg-white px-3 py-2 text-[11px] leading-relaxed text-muted">
+              <p className="mt-3 rounded-xl border border-dashed border-sand bg-white px-3 py-2.5 text-xs leading-5 text-muted">
                 Packaging shown is a digital illustration. Actual pack design and label
                 information may differ; always refer to the physical pack label.
               </p>
             </div>
 
-            <div>
-              <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-moss">
+            <div className="min-w-0">
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-moss">
                 {product.category} · {product.format}
               </p>
-              <h1 className="mt-2 font-sans text-[clamp(2rem,4vw,3.1rem)] font-bold leading-[1.04] tracking-[-0.02em] text-forest">
+              <h1 className="mt-2 font-sans text-[clamp(2rem,4vw,3.1rem)] font-bold leading-[1.06] tracking-[-0.02em] text-forest">
                 {product.name}
               </h1>
 
               <div className="mt-5">
                 <Price price={price} compareAtPrice={compareAt} size="lg" />
                 {saved ? (
-                  <p className="mt-1 text-[11px] font-semibold text-moss">
+                  <p className="mt-1 text-xs font-semibold text-moss">
                     You save {formatINR((compareAt ?? 0) - price)} ({saved}% off)
                   </p>
                 ) : null}
-                <p className="mt-1 text-[11px] text-muted">Inclusive of all taxes.</p>
+                <p className="mt-1 text-xs text-muted">Inclusive of all taxes.</p>
               </div>
 
-              <p className="mt-5 text-[15px] leading-7 text-muted">{product.description}</p>
+              <p className="mt-5 text-lead text-muted">{product.description}</p>
 
-              <ul className="mt-5 grid gap-2">
+              <ul className="mt-5 grid gap-2.5">
                 {product.highlights.map((highlight) => (
-                  <li key={highlight} className="flex items-center gap-2.5 text-sm text-ink/80">
-                    <span className="grid size-5 shrink-0 place-items-center rounded-full bg-sage text-forest">
+                  <li key={highlight} className="flex items-start gap-2.5 text-sm leading-6 text-ink/80 sm:items-center">
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-sage text-forest sm:mt-0">
                       <Check className="size-3" strokeWidth={2.6} aria-hidden="true" />
                     </span>
                     {highlight}
@@ -172,11 +172,11 @@ export function ProductDetail({
 
               {product.variants && product.variants.length > 1 ? (
                 <div className="mt-6">
-                  <div className="flex items-center justify-between">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
                       Choose size
                     </p>
-                    <span className="text-[11px] text-muted">{product.weight}</span>
+                    <span className="text-xs text-muted">{product.weight}</span>
                   </div>
                   <div className="mt-2.5 flex flex-wrap gap-2">
                     {product.variants.map((item) => (
@@ -184,14 +184,14 @@ export function ProductDetail({
                         key={item.id}
                         type="button"
                         onClick={() => setVariantId(item.id)}
-                        className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                        className={`inline-flex min-h-11 flex-wrap items-center justify-center gap-x-2 rounded-2xl border px-4 py-2 text-sm font-semibold transition ${
                           variantId === item.id
                             ? "border-forest bg-forest text-white"
                             : "border-line bg-white text-forest hover:border-forest/30"
                         }`}
                       >
                         {item.label}
-                        <span className="ml-2 text-[11px] font-normal opacity-75">
+                        <span className="text-xs font-normal opacity-80">
                           {formatINR(item.price)}
                         </span>
                       </button>
@@ -210,7 +210,7 @@ export function ProductDetail({
                   >
                     −
                   </button>
-                  <span className="w-9 text-center text-sm font-bold text-ink">{quantity}</span>
+                  <span className="w-8 text-center text-sm font-bold text-ink">{quantity}</span>
                   <button
                     type="button"
                     onClick={() => setQuantity((value) => Math.min(product.stock, value + 1))}
@@ -230,6 +230,7 @@ export function ProductDetail({
                   onClick={() => addToCart(product.id, quantity, variantId)}
                   disabled={!product.inStock}
                   size="lg"
+                  className="w-full"
                 >
                   Add to bag
                 </Button>
@@ -238,36 +239,43 @@ export function ProductDetail({
                   disabled={!product.inStock}
                   variant="secondary"
                   size="lg"
+                  className="w-full"
                 >
                   Buy now <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Button>
               </div>
 
-              <div className="mt-6 grid grid-cols-3 gap-2 rounded-2xl border border-line bg-white p-4">
+              <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-line bg-white p-3 sm:gap-3 sm:p-4">
                 {[
                   { icon: Truck, label: `Free shipping over ${formatINR(siteConfig.shipping.freeThreshold)}` },
                   { icon: RotateCcw, label: "7-day easy returns" },
                   { icon: ShieldCheck, label: "Secure checkout" },
                 ].map(({ icon: IconCmp, label }) => (
-                  <div key={label} className="flex flex-col items-center gap-1.5 text-center">
-                    <IconCmp className="size-4 text-moss" aria-hidden="true" />
-                    <span className="text-[10px] leading-tight text-muted">{label}</span>
+                  <div key={label} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+                    <IconCmp className="size-4 shrink-0 text-moss" aria-hidden="true" />
+                    <span className="text-xs leading-4 text-muted">{label}</span>
                   </div>
                 ))}
               </div>
 
-              <p className="mt-4 text-[11px] text-muted">{product.tagline}</p>
+              <p className="mt-4 text-xs leading-5 text-muted">{product.tagline}</p>
             </div>
           </div>
 
-          <div className="mt-14 rounded-[2rem] border border-line bg-white p-5 sm:p-8">
-            <div className="no-scrollbar flex gap-1 overflow-x-auto border-b border-line pb-3">
+          <div className="mt-10 rounded-2xl border border-line bg-white p-4 sm:mt-12 sm:rounded-[2rem] sm:p-8">
+            <div
+              role="tablist"
+              aria-label="Product information"
+              className="no-scrollbar flex gap-1 overflow-x-auto overscroll-x-contain border-b border-line pb-3"
+            >
               {tabItems.map((item) => (
                 <button
                   key={item}
                   type="button"
+                  role="tab"
+                  aria-selected={tab === item}
                   onClick={() => setTab(item)}
-                  className={`whitespace-nowrap rounded-full px-4 py-2 text-[11px] font-bold uppercase tracking-[0.12em] transition ${
+                  className={`inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 py-2 text-xs font-bold uppercase tracking-[0.08em] transition ${
                     tab === item
                       ? "bg-forest text-white"
                       : "text-muted hover:bg-forest/5 hover:text-forest"
@@ -278,7 +286,7 @@ export function ProductDetail({
               ))}
             </div>
 
-            <div className="mt-6">
+            <div className="mt-5 sm:mt-6" role="tabpanel">
               {tab === "Overview" ? (
                 <div className="grid gap-6 lg:grid-cols-2">
                   <div>
@@ -292,7 +300,7 @@ export function ProductDetail({
                         : product.storage}
                     </p>
                     <div className="mt-5 rounded-2xl bg-cream p-5">
-                      <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+                      <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
                         Highlights
                       </h3>
                       <ul className="mt-3 grid gap-2">
@@ -309,7 +317,7 @@ export function ProductDetail({
                     </div>
                   </div>
                   <div className="rounded-2xl bg-cream p-5">
-                    <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+                    <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
                       Product details
                     </h3>
                     <dl className="mt-3">
@@ -332,7 +340,7 @@ export function ProductDetail({
                     </dl>
                     <Link
                       href="/quality#product-information"
-                      className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                      className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-bold uppercase tracking-[0.08em] text-forest underline underline-offset-4"
                     >
                       How we verify information{" "}
                       <ArrowRight className="size-3" aria-hidden="true" />
@@ -372,7 +380,7 @@ export function ProductDetail({
                       </dl>
                     ) : (
                       <div className="mt-3 rounded-xl border border-dashed border-amber/40 bg-amber/10 p-4">
-                        <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.14em] text-amber">
+                        <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-amber">
                           <ClipboardCheck className="size-3.5" aria-hidden="true" />
                           Information pending verification
                         </p>
@@ -383,13 +391,13 @@ export function ProductDetail({
                         </p>
                       </div>
                     )}
-                    <p className="mt-4 text-[11px] leading-relaxed text-muted">
+                    <p className="mt-4 text-xs leading-5 text-muted">
                       Ingredient details can change between pack sizes. For the
                       complete, current statement, always refer to the pack label.
                     </p>
                   </div>
                   <div className="rounded-2xl bg-cream p-5">
-                    <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+                    <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
                       Nutrition information
                     </h3>
                     {verified && compliance.nutritionalInfo ? (
@@ -408,7 +416,7 @@ export function ProductDetail({
                     )}
                     <Link
                       href="/quality#ingredients"
-                      className="mt-4 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                      className="mt-3 inline-flex min-h-11 items-center gap-1 text-xs font-bold uppercase tracking-[0.08em] text-forest underline underline-offset-4"
                     >
                       All product information{" "}
                       <ArrowRight className="size-3" aria-hidden="true" />
@@ -435,7 +443,7 @@ export function ProductDetail({
                     </ol>
                   </div>
                   <div className="rounded-2xl bg-cream p-5">
-                    <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+                    <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
                       Storage
                     </h3>
                     <p className="mt-2 text-sm leading-7 text-muted">
@@ -460,7 +468,7 @@ export function ProductDetail({
                     </dl>
                   </div>
                   <div className="rounded-2xl bg-cream p-5">
-                    <h3 className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+                    <h3 className="text-xs font-bold uppercase tracking-[0.1em] text-muted">
                       Shipping, returns &amp; support
                     </h3>
                     <p className="mt-2 text-sm leading-7 text-muted">
@@ -468,22 +476,22 @@ export function ProductDetail({
                       over {formatINR(siteConfig.shipping.freeThreshold)}. Unopened
                       products can be returned within 7 days of delivery.
                     </p>
-                    <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2">
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
                       <Link
                         href="/shipping"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                        className="inline-flex min-h-11 items-center gap-1 text-xs font-bold uppercase tracking-[0.08em] text-forest underline underline-offset-4"
                       >
                         Shipping policy <ArrowRight className="size-3" aria-hidden="true" />
                       </Link>
                       <Link
                         href="/returns"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                        className="inline-flex min-h-11 items-center gap-1 text-xs font-bold uppercase tracking-[0.08em] text-forest underline underline-offset-4"
                       >
                         Returns <ArrowRight className="size-3" aria-hidden="true" />
                       </Link>
                       <Link
                         href="/contact"
-                        className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-[0.12em] text-forest underline underline-offset-4"
+                        className="inline-flex min-h-11 items-center gap-1 text-xs font-bold uppercase tracking-[0.08em] text-forest underline underline-offset-4"
                       >
                         Contact support <ArrowRight className="size-3" aria-hidden="true" />
                       </Link>
@@ -495,24 +503,24 @@ export function ProductDetail({
           </div>
 
           {related.length > 0 ? (
-            <div className="mt-14">
+            <div className="mt-10 sm:mt-14">
               <h2 className="font-display text-2xl font-semibold text-forest sm:text-3xl">
                 You may also like
               </h2>
-              <div className="mt-5 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
                 {related.slice(0, 3).map((item) => (
                   <Link
                     key={item.id}
                     href={`/shop/${item.slug}`}
-                    className="group flex items-center gap-4 rounded-2xl border border-line bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-card"
+                    className="group flex min-h-11 items-center gap-4 rounded-2xl border border-line bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-card sm:p-4"
                   >
                     <ProductVisual
                       product={item}
                       scale={0.55}
                       className="h-24 w-20 shrink-0 overflow-hidden rounded-xl"
                     />
-                    <div className="min-w-0">
-                      <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-muted">
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold uppercase tracking-[0.06em] text-muted">
                         {item.category}
                       </p>
                       <p className="mt-0.5 font-display text-base font-semibold text-forest">
@@ -521,7 +529,7 @@ export function ProductDetail({
                       <Price price={item.price} compareAtPrice={item.compareAtPrice} size="sm" />
                     </div>
                     <ArrowRight
-                      className="ml-auto size-4 shrink-0 text-muted transition group-hover:translate-x-1 group-hover:text-forest"
+                      className="size-4 shrink-0 text-muted transition group-hover:translate-x-1 group-hover:text-forest"
                       aria-hidden="true"
                     />
                   </Link>
@@ -529,7 +537,7 @@ export function ProductDetail({
               </div>
             </div>
           ) : null}
-        </div>
+        </Container>
       </div>
     </>
   );

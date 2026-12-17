@@ -46,7 +46,7 @@ export default function AboutPage() {
         breadcrumbs={[{ label: "Our Story" }]}
       />
 
-      <section className="py-14 sm:py-20">
+      <section className="section-space">
         <Container className="grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
           <Reveal className="relative">
             <div className="relative aspect-[5/4] overflow-hidden rounded-[2rem] bg-forest-dark shadow-soft">
@@ -59,9 +59,9 @@ export default function AboutPage() {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-forest-dark/60 via-transparent to-transparent" />
             </div>
-            <div className="absolute -bottom-5 right-5 rounded-2xl border border-line bg-white px-5 py-4 shadow-lift">
-              <p className="font-display text-2xl font-semibold text-forest">Everyday</p>
-              <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+            <div className="absolute -bottom-5 right-3 rounded-2xl border border-line bg-white px-4 py-3 shadow-lift sm:right-5 sm:px-5 sm:py-4">
+              <p className="font-display text-xl font-semibold text-forest sm:text-2xl">Everyday</p>
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 sweetness, rethought
               </p>
             </div>
@@ -69,10 +69,10 @@ export default function AboutPage() {
 
           <Reveal delay={0.1}>
             <Eyebrow>Why we started</Eyebrow>
-            <h2 className="mt-4 font-display text-[clamp(2rem,4vw,3.2rem)] font-semibold leading-[1.04] tracking-[-0.02em] text-forest text-balance">
+            <h2 className="mt-4 font-display text-section-title text-forest text-balance">
               Rethinking the way we enjoy sweet
             </h2>
-            <div className="mt-5 space-y-4 text-[15px] leading-7 text-muted">
+            <div className="mt-5 space-y-4 text-[15px] leading-7 text-muted sm:text-base">
               <p>
                 Sweetness is woven into everyday life — a cup of tea in the morning, a
                 spoon stirred into coffee, a weekend bake shared with family. We wanted
@@ -89,11 +89,11 @@ export default function AboutPage() {
                 and publishing clear product information as we grow.
               </p>
             </div>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Button href="/shop" size="md">
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Button href="/shop" size="md" className="w-full sm:w-auto">
                 Explore the collection
               </Button>
-              <Button href="/quality" variant="secondary" size="md">
+              <Button href="/quality" variant="secondary" size="md" className="w-full sm:w-auto">
                 Quality &amp; transparency
               </Button>
             </div>
@@ -103,24 +103,24 @@ export default function AboutPage() {
 
       <ValueStrip />
 
-      <section className="py-14 sm:py-20">
+      <section className="section-space">
         <Container>
           <Reveal>
             <Eyebrow>Our principles</Eyebrow>
-            <h2 className="mt-4 max-w-2xl font-display text-[clamp(1.9rem,3.6vw,3rem)] font-semibold leading-[1.05] tracking-[-0.02em] text-forest">
+            <h2 className="mt-4 max-w-2xl font-display text-section-title text-forest">
               Three ideas guide what we make
             </h2>
           </Reveal>
-          <div className="mt-9 grid gap-4 sm:grid-cols-3">
+          <div className="mt-8 grid gap-4 sm:mt-10 sm:grid-cols-3 sm:gap-5">
             {principles.map((principle, index) => {
               const IconCmp = principle.icon;
               return (
-                <Reveal key={principle.title} delay={index * 0.06}>
-                  <article className="h-full rounded-3xl border border-line bg-white p-6">
+                <Reveal key={principle.title} className="h-full" delay={index * 0.06}>
+                  <article className="h-full rounded-3xl border border-line bg-white p-5 sm:p-6">
                     <span className="grid size-11 place-items-center rounded-2xl bg-sage text-forest">
                       <IconCmp className="size-5" strokeWidth={1.6} aria-hidden="true" />
                     </span>
-                    <h3 className="mt-4 font-display text-lg font-semibold text-forest">
+                    <h3 className="mt-4 font-display text-card-title font-semibold text-forest">
                       {principle.title}
                     </h3>
                     <p className="mt-2 text-sm leading-6 text-muted">{principle.text}</p>

@@ -98,14 +98,15 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
   const filterPanel = (
     <div className="space-y-7">
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">Category</p>
-        <div className="mt-3 grid gap-1.5">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Category</p>
+        <div className="mt-2 grid gap-1">
           {(["All", ...productCategories] as const).map((item) => (
             <button
               key={item}
               type="button"
               onClick={() => setCategory(item as ProductCategory | "All")}
-              className={`flex items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition ${
+              aria-pressed={category === item}
+              className={`flex min-h-11 items-center justify-between rounded-xl px-3 py-2 text-left text-sm transition ${
                 category === item
                   ? "bg-forest text-white"
                   : "text-ink/75 hover:bg-forest/5"
@@ -113,7 +114,7 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
             >
               {item}
               <span
-                className={`text-[10px] font-bold ${
+                className={`text-xs font-bold ${
                   category === item ? "text-lime" : "text-muted"
                 }`}
               >
@@ -127,12 +128,12 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
       </div>
 
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">Price</p>
-        <div className="mt-3 grid gap-2">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Price</p>
+        <div className="mt-2 grid gap-0.5">
           {priceBands.map((band) => (
             <label
               key={band.id}
-              className="flex cursor-pointer items-center gap-2.5 text-sm text-ink/75"
+              className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink/75"
             >
               <input
                 type="checkbox"
@@ -147,10 +148,10 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
       </div>
 
       <div>
-        <p className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted">
+        <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">
           Availability
         </p>
-        <label className="mt-3 flex cursor-pointer items-center gap-2.5 text-sm text-ink/75">
+        <label className="mt-2 flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink/75">
           <input
             type="checkbox"
             checked={inStockOnly}
@@ -165,7 +166,7 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
         <button
           type="button"
           onClick={reset}
-          className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-forest underline underline-offset-4"
+          className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.08em] text-forest underline underline-offset-4"
         >
           <X className="size-3.5" aria-hidden="true" /> Clear all filters
         </button>
@@ -174,7 +175,7 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
   );
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[248px_1fr] lg:gap-10">
+    <div className="grid gap-8 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-10">
       <aside className="hidden lg:block">
         <div className="sticky top-24 rounded-3xl border border-line bg-white p-5">
           <div className="mb-4 flex items-center gap-2">
@@ -185,9 +186,9 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
         </div>
       </aside>
 
-      <div>
+      <div className="min-w-0">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
+          <div className="relative min-w-0 flex-1">
             <Search
               className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted"
               aria-hidden="true"
@@ -198,24 +199,26 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Search products…"
               aria-label="Search products"
-              className="w-full rounded-full border border-line bg-white py-3 pl-11 pr-4 text-sm text-ink outline-none transition placeholder:text-muted/70 focus:border-forest/40"
+              className="min-h-11 w-full rounded-full border border-line bg-white py-3 pl-11 pr-4 text-base text-ink outline-none transition placeholder:text-muted/70 focus:border-forest/40 sm:text-sm"
             />
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setMobileFilters((value) => !value)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-4 py-3 text-[11px] font-bold uppercase tracking-[0.12em] text-forest lg:hidden"
+              aria-expanded={mobileFilters}
+              aria-controls="shop-mobile-filters"
+              className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-line bg-white px-4 py-2.5 text-xs font-bold uppercase tracking-[0.08em] text-forest sm:flex-none lg:hidden"
             >
-              <SlidersHorizontal className="size-3.5" aria-hidden="true" />
+              <SlidersHorizontal className="size-3.5 shrink-0" aria-hidden="true" />
               Filters{activeCount ? ` (${activeCount})` : ""}
             </button>
-            <div className="relative">
+            <div className="relative min-w-0 flex-1 sm:flex-none">
               <select
                 value={sort}
                 onChange={(event) => setSort(event.target.value as SortKey)}
                 aria-label="Sort products"
-                className="appearance-none rounded-full border border-line bg-white py-3 pl-4 pr-10 text-[11px] font-bold uppercase tracking-[0.1em] text-forest outline-none focus:border-forest/40"
+                className="min-h-11 w-full appearance-none rounded-full border border-line bg-white py-2.5 pl-4 pr-10 text-xs font-bold uppercase tracking-[0.06em] text-forest outline-none focus:border-forest/40 sm:w-auto"
               >
                 {sortOptions.map((option) => (
                   <option key={option.value} value={option.value}>
@@ -232,20 +235,23 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
         </div>
 
         {mobileFilters ? (
-          <div className="mt-4 rounded-3xl border border-line bg-white p-5 lg:hidden">
+          <div
+            id="shop-mobile-filters"
+            className="mt-4 rounded-3xl border border-line bg-white p-4 sm:p-5 lg:hidden"
+          >
             {filterPanel}
           </div>
         ) : null}
 
         <div className="mt-5 flex items-center justify-between">
-          <p className="text-xs text-muted">
+          <p className="text-xs text-muted" aria-live="polite">
             Showing <span className="font-semibold text-forest">{filtered.length}</span>{" "}
             {filtered.length === 1 ? "product" : "products"}
           </p>
         </div>
 
         {filtered.length === 0 ? (
-          <div className="mt-8 rounded-3xl border border-dashed border-sand bg-white p-12 text-center">
+          <div className="mt-8 rounded-3xl border border-dashed border-sand bg-white p-6 text-center sm:p-12">
             <p className="font-display text-xl font-semibold text-forest">
               No products match your filters
             </p>
@@ -253,7 +259,7 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
             <button
               type="button"
               onClick={reset}
-              className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-forest px-5 py-3 text-[10px] font-bold uppercase tracking-[0.14em] text-white"
+              className="mt-4 inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-forest px-5 py-3 text-xs font-bold uppercase tracking-[0.08em] text-white"
             >
               Clear filters
             </button>

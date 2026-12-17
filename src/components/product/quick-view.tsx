@@ -80,18 +80,18 @@ export function QuickView({
               type="button"
               onClick={handleClose}
               aria-label="Close"
-              className="absolute right-3 top-3 z-10 grid size-9 place-items-center rounded-full bg-white/90 text-forest shadow-sm transition hover:bg-white"
+              className="absolute right-3 top-3 z-10 grid size-11 place-items-center rounded-full bg-white/90 text-forest shadow-sm transition hover:bg-white"
             >
               <X className="size-5" aria-hidden="true" />
             </button>
 
             <div className="grid sm:grid-cols-2">
               <ProductVisual product={product} className="h-64 sm:h-full sm:min-h-[26rem]" />
-              <div className="flex flex-col p-6 sm:p-7">
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-muted">
+              <div className="flex flex-col p-5 sm:p-6">
+                <p className="pr-12 text-[11px] font-bold uppercase leading-5 tracking-[0.12em] text-muted">
                   {product.category} · {product.format}
                 </p>
-                <h2 className="mt-2 font-display text-2xl font-semibold leading-tight text-forest">
+                <h2 className="mt-1.5 font-display text-2xl font-semibold leading-tight text-forest">
                   {product.name}
                 </h2>
                 <p className="mt-3 text-sm leading-6 text-muted">{product.tagline}</p>
@@ -101,7 +101,7 @@ export function QuickView({
 
                 {product.variants && product.variants.length > 1 ? (
                   <div className="mt-4">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+                    <p className="text-[11px] font-bold uppercase tracking-[0.1em] text-muted">
                       Size
                     </p>
                     <div className="mt-2 flex flex-wrap gap-2">
@@ -110,7 +110,7 @@ export function QuickView({
                           key={item.id}
                           type="button"
                           onClick={() => setVariantId(item.id)}
-                          className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
+                          className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-xs font-semibold transition ${
                             activeVariantId === item.id
                               ? "border-forest bg-forest text-white"
                               : "border-line bg-white text-forest hover:border-forest/30"
@@ -123,13 +123,13 @@ export function QuickView({
                   </div>
                 ) : null}
 
-                <div className="mt-5 flex items-center gap-3">
-                  <div className="inline-flex items-center rounded-full border border-line bg-white">
+                <div className="mt-5 grid gap-3">
+                  <div className="inline-flex w-fit items-center rounded-full border border-line bg-white">
                     <button
                       type="button"
                       onClick={() => setQuantity((value) => Math.max(1, value - 1))}
                       aria-label="Decrease quantity"
-                      className="grid size-10 place-items-center rounded-full text-forest hover:bg-forest/5"
+                      className="grid size-11 place-items-center rounded-full text-forest hover:bg-forest/5"
                     >
                       <Minus className="size-4" aria-hidden="true" />
                     </button>
@@ -138,7 +138,7 @@ export function QuickView({
                       type="button"
                       onClick={() => setQuantity((value) => Math.min(20, value + 1))}
                       aria-label="Increase quantity"
-                      className="grid size-10 place-items-center rounded-full text-forest hover:bg-forest/5"
+                      className="grid size-11 place-items-center rounded-full text-forest hover:bg-forest/5"
                     >
                       <Plus className="size-4" aria-hidden="true" />
                     </button>
@@ -148,7 +148,7 @@ export function QuickView({
                       addToCart(product.id, quantity, activeVariantId);
                       handleClose();
                     }}
-                    className="flex-1"
+                    className="w-full"
                     size="md"
                   >
                     Add to bag · {new Intl.NumberFormat("en-IN").format(price * quantity)}
@@ -158,7 +158,7 @@ export function QuickView({
                 <Link
                   href={`/shop/${product.slug}`}
                   onClick={handleClose}
-                  className="mt-4 inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-forest underline underline-offset-4"
+                  className="mt-2 inline-flex min-h-11 items-center gap-1.5 self-start text-xs font-bold uppercase tracking-[0.1em] text-forest underline underline-offset-4"
                 >
                   View full details <ArrowRight className="size-3.5" aria-hidden="true" />
                 </Link>

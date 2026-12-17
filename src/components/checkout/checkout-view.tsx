@@ -59,7 +59,7 @@ const emptyForm: FormState = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-muted/60 focus:border-forest/40";
+  "min-h-11 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-base text-ink outline-none transition placeholder:text-muted/60 focus:border-forest/40 sm:text-sm";
 
 export function CheckoutView() {
   const {
@@ -147,8 +147,8 @@ export function CheckoutView() {
 
   if (cartLines.length === 0) {
     return (
-      <div className="rounded-[2rem] border border-line bg-white px-6 py-16 text-center">
-        <h2 className="font-display text-2xl font-semibold text-forest">
+      <div className="rounded-2xl border border-line bg-white px-5 py-12 text-center sm:rounded-[2rem] sm:px-6 sm:py-16">
+        <h2 className="font-display text-xl font-semibold text-forest sm:text-2xl">
           Your bag is empty
         </h2>
         <p className="mt-1.5 text-sm text-muted">
@@ -156,7 +156,7 @@ export function CheckoutView() {
         </p>
         <Link
           href="/shop"
-          className="mt-5 inline-flex rounded-full bg-forest px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white"
+          className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-full bg-forest px-6 py-3 text-xs font-bold uppercase tracking-[0.08em] text-white sm:w-auto"
         >
           Shop the collection
         </Link>
@@ -165,56 +165,56 @@ export function CheckoutView() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:gap-10">
-      <div className="space-y-5">
+    <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10">
+      <div className="min-w-0 space-y-5">
         <DemoNote>
           Payments are not live in this environment. Placing an order creates a demo
           order stored in this browser — no payment is processed. Connect Razorpay for
           live payments.
         </DemoNote>
 
-        <section className="rounded-3xl border border-line bg-white p-5 sm:p-6">
-          <h2 className="font-display text-xl font-semibold text-forest">
-            Contact & delivery
+        <section className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6">
+          <h2 className="font-display text-lg font-semibold text-forest sm:text-xl">
+            Contact &amp; delivery
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <div className="sm:col-span-2">
-              <label htmlFor="co-name" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+              <label htmlFor="co-name" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 Full name
               </label>
               <input id="co-name" name="name" value={form.name} onChange={set("name")} className={inputClass} placeholder="Full name" autoComplete="name" />
-              {errors.name ? <p className="mt-1 text-[11px] text-red-700">{errors.name}</p> : null}
+              {errors.name ? <p className="mt-1 text-xs text-red-700">{errors.name}</p> : null}
             </div>
             <div>
-              <label htmlFor="co-email" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+              <label htmlFor="co-email" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 Email
               </label>
               <input id="co-email" name="email" type="email" value={form.email} onChange={set("email")} className={inputClass} placeholder="you@example.com" autoComplete="email" />
-              {errors.email ? <p className="mt-1 text-[11px] text-red-700">{errors.email}</p> : null}
+              {errors.email ? <p className="mt-1 text-xs text-red-700">{errors.email}</p> : null}
             </div>
             <div>
-              <label htmlFor="co-phone" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+              <label htmlFor="co-phone" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 Phone
               </label>
               <input id="co-phone" name="phone" type="tel" value={form.phone} onChange={set("phone")} className={inputClass} placeholder="+91 90000 00000" autoComplete="tel" />
-              {errors.phone ? <p className="mt-1 text-[11px] text-red-700">{errors.phone}</p> : null}
+              {errors.phone ? <p className="mt-1 text-xs text-red-700">{errors.phone}</p> : null}
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="co-address" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+              <label htmlFor="co-address" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 Address
               </label>
               <input id="co-address" name="address" value={form.address} onChange={set("address")} className={inputClass} placeholder="House / flat, street, area" autoComplete="street-address" />
-              {errors.address ? <p className="mt-1 text-[11px] text-red-700">{errors.address}</p> : null}
+              {errors.address ? <p className="mt-1 text-xs text-red-700">{errors.address}</p> : null}
             </div>
             <div>
-              <label htmlFor="co-city" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+              <label htmlFor="co-city" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 City
               </label>
               <input id="co-city" name="city" value={form.city} onChange={set("city")} className={inputClass} placeholder="City" autoComplete="address-level2" />
-              {errors.city ? <p className="mt-1 text-[11px] text-red-700">{errors.city}</p> : null}
+              {errors.city ? <p className="mt-1 text-xs text-red-700">{errors.city}</p> : null}
             </div>
             <div>
-              <label htmlFor="co-state" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+              <label htmlFor="co-state" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 State
               </label>
               <select id="co-state" name="state" value={form.state} onChange={set("state")} className={inputClass} autoComplete="address-level1">
@@ -224,20 +224,20 @@ export function CheckoutView() {
               </select>
             </div>
             <div>
-              <label htmlFor="co-pincode" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+              <label htmlFor="co-pincode" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 PIN code
               </label>
               <input id="co-pincode" name="pincode" inputMode="numeric" value={form.pincode} onChange={set("pincode")} className={inputClass} placeholder="6-digit PIN" autoComplete="postal-code" />
-              {errors.pincode ? <p className="mt-1 text-[11px] text-red-700">{errors.pincode}</p> : null}
+              {errors.pincode ? <p className="mt-1 text-xs text-red-700">{errors.pincode}</p> : null}
             </div>
             <div>
-              <label htmlFor="co-country" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+              <label htmlFor="co-country" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 Country
               </label>
               <input id="co-country" value="India" readOnly className={`${inputClass} bg-cream text-muted`} />
             </div>
             <div className="sm:col-span-2">
-              <label htmlFor="co-notes" className="mb-1.5 block text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+              <label htmlFor="co-notes" className="mb-1.5 block text-xs font-bold uppercase tracking-[0.08em] text-muted">
                 Order notes <span className="font-normal normal-case tracking-normal">(optional)</span>
               </label>
               <textarea id="co-notes" name="notes" rows={2} value={form.notes} onChange={set("notes")} className={inputClass} placeholder="Delivery instructions, gift note…" />
@@ -245,27 +245,28 @@ export function CheckoutView() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-line bg-white p-5 sm:p-6">
-          <h2 className="font-display text-xl font-semibold text-forest">Payment</h2>
-          <div className="mt-4 grid gap-2.5">
+        <section className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6">
+          <h2 className="font-display text-lg font-semibold text-forest sm:text-xl">Payment</h2>
+          <div className="mt-4 grid gap-3">
             <button
               type="button"
               onClick={() => setPayment("razorpay")}
-              className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+              aria-pressed={payment === "razorpay"}
+              className={`flex min-h-11 items-start gap-3 rounded-2xl border p-4 text-left transition ${
                 payment === "razorpay" ? "border-forest bg-sage/40" : "border-line hover:border-forest/25"
               }`}
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-forest text-lime">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-forest text-lime">
                 <CreditCard className="size-4" aria-hidden="true" />
               </span>
-              <span className="flex-1">
-                <span className="flex items-center justify-between">
+              <span className="min-w-0 flex-1">
+                <span className="flex flex-wrap items-center justify-between gap-1.5">
                   <span className="text-sm font-semibold text-forest">Razorpay</span>
-                  <span className="rounded-full bg-lime/60 px-2 py-0.5 text-[8px] font-bold uppercase tracking-[0.12em] text-forest">
+                  <span className="rounded-full bg-lime/60 px-2 py-0.5 text-xs font-bold uppercase tracking-[0.04em] text-forest">
                     Recommended
                   </span>
                 </span>
-                <span className="mt-0.5 block text-[11px] text-muted">
+                <span className="mt-1 block text-xs leading-5 text-muted">
                   UPI, cards and net banking via Razorpay. Requires live configuration.
                 </span>
               </span>
@@ -273,30 +274,31 @@ export function CheckoutView() {
             <button
               type="button"
               onClick={() => setPayment("cod")}
-              className={`flex items-start gap-3 rounded-2xl border p-4 text-left transition ${
+              aria-pressed={payment === "cod"}
+              className={`flex min-h-11 items-start gap-3 rounded-2xl border p-4 text-left transition ${
                 payment === "cod" ? "border-forest bg-sage/40" : "border-line hover:border-forest/25"
               }`}
             >
-              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-sage text-forest">
+              <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sage text-forest">
                 <Truck className="size-4" aria-hidden="true" />
               </span>
-              <span className="flex-1">
+              <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-forest">Cash on delivery</span>
-                <span className="mt-0.5 block text-[11px] text-muted">
+                <span className="mt-1 block text-xs leading-5 text-muted">
                   Pay when your order arrives. Availability depends on your PIN code.
                 </span>
               </span>
             </button>
           </div>
-          <p className="mt-3 flex items-center gap-1.5 text-[10px] text-muted">
-            <Lock className="size-3" aria-hidden="true" /> Your details are handled securely.
+          <p className="mt-3 flex items-start gap-1.5 text-xs leading-5 text-muted">
+            <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> Your details are handled securely.
           </p>
         </section>
       </div>
 
-      <aside>
-        <div className="sticky top-24 rounded-3xl border border-line bg-white p-5 sm:p-6">
-          <h2 className="font-display text-xl font-semibold text-forest">Order summary</h2>
+      <aside className="min-w-0">
+        <div className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6 lg:sticky lg:top-24">
+          <h2 className="font-display text-lg font-semibold text-forest sm:text-xl">Order summary</h2>
           <ul className="mt-4 grid max-h-64 gap-3 overflow-y-auto pr-1">
             {cartLines.map((line) => (
               <li key={`${line.productId}-${line.variantId ?? "base"}`} className="flex gap-3">
@@ -306,17 +308,17 @@ export function CheckoutView() {
                     scale={0.32}
                     className="h-16 w-14 rounded-lg"
                   />
-                  <span className="absolute -right-1.5 -top-1.5 grid size-5 place-items-center rounded-full bg-forest text-[9px] font-bold text-white">
+                  <span className="absolute -right-1.5 -top-1.5 grid size-6 place-items-center rounded-full bg-forest text-xs font-bold text-white">
                     {line.quantity}
                   </span>
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-semibold text-forest">{line.product.name}</p>
-                  <p className="text-[10px] uppercase tracking-[0.1em] text-muted">
+                  <p className="mt-0.5 text-xs uppercase tracking-[0.06em] text-muted">
                     {line.variantLabel ?? line.product.weight}
                   </p>
                 </div>
-                <span className="text-xs font-semibold text-forest">{formatINR(line.lineTotal)}</span>
+                <span className="shrink-0 text-xs font-semibold text-forest">{formatINR(line.lineTotal)}</span>
               </li>
             ))}
           </ul>
@@ -351,20 +353,26 @@ export function CheckoutView() {
           <button
             type="submit"
             disabled={submitting}
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest px-6 py-4 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition hover:bg-forest-dark disabled:opacity-60"
+            className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-forest px-4 py-3.5 text-center text-xs font-bold uppercase tracking-[0.06em] leading-5 text-white transition hover:bg-forest-dark disabled:opacity-60"
           >
             {submitting ? (
-              <Loader2 className="size-4 animate-spin" aria-hidden="true" />
+              <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
             ) : (
-              <ShieldCheck className="size-4" aria-hidden="true" />
+              <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
             )}
-            Place demo order · {formatINR(total)}
+            <span>Place demo order · {formatINR(total)}</span>
           </button>
-          <p className="mt-2 text-center text-[10px] text-muted">
+          <p className="mt-2 text-center text-xs leading-5 text-muted">
             No payment will be taken. Demo order only.
           </p>
-          <p className="mt-3 text-center text-[10px] text-muted">
-            Need help? <a href={`mailto:${siteConfig.supportEmail}`} className="underline">{siteConfig.supportEmail}</a>
+          <p className="mt-2 text-center text-xs leading-5 text-muted">
+            Need help?{" "}
+            <a
+              href={`mailto:${siteConfig.supportEmail}`}
+              className="break-all font-semibold text-forest underline underline-offset-4"
+            >
+              {siteConfig.supportEmail}
+            </a>
           </p>
         </div>
       </aside>

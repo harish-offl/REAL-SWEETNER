@@ -26,7 +26,7 @@ export default async function ShopPage({
         description="Explore drops, powders, sachets and gift packs designed for your cup, your kitchen and your routine."
         breadcrumbs={[{ label: "Shop" }]}
       />
-      <section className="py-10 sm:py-14">
+      <section className="section-space-sm">
         <Container>
           <ShopCatalog initialCategory={category} />
         </Container>

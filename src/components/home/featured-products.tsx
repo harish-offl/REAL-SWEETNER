@@ -7,9 +7,9 @@ import { products } from "@/lib/data/products";
 
 export function FeaturedProducts() {
   return (
-    <section id="shop" className="scroll-mt-24 py-16 sm:py-24">
+    <section id="shop" className="section-space scroll-mt-24">
       <Container>
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <Reveal>
             <SectionHeading
               eyebrow="The collection"
@@ -20,7 +20,7 @@ export function FeaturedProducts() {
           <Reveal delay={0.1}>
             <Link
               href="/shop"
-              className="group inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-forest underline-offset-4 hover:underline"
+              className="group inline-flex min-h-11 items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-forest underline-offset-4 hover:underline"
             >
               View All Products
               <ArrowRight
@@ -31,14 +31,14 @@ export function FeaturedProducts() {
           </Reveal>
         </div>
 
-        <div className="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-2">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6">
           {products.slice(0, 2).map((product, index) => (
             <ProductCard key={product.id} product={product} index={index} />
           ))}
         </div>
 
-        <div className="mt-9 flex justify-center sm:hidden">
-          <Button href="/shop" variant="secondary" size="md">
+        <div className="mt-8 flex justify-center sm:hidden">
+          <Button href="/shop" variant="secondary" size="md" className="w-full">
             View all products
           </Button>
         </div>

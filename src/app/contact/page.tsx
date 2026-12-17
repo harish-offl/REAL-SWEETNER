@@ -54,24 +54,24 @@ export default function ContactPage() {
         breadcrumbs={[{ label: "Contact" }]}
       />
 
-      <section className="py-12 sm:py-16">
+      <section className="section-space-sm">
         <Container className="grid gap-8 lg:grid-cols-[0.85fr_1.15fr] lg:gap-12">
           <Reveal className="space-y-3">
             {channels.map((channel) => {
               const IconCmp = channel.icon;
               const content = (
-                <div className="flex items-start gap-3.5 rounded-2xl border border-line bg-white p-4 transition hover:border-forest/20">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sage text-forest">
-                    <IconCmp className="size-[18px]" strokeWidth={1.7} aria-hidden="true" />
+                <div className="flex items-start gap-3 rounded-2xl border border-line bg-white p-4 transition hover:border-forest/20 sm:gap-3.5">
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-sage text-forest">
+                    <IconCmp className="size-5" strokeWidth={1.7} aria-hidden="true" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
+                    <p className="text-xs font-bold uppercase tracking-[0.08em] text-muted">
                       {channel.label}
                     </p>
-                    <p className="mt-0.5 text-sm font-semibold text-forest">
+                    <p className="mt-0.5 break-words text-sm font-semibold text-forest">
                       {channel.value}
                     </p>
-                    <p className="mt-0.5 text-[11px] text-muted">{channel.note}</p>
+                    <p className="mt-1 text-xs leading-5 text-muted">{channel.note}</p>
                   </div>
                 </div>
               );
@@ -84,9 +84,9 @@ export default function ContactPage() {
               );
             })}
 
-            <div className="rounded-2xl bg-sage/60 p-5">
-              <p className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-[0.16em] text-forest">
-                <Clock className="size-4" aria-hidden="true" /> Support hours
+            <div className="rounded-2xl bg-sage/60 p-4 sm:p-5">
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.08em] text-forest">
+                <Clock className="size-4 shrink-0" aria-hidden="true" /> Support hours
               </p>
               <p className="mt-2 text-sm leading-6 text-ink/75">
                 Monday to Saturday, 10:00–18:00 IST. Messages sent outside these hours
@@ -94,9 +94,9 @@ export default function ContactPage() {
               </p>
             </div>
 
-            <div className="rounded-2xl border border-dashed border-sand p-5">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-muted">
-                Wholesale & partnerships
+            <div className="rounded-2xl border border-dashed border-sand p-4 sm:p-5">
+              <p className="text-xs font-bold uppercase tracking-[0.08em] text-muted">
+                Wholesale &amp; partnerships
               </p>
               <p className="mt-2 text-sm leading-6 text-muted">
                 Interested in stocking Real Sweetener or collaborating? Choose “Wholesale
@@ -105,14 +105,14 @@ export default function ContactPage() {
             </div>
           </Reveal>
 
-          <Reveal delay={0.1} className="rounded-[2rem] border border-line bg-cream p-5 sm:p-8">
-            <h2 className="font-display text-2xl font-semibold text-forest">
+          <Reveal delay={0.1} className="rounded-2xl border border-line bg-cream p-5 sm:rounded-[2rem] sm:p-8">
+            <h2 className="font-display text-xl font-semibold text-forest sm:text-2xl">
               Send us a message
             </h2>
             <p className="mt-1.5 text-sm text-muted">
               Fill in the form and we&apos;ll get back to you shortly.
             </p>
-            <div className="mt-6">
+            <div className="mt-5 sm:mt-6">
               <ContactForm />
             </div>
           </Reveal>
