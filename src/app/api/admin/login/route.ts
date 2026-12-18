@@ -19,6 +19,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Request origin is not allowed." }, { status: 403 });
   }
   if (!isAdminConfigured()) {
+    console.warn(
+      "[admin/login] Missing configuration: admin access is not configured on this server (ADMIN_SESSION_SECRET, Supabase URL/service key and anon key are required).",
+    );
     return NextResponse.json(
       {
         message:

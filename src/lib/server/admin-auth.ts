@@ -77,11 +77,16 @@ export async function createSupabaseAdminSession(
   email: string,
   password: string,
 ): Promise<AdminSupabaseSession | null> {
-  if (!email.includes("@") || !password) return null;
+  if (!email.includes("@") || !password) {
+    console.warn("[admin-auth] Rejected login: email must contain '@' and a password is required.");
+    return null;
+  }
   const authClient = getSupabaseAuthClient();
   const adminClient = getSupabaseAdmin();
   if (!authClient || !adminClient) {
-    console.warn("[admin-auth] Supabase admin clients are not configured.");
+    console.warn(
+      "[admin-auth] Missing configuration: Supabase admin clients are not configured (SUPABASE_URL/SUPABASE_SERVICE_ROLE_KEY or NEXT_PUBLIC_SUPABASE_ANON_KEY/SUPABASE_ANON_KEY are required).",
+    );
     return null;
   }
 
@@ -92,16 +97,20 @@ export async function createSupabaseAdminSession(
 
   if (error) {
     if (error.status === 429) {
-      console.warn("[admin-auth] Supabase sign-in rate limited.", error.message);
+      console.warn("[admin-auth] Supabase sign-in rate limited (HTTP 429).");
+    } else if (error.code === "invalid_credentials") {
+      console.warn("[admin-auth] Invalid email or password (Supabase auth error code: invalid_credentials).");
     } else {
-      console.warn("[admin-auth] Supabase sign-in failed:", error.message ?? "unknown error");
+      console.warn(
+        `[admin-auth] Supabase sign-in Auth error (status ${error.status ?? "unknown"}, code ${error.code ?? "unknown"}): ${error.message ?? "unknown error"}`,
+      );
     }
     return null;
   }
   const user = data.user;
   const session = data.session;
   if (!user || !session?.access_token || !session.refresh_token) {
-    console.warn("[admin-auth] Supabase sign-in did not return a user or session.");
+    console.warn("[admin-auth] Supabase sign-in succeeded but no user or session was returned.");
     return null;
   }
 
@@ -112,11 +121,11 @@ export async function createSupabaseAdminSession(
     .maybeSingle();
 
   if (adminError) {
-    console.error("[admin-auth] Failed to check admin access.", adminError.message);
+    console.error("[admin-auth] Failed to check admin access (admin_users query error):", adminError.message);
     return null;
   }
   if (!adminUser) {
-    console.info("[admin-auth] Supabase user is not listed in public.admin_users.");
+    console.warn("[admin-auth] Admin authorization failed: authenticated Supabase user is not listed in public.admin_users.");
     return null;
   }
 
