@@ -176,14 +176,17 @@ export function Price({
   price,
   compareAtPrice,
   size = "md",
+  showDiscount = true,
   className,
 }: {
   price: number;
   compareAtPrice?: number;
   size?: "sm" | "md" | "lg";
+  showDiscount?: boolean;
   className?: string;
 }) {
-  const percent = discountPercent(price, compareAtPrice);
+  const discount = discountPercent(price, compareAtPrice);
+  const percent = showDiscount ? discount : null;
   const priceClass =
     size === "lg" ? "text-2xl" : size === "sm" ? "text-sm" : "text-base";
   const compareClass = size === "lg" ? "text-base" : "text-xs";
@@ -192,15 +195,15 @@ export function Price({
       <span className={`font-sans font-bold text-forest ${priceClass}`}>
         {formatINR(price)}
       </span>
+      {discount ? (
+        <span className={`text-muted line-through ${compareClass}`}>
+          {formatINR(compareAtPrice!)}
+        </span>
+      ) : null}
       {percent ? (
-        <>
-          <span className={`text-muted line-through ${compareClass}`}>
-            {formatINR(compareAtPrice!)}
-          </span>
-          <span className="rounded-full bg-sage px-2 py-0.5 text-[11px] font-bold leading-4 text-forest">
-            {percent}% off
-          </span>
-        </>
+        <span className="rounded-full bg-sage px-2 py-0.5 text-[11px] font-bold leading-4 text-forest">
+          {percent}% off
+        </span>
       ) : null}
     </span>
   );

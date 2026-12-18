@@ -7,7 +7,7 @@ import { storefrontProducts } from "@/lib/data/products";
 
 export function FeaturedProducts() {
   return (
-    <section id="shop" className="section-space scroll-mt-24">
+    <section id="shop" className="section-space scroll-mt-24 bg-[#eaf1dd]">
       <Container>
         <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <Reveal>
