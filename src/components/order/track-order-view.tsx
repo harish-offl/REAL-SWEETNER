@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useStore } from "@/components/providers/store";
 import { DemoNote } from "@/components/ui/ui";
 import { formatDate, formatINR } from "@/lib/format";
+import type { DemoOrder } from "@/lib/types";
 
 const statusCopy: Record<string, string> = {
   pending: "We've received your order and will confirm it shortly.",
@@ -19,15 +20,37 @@ const statusCopy: Record<string, string> = {
 export function TrackOrderView() {
   const { orders, hydrated } = useStore();
   const [query, setQuery] = useState("");
-  const [result, setResult] = useState<"idle" | "found" | "missing">("idle");
+  const [order, setOrder] = useState<DemoOrder | null>(null);
+  const [result, setResult] = useState<"idle" | "loading" | "found" | "missing">("idle");
 
-  const order = orders.find(
-    (item) => item.id.toLowerCase() === query.trim().toLowerCase(),
-  );
-
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setResult(order ? "found" : "missing");
+    const term = query.trim().toLowerCase();
+    if (!term) return;
+
+    const local = orders.find((item) => item.id.toLowerCase() === term);
+    if (local) {
+      setOrder(local);
+      setResult("found");
+      return;
+    }
+
+    setOrder(null);
+    setResult("loading");
+    try {
+      const response = await fetch(`/api/orders/${encodeURIComponent(term.toUpperCase())}`, {
+        cache: "no-store",
+      });
+      const data = (await response.json()) as { order?: DemoOrder };
+      if (response.ok && data.order) {
+        setOrder(data.order);
+        setResult("found");
+      } else {
+        setResult("missing");
+      }
+    } catch {
+      setResult("missing");
+    }
   };
 
   return (
@@ -59,16 +82,16 @@ export function TrackOrderView() {
             </div>
             <button
               type="submit"
-              disabled={!hydrated || query.trim() === ""}
+              disabled={!hydrated || result === "loading" || query.trim() === ""}
               className="rounded-xl bg-forest px-5 py-3 text-[10px] font-bold uppercase tracking-[0.12em] text-white transition hover:bg-forest-dark disabled:opacity-50"
             >
-              Track
+              {result === "loading" ? "Tracking…" : "Track"}
             </button>
           </div>
           <div className="mt-4">
             <DemoNote>
-              Tracking works for demo orders placed in this browser. Connect Supabase and
-              your courier integration for live tracking.
+              Tracking finds orders placed in this browser instantly, and any order
+              saved to our store by its order ID.
             </DemoNote>
           </div>
         </form>
@@ -111,8 +134,8 @@ export function TrackOrderView() {
               We couldn&apos;t find that order
             </p>
             <p className="mt-1.5 text-sm text-muted">
-              Check the ID and try again. Demo orders are only stored in the browser they
-              were placed in.
+              Check the ID and try again. If you placed the order on this browser,
+              see your orders below.
             </p>
             <Link
               href="/account"

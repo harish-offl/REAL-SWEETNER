@@ -3,6 +3,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { ShopCatalog } from "@/components/shop/shop-catalog";
 import { Container } from "@/components/ui/ui";
 import { ValueStrip } from "@/components/home/value-strip";
+import { storefrontProducts } from "@/lib/data/products";
 
 export const metadata: Metadata = {
   title: "Shop Sweetener Drops & Powder",
@@ -28,7 +29,7 @@ export default async function ShopPage({
       />
       <section className="section-space-sm">
         <Container>
-          <ShopCatalog initialCategory={category} />
+          <ShopCatalog initialCategory={category} products={storefrontProducts} />
         </Container>
       </section>
       <ValueStrip />

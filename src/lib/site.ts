@@ -34,6 +34,8 @@ export const mainNav = [
   { label: "Benefits", href: "/benefits" },
   { label: "Recipes", href: "/recipes" },
   { label: "Quality", href: "/quality" },
+  { label: "Reviews", href: "/reviews" },
+  { label: "Contact", href: "/contact" },
 ] as const;
 
 export const footerNav = {
@@ -44,6 +46,7 @@ export const footerNav = {
     { label: "Benefits", href: "/benefits" },
     { label: "Recipes", href: "/recipes" },
     { label: "Quality & Transparency", href: "/quality" },
+    { label: "Reviews", href: "/reviews" },
   ],
   support: [
     { label: "Contact Us", href: "/contact" },
@@ -62,6 +65,6 @@ export const footerNav = {
 
 export const announcements = [
   "Free shipping on orders over ₹799",
-  "Drops and powder for everyday sweetness",
+  "Drops, powder and sachets for everyday sweetness",
   "Easy returns within 7 days",
 ] as const;

@@ -1,9 +1,13 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { notFound } from "next/navigation";
 import { ProductDetail } from "@/components/product/product-detail";
 import { FaqAccordion } from "@/components/faq-accordion";
+import { ReviewCard } from "@/components/reviews/review-card";
 import { Container, SectionHeading } from "@/components/ui/ui";
 import { getStorefrontProductBySlug, storefrontProducts } from "@/lib/data/products";
+import { getProductReviews } from "@/lib/compliance";
 import { getPublicCompliance, getPublicProductCompliance } from "@/lib/server/public-data";
 import { siteConfig } from "@/lib/site";
 
@@ -50,7 +54,8 @@ export default async function ProductPage({
   ].slice(0, 3);
 
   const compliance = getPublicProductCompliance(product.id);
-  const { faqs } = getPublicCompliance();
+  const { reviews, faqs } = getPublicCompliance();
+  const productReviews = getProductReviews(reviews, [product.name, product.shortName]);
   const productFaqs = faqs.filter((faq) =>
     ["Products", "Usage", "Shipping"].includes(faq.category),
   );
@@ -100,6 +105,37 @@ export default async function ProductPage({
       />
 
       <ProductDetail product={product} related={related} compliance={compliance} />
+
+      <section className="border-t border-line bg-cream py-14 sm:py-20">
+        <Container>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <SectionHeading
+              eyebrow="Customer reviews"
+              title={`Reviews for ${product.shortName}`}
+              description="Approved reviews from customers who purchased this product."
+            />
+            <Link
+              href="/reviews#write-review"
+              className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-forest underline-offset-4 hover:underline"
+            >
+              Write a review <ArrowRight className="size-3.5" aria-hidden="true" />
+            </Link>
+          </div>
+
+          {productReviews.length > 0 ? (
+            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {productReviews.map((review) => (
+                <ReviewCard key={review.id} review={review} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-6 rounded-3xl border border-dashed border-sand bg-white p-6 text-sm leading-7 text-muted">
+              No approved reviews for this product yet. If you have tried it, we would
+              love to hear your honest experience.
+            </p>
+          )}
+        </Container>
+      </section>
 
       <section className="border-t border-line bg-white py-14 sm:py-20">
         <Container>

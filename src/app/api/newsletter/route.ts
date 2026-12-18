@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
+import {
+  getSupabaseAdmin,
+  isMissingTableError,
+} from "@/lib/server/supabase";
 
 export async function POST(request: Request) {
   let email = "";
   try {
-    const body = (await request.json()) as { email?: string };
-    email = String(body.email ?? "").trim();
+    const body = (await request.json()) as { email?: unknown };
+    email = typeof body.email === "string" ? body.email.trim() : "";
   } catch {
     return NextResponse.json({ message: "Invalid request." }, { status: 400 });
   }
@@ -16,11 +20,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const configured = Boolean(
-    process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
-  );
-
-  if (!configured) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
     return NextResponse.json({
       ok: true,
       demo: true,
@@ -29,12 +30,33 @@ export async function POST(request: Request) {
     });
   }
 
-  // Production wiring: insert into the newsletter_subscribers table using the
-  // Supabase service role key. See supabase/schema.sql and README notes.
+  const { error } = await supabase
+    .from("newsletter_subscribers")
+    .upsert(
+      { email: email.toLowerCase(), source: "website" },
+      { onConflict: "email", ignoreDuplicates: true },
+    );
+
+  if (error) {
+    if (isMissingTableError(error)) {
+      console.error("[newsletter] Supabase table is missing.", error.message);
+      return NextResponse.json(
+        {
+          message:
+            "Newsletter storage is not set up yet. Run supabase/schema.sql in the Supabase SQL editor.",
+        },
+        { status: 503 },
+      );
+    }
+    console.error("[newsletter] Failed to store subscriber.", error.message);
+    return NextResponse.json(
+      { message: "Unable to subscribe right now. Please try again." },
+      { status: 500 },
+    );
+  }
+
   return NextResponse.json({
     ok: true,
-    demo: true,
-    message:
-      "Supabase is configured, but the newsletter insert is not wired up yet in this build.",
+    message: "You're on the list. Watch your inbox.",
   });
 }

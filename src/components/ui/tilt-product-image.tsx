@@ -20,12 +20,19 @@ export function TiltProductImage({
 }: TiltProductImageProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const isMobile =
-    typeof window !== "undefined" && window.matchMedia("(max-width: 1023px)").matches;
+  const [isMobile, setIsMobile] = useState(false);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (reduceMotion || typeof window === "undefined") return;
+    const query = window.matchMedia("(max-width: 1023px)");
+    const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (reduceMotion) return;
 
     const container = containerRef.current;
     if (!container) return;

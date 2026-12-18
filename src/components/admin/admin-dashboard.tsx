@@ -8,6 +8,8 @@ import {
   BadgeCheck,
   ClipboardList,
   Download,
+  Eye,
+  EyeOff,
   FileText,
   HelpCircle,
   History,
@@ -38,6 +40,7 @@ import { products } from "@/lib/data/products";
 import { coupons } from "@/lib/data/content";
 import { formatDate, formatINR } from "@/lib/format";
 import { siteConfig } from "@/lib/site";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import type {
   AuditLogEntry,
   Certification,
@@ -139,7 +142,9 @@ function downloadOrders(orders: DemoOrder[]) {
 export function AdminDashboard() {
   const { orders, updateOrderStatus, hydrated } = useStore();
   const [phase, setPhase] = useState<Phase>("checking");
+  const [username, setUsername] = useState("");
   const [passcode, setPasscode] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [authError, setAuthError] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
   const [tab, setTab] = useState<TabId>("overview");
@@ -258,14 +263,34 @@ export function AdminDashboard() {
       const response = await fetch("/api/admin/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ password: passcode }),
+        body: JSON.stringify({ username: username.trim(), password: passcode }),
       });
-      const json = (await response.json().catch(() => ({}))) as { message?: string };
+      const json = (await response.json().catch(() => ({}))) as {
+        message?: string;
+        session?: { accessToken: string; refreshToken: string };
+      };
       if (!response.ok) {
         setAuthError(json.message ?? "Unable to sign in.");
         return;
       }
+      const supabase = getSupabaseBrowser();
+      if (!supabase || !json.session) {
+        await fetch("/api/admin/logout", { method: "POST" });
+        setAuthError("Unable to start a Supabase browser session.");
+        return;
+      }
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: json.session.accessToken,
+        refresh_token: json.session.refreshToken,
+      });
+      if (sessionError) {
+        await fetch("/api/admin/logout", { method: "POST" });
+        setAuthError("Unable to start a Supabase browser session. Please try again.");
+        return;
+      }
+      setUsername("");
       setPasscode("");
+      setShowPassword(false);
       await loadCompliance();
     } catch {
       setAuthError("Unable to reach the server. Please try again.");
@@ -275,6 +300,14 @@ export function AdminDashboard() {
   };
 
   const lock = async () => {
+    const supabase = getSupabaseBrowser();
+    if (supabase) {
+      try {
+        await supabase.auth.signOut({ scope: "local" });
+      } catch {
+        // Ignore browser session cleanup failures; local state is cleared below.
+      }
+    }
     try {
       await fetch("/api/admin/logout", { method: "POST" });
     } catch {
@@ -285,7 +318,9 @@ export function AdminDashboard() {
     setDrafts(null);
     setDirty(new Set());
     setFeedback(null);
+    setUsername("");
     setPasscode("");
+    setShowPassword(false);
     setAuthError("");
     setTab("overview");
   };
@@ -403,8 +438,13 @@ export function AdminDashboard() {
         </p>
         <ul className="mt-4 grid gap-2 rounded-xl border border-dashed border-sand bg-cream p-4 text-sm text-ink/80">
           <li>
-            <code className="font-semibold text-forest">ADMIN_PASSWORD</code> — a strong admin
-            password.
+            <code className="font-semibold text-forest">SUPABASE_URL</code> and{" "}
+            <code className="font-semibold text-forest">NEXT_PUBLIC_SUPABASE_ANON_KEY</code> —
+            Supabase project credentials for admin sign-in.
+          </li>
+          <li>
+            <code className="font-semibold text-forest">SUPABASE_SERVICE_ROLE_KEY</code> — used
+            by the server to verify admin access against <code>admin_users</code>.
           </li>
           <li>
             <code className="font-semibold text-forest">ADMIN_SESSION_SECRET</code> — a random
@@ -412,8 +452,8 @@ export function AdminDashboard() {
           </li>
         </ul>
         <p className="mt-3 text-center text-[11px] leading-relaxed text-muted">
-          Credentials are verified on the server and are never shown in the browser. In local
-          development only, leaving both variables unset uses a development passcode.
+          Admin sign-in uses Supabase Auth and requires the account to be listed in{" "}
+          <code className="text-forest">public.admin_users</code>.
         </p>
         <div className="mt-5 text-center">
           <Link
@@ -437,27 +477,59 @@ export function AdminDashboard() {
           Admin sign in
         </h2>
         <p className="mt-1.5 text-center text-sm text-muted">
-          Enter the server-configured admin password to manage compliance information.
+          Sign in with your Supabase admin email and password.
         </p>
         <form onSubmit={submitLogin} className="mt-5 grid gap-2.5">
+          <label htmlFor="admin-username" className="sr-only">
+            Admin email
+          </label>
+          <input
+            id="admin-username"
+            type="email"
+            autoComplete="username"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={username}
+            onChange={(event) => {
+              setUsername(event.target.value);
+              setAuthError("");
+            }}
+            placeholder="Admin email"
+            className="w-full rounded-xl border border-line bg-cream px-4 py-3 text-sm outline-none focus:border-forest/40"
+          />
           <label htmlFor="admin-passcode" className="sr-only">
             Admin password
           </label>
-          <input
-            id="admin-passcode"
-            type="password"
-            autoComplete="current-password"
-            value={passcode}
-            onChange={(event) => {
-              setPasscode(event.target.value);
-              setAuthError("");
-            }}
-            placeholder="Admin password"
-            className="w-full rounded-xl border border-line bg-cream px-4 py-3 text-sm outline-none focus:border-forest/40"
-          />
+          <div className="relative">
+            <input
+              id="admin-passcode"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              value={passcode}
+              onChange={(event) => {
+                setPasscode(event.target.value);
+                setAuthError("");
+              }}
+              placeholder="Admin password"
+              className="w-full rounded-xl border border-line bg-cream py-3 pl-4 pr-12 text-sm outline-none focus:border-forest/40"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((visible) => !visible)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              className="absolute right-2 top-1/2 grid size-9 -translate-y-1/2 place-items-center rounded-lg text-muted transition hover:bg-sage/60 hover:text-forest"
+            >
+              {showPassword ? (
+                <EyeOff className="size-4" aria-hidden="true" />
+              ) : (
+                <Eye className="size-4" aria-hidden="true" />
+              )}
+            </button>
+          </div>
           <button
             type="submit"
-            disabled={authBusy || loadingData}
+            disabled={authBusy || loadingData || !username.trim() || !passcode}
             className="rounded-full bg-forest px-6 py-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-white transition hover:bg-forest-dark disabled:opacity-60"
           >
             {authBusy || loadingData ? "Signing in…" : "Sign in"}
@@ -469,7 +541,7 @@ export function AdminDashboard() {
           </p>
         ) : null}
         <p className="mt-4 rounded-xl border border-dashed border-sand bg-cream px-3 py-2 text-center text-[11px] leading-relaxed text-muted">
-          Passwords are verified on the server. No passcode or credential is displayed or
+          Credentials are verified on the server. No username or password is displayed or
           stored in the browser.
         </p>
       </div>
@@ -1057,9 +1129,11 @@ export function AdminDashboard() {
                 Edit brand, contact and shipping values in{" "}
                 <code className="text-forest">src/lib/site.ts</code>. Admin credentials are
                 configured only through server environment variables (
-                <code className="text-forest">ADMIN_PASSWORD</code> and{" "}
-                <code className="text-forest">ADMIN_SESSION_SECRET</code>) and are never shown
-                here. Compliance data is stored at{" "}
+                <code className="text-forest">SUPABASE_URL</code>,{" "}
+                <code className="text-forest">SUPABASE_SERVICE_ROLE_KEY</code> and{" "}
+                <code className="text-forest">ADMIN_SESSION_SECRET</code>), with admin access
+                determined by <code className="text-forest">public.admin_users</code>, and are
+                never shown here. Compliance data is stored at{" "}
                 <code className="text-forest">data/compliance.json</code> (or{" "}
                 <code className="text-forest">COMPLIANCE_DATA_DIR</code> when set).
               </p>

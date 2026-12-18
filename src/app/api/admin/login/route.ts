@@ -3,13 +3,13 @@ import {
   ADMIN_COOKIE,
   clearAttempts,
   createAdminSessionToken,
+  createSupabaseAdminSession,
   getClientKey,
   isAdminConfigured,
   isRateLimited,
   isSameOrigin,
   recordFailedAttempt,
   sessionCookieOptions,
-  verifyAdminPassword,
 } from "@/lib/server/admin-auth";
 
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         message:
-          "Admin access is not configured on this server. Set ADMIN_PASSWORD and ADMIN_SESSION_SECRET and restart.",
+          "Admin access is not configured on this server. Set Supabase credentials and ADMIN_SESSION_SECRET and restart.",
       },
       { status: 503 },
     );
@@ -36,17 +36,26 @@ export async function POST(request: Request) {
     );
   }
 
+  let email = "";
   let password = "";
   try {
-    const payload = (await request.json()) as { password?: unknown };
+    const payload = (await request.json()) as { username?: unknown; password?: unknown };
+    email = typeof payload.username === "string" ? payload.username.trim() : "";
     password = typeof payload.password === "string" ? payload.password : "";
   } catch {
     return NextResponse.json({ message: "Invalid request." }, { status: 400 });
   }
 
-  if (!password || !verifyAdminPassword(password)) {
+  const supabaseSession =
+    Boolean(email && password)
+      ? await createSupabaseAdminSession(email, password)
+      : null;
+  if (!supabaseSession) {
     recordFailedAttempt(clientKey);
-    return NextResponse.json({ message: "Incorrect password." }, { status: 401 });
+    return NextResponse.json(
+      { message: "Incorrect email or password." },
+      { status: 401 },
+    );
   }
 
   clearAttempts(clientKey);
@@ -55,7 +64,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ message: "Unable to start an admin session." }, { status: 500 });
   }
   const response = NextResponse.json(
-    { ok: true },
+    { ok: true, session: supabaseSession },
     { headers: { "Cache-Control": "no-store" } },
   );
   response.cookies.set(ADMIN_COOKIE, token, sessionCookieOptions(request));

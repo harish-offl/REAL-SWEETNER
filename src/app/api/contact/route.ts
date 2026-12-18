@@ -1,23 +1,29 @@
 import { NextResponse } from "next/server";
+import {
+  getSupabaseAdmin,
+  isMissingTableError,
+} from "@/lib/server/supabase";
 
 export async function POST(request: Request) {
   let payload: {
-    name?: string;
-    email?: string;
-    phone?: string;
-    subject?: string;
-    message?: string;
+    name?: unknown;
+    email?: unknown;
+    phone?: unknown;
+    subject?: unknown;
+    message?: unknown;
   };
 
   try {
-    payload = await request.json();
+    payload = (await request.json()) as typeof payload;
   } catch {
     return NextResponse.json({ message: "Invalid request." }, { status: 400 });
   }
 
-  const name = String(payload.name ?? "").trim();
-  const email = String(payload.email ?? "").trim();
-  const message = String(payload.message ?? "").trim();
+  const name = typeof payload.name === "string" ? payload.name.trim() : "";
+  const email = typeof payload.email === "string" ? payload.email.trim() : "";
+  const phone = typeof payload.phone === "string" ? payload.phone.trim() : "";
+  const subject = typeof payload.subject === "string" ? payload.subject.trim() : "";
+  const message = typeof payload.message === "string" ? payload.message.trim() : "";
 
   if (name.length < 2) {
     return NextResponse.json({ message: "Please enter your name." }, { status: 400 });
@@ -35,11 +41,8 @@ export async function POST(request: Request) {
     );
   }
 
-  const configured = Boolean(
-    process.env.SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY,
-  );
-
-  if (!configured) {
+  const supabase = getSupabaseAdmin();
+  if (!supabase) {
     return NextResponse.json({
       ok: true,
       demo: true,
@@ -48,12 +51,34 @@ export async function POST(request: Request) {
     });
   }
 
-  // Production wiring: store the enquiry (e.g. Supabase table) and/or send via
-  // an email provider such as Resend. Not enabled in this build.
+  const { error } = await supabase.from("contact_messages").insert({
+    name,
+    email,
+    phone: phone || null,
+    subject: subject || null,
+    message,
+  });
+
+  if (error) {
+    if (isMissingTableError(error)) {
+      console.error("[contact] Supabase table is missing.", error.message);
+      return NextResponse.json(
+        {
+          message:
+            "Contact storage is not set up yet. Run supabase/schema.sql in the Supabase SQL editor.",
+        },
+        { status: 503 },
+      );
+    }
+    console.error("[contact] Failed to store message.", error.message);
+    return NextResponse.json(
+      { message: "Unable to send your message right now. Please try again." },
+      { status: 500 },
+    );
+  }
+
   return NextResponse.json({
     ok: true,
-    demo: true,
-    message:
-      "Backend is configured, but contact delivery is not wired up yet in this build.",
+    message: "Thanks for reaching out. We'll get back to you soon.",
   });
 }

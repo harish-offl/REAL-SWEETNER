@@ -554,7 +554,7 @@ export function ReviewsSection({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeader
           title="Customer Reviews Management"
-          description="Record only genuine reviews submitted by real customers, with their permission. Nothing is auto-published: only APPROVED reviews appear publicly. Never create, rewrite or invent reviews."
+          description="Reviews submitted through the website appear here as PENDING. Record only genuine reviews submitted by real customers, with their permission. Nothing is auto-published: only APPROVED reviews appear publicly. Never create, rewrite or invent reviews."
         />
         <button
           type="button"

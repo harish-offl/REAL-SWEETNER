@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
+import { useEffect, useState } from "react";
 import { CheckCircle2, MapPin, Package, Truck } from "lucide-react";
 import { useStore } from "@/components/providers/store";
 import { Button, DemoNote } from "@/components/ui/ui";
 import { formatDate, formatINR } from "@/lib/format";
-import type { OrderStatus } from "@/lib/types";
+import type { DemoOrder, OrderStatus } from "@/lib/types";
 
 const timeline: { status: OrderStatus; label: string }[] = [
   { status: "confirmed", label: "Confirmed" },
@@ -16,12 +17,41 @@ const timeline: { status: OrderStatus; label: string }[] = [
 
 export function OrderView({ id }: { id: string }) {
   const { orders, hydrated } = useStore();
-  const order = orders.find((item) => item.id === id);
+  const localOrder = orders.find((item) => item.id === id);
+  const [remote, setRemote] = useState<{
+    id: string;
+    order: DemoOrder | null;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!hydrated || localOrder) return;
+    let cancelled = false;
+    fetch(`/api/orders/${encodeURIComponent(id)}`, { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) return null;
+        return (await response.json()) as { order?: DemoOrder };
+      })
+      .then((data) => {
+        if (cancelled) return;
+        setRemote({ id, order: data?.order ?? null });
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setRemote({ id, order: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, localOrder, id]);
+
+  const lookupDone = remote?.id === id;
+  const remoteOrder = remote?.id === id ? remote.order : null;
+  const order = localOrder ?? remoteOrder;
   const activeIndex = order
     ? Math.max(0, timeline.findIndex((step) => step.status === order.status))
     : 0;
 
-  if (!hydrated) {
+  if (!hydrated || (!localOrder && !lookupDone)) {
     return <div className="h-72 animate-pulse rounded-3xl bg-sand/40" />;
   }
 
@@ -32,8 +62,8 @@ export function OrderView({ id }: { id: string }) {
           Order not found
         </h2>
         <p className="mt-1.5 text-sm leading-6 text-muted">
-          We couldn&apos;t find this order in this browser. Demo orders are stored locally,
-          so they won&apos;t appear on another device.
+          We couldn&apos;t find this order. Check the order ID and try again, or contact
+          support if you need help.
         </p>
         <div className="mt-5 flex flex-col justify-center gap-3 sm:flex-row">
           <Button href="/track-order" size="md" variant="secondary" className="w-full sm:w-auto">
@@ -74,7 +104,7 @@ export function OrderView({ id }: { id: string }) {
             <div className="mt-4">
               <DemoNote>
                 This is a demo order. No payment was processed and no email was sent.
-                Connect Razorpay and Supabase to enable real orders.
+                Connect Razorpay to enable live payments.
               </DemoNote>
             </div>
           ) : null}

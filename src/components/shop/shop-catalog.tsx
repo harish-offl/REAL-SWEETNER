@@ -3,9 +3,8 @@
 import { useMemo, useState } from "react";
 import { ChevronDown, Filter, Search, SlidersHorizontal, X } from "lucide-react";
 import { ProductCard } from "@/components/product/product-card";
-import { storefrontProducts as products, productCategories } from "@/lib/data/products";
-import { formatINR } from "@/lib/format";
-import type { ProductCategory } from "@/lib/types";
+import { storefrontProducts } from "@/lib/data/products";
+import type { Product, ProductCategory } from "@/lib/types";
 
 type SortKey = "featured" | "price-asc" | "price-desc" | "newest";
 
@@ -16,56 +15,42 @@ const sortOptions: { value: SortKey; label: string }[] = [
   { value: "newest", label: "Newest" },
 ];
 
-const priceBands = [
-  { id: "under-500", label: `Under ${formatINR(500)}`, test: (price: number) => price < 500 },
-  {
-    id: "500-999",
-    label: `${formatINR(500)} – ${formatINR(999)}`,
-    test: (price: number) => price >= 500 && price < 1000,
-  },
-  {
-    id: "1000-plus",
-    label: `${formatINR(1000)} & above`,
-    test: (price: number) => price >= 1000,
-  },
-];
-
-export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
-  const validInitial = productCategories.includes(initialCategory as ProductCategory)
+export function ShopCatalog({
+  initialCategory,
+  products = storefrontProducts,
+}: {
+  initialCategory?: string;
+  products?: Product[];
+}) {
+  const catalogue = useMemo(
+    () => (Array.isArray(products) ? products.filter(Boolean) : []),
+    [products],
+  );
+  const categories = useMemo(
+    () => Array.from(new Set(catalogue.map((product) => product.category))),
+    [catalogue],
+  );
+  const validInitial = categories.includes(initialCategory as ProductCategory)
     ? (initialCategory as ProductCategory)
     : "All";
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<ProductCategory | "All">(validInitial);
-  const [bands, setBands] = useState<string[]>([]);
   const [inStockOnly, setInStockOnly] = useState(false);
   const [sort, setSort] = useState<SortKey>("featured");
   const [mobileFilters, setMobileFilters] = useState(false);
 
-  const toggleBand = (id: string) =>
-    setBands((current) =>
-      current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
-    );
-
   const reset = () => {
     setQuery("");
     setCategory("All");
-    setBands([]);
     setInStockOnly(false);
     setSort("featured");
   };
 
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
-    let list = products.filter((product) => {
+    let list = catalogue.filter((product) => {
       if (category !== "All" && product.category !== category) return false;
       if (inStockOnly && !product.inStock) return false;
-      if (bands.length > 0) {
-        const matchesBand = bands.some((id) => {
-          const band = priceBands.find((item) => item.id === id);
-          return band ? band.test(product.price) : false;
-        });
-        if (!matchesBand) return false;
-      }
       if (term) {
         const haystack = `${product.name} ${product.shortName} ${product.category} ${product.tagline} ${product.format}`.toLowerCase();
         if (!haystack.includes(term)) return false;
@@ -90,17 +75,17 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
         );
     }
     return list;
-  }, [query, category, bands, inStockOnly, sort]);
+  }, [catalogue, query, category, inStockOnly, sort]);
 
   const activeCount =
-    (category !== "All" ? 1 : 0) + bands.length + (inStockOnly ? 1 : 0) + (query ? 1 : 0);
+    (category !== "All" ? 1 : 0) + (inStockOnly ? 1 : 0) + (query ? 1 : 0);
 
   const filterPanel = (
     <div className="space-y-7">
       <div>
         <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Category</p>
         <div className="mt-2 grid gap-1">
-          {(["All", ...productCategories] as const).map((item) => (
+          {(["All", ...categories] as const).map((item) => (
             <button
               key={item}
               type="button"
@@ -119,30 +104,10 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
                 }`}
               >
                 {item === "All"
-                  ? products.length
-                  : products.filter((product) => product.category === item).length}
+                  ? catalogue.length
+                  : catalogue.filter((product) => product.category === item).length}
               </span>
             </button>
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <p className="text-xs font-bold uppercase tracking-[0.12em] text-muted">Price</p>
-        <div className="mt-2 grid gap-0.5">
-          {priceBands.map((band) => (
-            <label
-              key={band.id}
-              className="flex min-h-11 cursor-pointer items-center gap-3 text-sm text-ink/75"
-            >
-              <input
-                type="checkbox"
-                checked={bands.includes(band.id)}
-                onChange={() => toggleBand(band.id)}
-                className="size-4 rounded border-line text-forest accent-forest"
-              />
-              {band.label}
-            </label>
           ))}
         </div>
       </div>
@@ -250,7 +215,16 @@ export function ShopCatalog({ initialCategory }: { initialCategory?: string }) {
           </p>
         </div>
 
-        {filtered.length === 0 ? (
+        {catalogue.length === 0 ? (
+          <div className="mt-8 rounded-3xl border border-dashed border-sand bg-white p-6 text-center sm:p-12">
+            <p className="font-display text-xl font-semibold text-forest">
+              No products available right now
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              Our catalogue is being updated. Please check back soon.
+            </p>
+          </div>
+        ) : filtered.length === 0 ? (
           <div className="mt-8 rounded-3xl border border-dashed border-sand bg-white p-6 text-center sm:p-12">
             <p className="font-display text-xl font-semibold text-forest">
               No products match your filters

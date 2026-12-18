@@ -79,6 +79,7 @@ export function CheckoutView() {
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
   const [payment, setPayment] = useState<"razorpay" | "cod">("razorpay");
   const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const set = (key: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm((current) => ({ ...current, [key]: event.target.value }));
@@ -99,46 +100,55 @@ export function CheckoutView() {
     return Object.keys(next).length === 0;
   };
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!validate() || cartLines.length === 0) return;
+    setSubmitError(null);
     setSubmitting(true);
 
-    const id = `RS-${Date.now().toString(36).toUpperCase()}${Math.floor(Math.random() * 90 + 10)}`;
-    const order: DemoOrder = {
-      id,
-      createdAt: new Date().toISOString(),
-      customer: {
-        name: form.name.trim(),
-        email: form.email.trim(),
-        phone: form.phone.trim(),
-        address: form.address.trim(),
-        city: form.city.trim(),
-        state: form.state,
-        pincode: form.pincode.trim(),
-      },
-      lines: cartLines.map((line) => ({
-        productId: line.productId,
-        name: line.product.name,
-        variantLabel: line.variantLabel,
-        quantity: line.quantity,
-        unitPrice: line.unitPrice,
-      })),
-      subtotal: cartSubtotal,
-      shipping,
-      discount,
-      total,
-      paymentMethod: payment,
-      status: "confirmed",
-      demo: true,
-    };
-
-    window.setTimeout(() => {
+    try {
+      const response = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customer: {
+            name: form.name.trim(),
+            email: form.email.trim(),
+            phone: form.phone.trim(),
+            address: form.address.trim(),
+            city: form.city.trim(),
+            state: form.state,
+            pincode: form.pincode.trim(),
+          },
+          lines: cartLines.map((line) => ({
+            productId: line.productId,
+            variantId: line.variantId,
+            quantity: line.quantity,
+          })),
+          couponCode: coupon?.code ?? null,
+          paymentMethod: payment,
+        }),
+      });
+      const data = (await response.json()) as {
+        message?: string;
+        order?: DemoOrder;
+      };
+      if (!response.ok || !data.order) {
+        throw new Error(data.message ?? "Unable to place your order right now.");
+      }
+      const order = data.order;
       addOrder(order);
       clearCart();
       clearCoupon();
-      router.push(`/order/${id}`);
-    }, 600);
+      router.push(`/order/${order.id}`);
+    } catch (error) {
+      setSubmitError(
+        error instanceof Error
+          ? error.message
+          : "Unable to place your order right now. Please try again.",
+      );
+      setSubmitting(false);
+    }
   };
 
   if (!hydrated) {
@@ -168,9 +178,8 @@ export function CheckoutView() {
     <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10">
       <div className="min-w-0 space-y-5">
         <DemoNote>
-          Payments are not live in this environment. Placing an order creates a demo
-          order stored in this browser — no payment is processed. Connect Razorpay for
-          live payments.
+          Payments are not live in this environment. Placing an order records it with
+          payment pending — no payment is processed. Connect Razorpay for live payments.
         </DemoNote>
 
         <section className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6">
@@ -362,6 +371,9 @@ export function CheckoutView() {
             )}
             <span>Place demo order · {formatINR(total)}</span>
           </button>
+          {submitError ? (
+            <p className="mt-2 text-center text-xs leading-5 text-red-700">{submitError}</p>
+          ) : null}
           <p className="mt-2 text-center text-xs leading-5 text-muted">
             No payment will be taken. Demo order only.
           </p>

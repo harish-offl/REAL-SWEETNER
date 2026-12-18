@@ -43,7 +43,7 @@ function IconButton({
   count?: number;
 }) {
   const classes =
-    "relative grid size-11 shrink-0 place-items-center rounded-full text-forest transition hover:bg-forest/8";
+    "relative grid size-11 shrink-0 place-items-center rounded-full text-forest transition hover:bg-forest/8 lg:size-10 xl:size-11";
   const content = (
     <>
       {children}
@@ -91,9 +91,9 @@ export function Header() {
         }`}
       >
         <Container
-          className={`flex min-h-[72px] items-center justify-between gap-4 lg:min-h-[88px] relative ${scrolled ? "border-b border-champagne/25" : "border-b border-transparent"}`}
+          className={`flex min-h-[72px] items-center justify-between gap-4 lg:min-h-[88px] lg:gap-1.5 xl:gap-4 relative ${scrolled ? "border-b border-champagne/25" : "border-b border-transparent"}`}
         >
-          <Logo priority className="relative z-10 h-12 sm:h-14" />
+          <Logo priority className="relative z-10 h-12 sm:h-14 lg:h-12 xl:h-14" />
 
           <div className="hidden flex-1 justify-center lg:flex">
             <PillNav
@@ -107,6 +107,7 @@ export function Header() {
               indicator="dot"
               surface="glass"
               size="md"
+              style={{ "--pn-x": "clamp(11px, calc(1.953125vw - 9px), 16px)" }}
               highlightColor="#C8A96A"
               highlightTextColor="#173D2B"
               ariaLabel="Primary"
@@ -116,11 +117,10 @@ export function Header() {
               onMenuToggle={undefined}
               barColor={undefined}
               textColor={undefined}
-              style={undefined}
             />
           </div>
 
-          <div className="flex items-center gap-x-1 sm:gap-x-1.5 lg:gap-x-2">
+          <div className="flex items-center gap-x-1 sm:gap-x-1.5 lg:gap-x-1 xl:gap-x-2">
             <span className="hidden sm:contents">
               <IconButton label="Wishlist" href="/wishlist" count={wishlist.length}>
                 <Heart className="size-[19px]" strokeWidth={1.8} aria-hidden="true" />

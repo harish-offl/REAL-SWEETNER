@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { getSupabaseAdmin, getSupabaseAuthClient } from "@/lib/server/supabase";
 
 export const ADMIN_COOKIE = "rs_admin_session";
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
@@ -10,15 +11,6 @@ type AdminSession = {
   exp: number;
 };
 
-function getAdminPassword(): string | null {
-  const configured = process.env.ADMIN_PASSWORD?.trim();
-  if (configured) return configured;
-  const legacy = process.env.ADMIN_DEMO_KEY?.trim();
-  if (legacy) return legacy;
-  if (process.env.NODE_ENV !== "production") return "demo-admin";
-  return null;
-}
-
 function getSigningSecret(): string | null {
   const secret = process.env.ADMIN_SESSION_SECRET?.trim();
   if (secret && secret.length >= 16) return secret;
@@ -27,7 +19,8 @@ function getSigningSecret(): string | null {
 }
 
 export function isAdminConfigured(): boolean {
-  return Boolean(getAdminPassword() && getSigningSecret());
+  if (!getSigningSecret()) return false;
+  return Boolean(getSupabaseAdmin() && getSupabaseAuthClient());
 }
 
 function base64url(value: Buffer | string): string {
@@ -75,12 +68,51 @@ export function verifyAdminSessionToken(token: string | undefined | null): boole
   }
 }
 
-export function verifyAdminPassword(input: string): boolean {
-  const expected = getAdminPassword();
-  if (!expected) return false;
-  const inputDigest = crypto.createHash("sha256").update(input, "utf8").digest();
-  const expectedDigest = crypto.createHash("sha256").update(expected, "utf8").digest();
-  return crypto.timingSafeEqual(inputDigest, expectedDigest);
+export type AdminSupabaseSession = {
+  accessToken: string;
+  refreshToken: string;
+};
+
+export async function createSupabaseAdminSession(
+  email: string,
+  password: string,
+): Promise<AdminSupabaseSession | null> {
+  if (!email.includes("@") || !password) return null;
+  const authClient = getSupabaseAuthClient();
+  const adminClient = getSupabaseAdmin();
+  if (!authClient || !adminClient) return null;
+
+  const { data, error } = await authClient.auth.signInWithPassword({
+    email: email.trim().toLowerCase(),
+    password,
+  });
+
+  if (error) {
+    if (error.status === 429) {
+      console.warn("[admin-auth] Supabase sign-in rate limited.", error.message);
+    }
+    return null;
+  }
+  const user = data.user;
+  const session = data.session;
+  if (!user || !session?.access_token || !session.refresh_token) return null;
+
+  const { data: adminUser, error: adminError } = await adminClient
+    .from("admin_users")
+    .select("user_id")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (adminError) {
+    console.error("[admin-auth] Failed to check admin access.", adminError.message);
+    return null;
+  }
+  if (!adminUser) return null;
+
+  return {
+    accessToken: session.access_token,
+    refreshToken: session.refresh_token,
+  };
 }
 
 export async function isAdminAuthenticated(): Promise<boolean> {

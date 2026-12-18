@@ -572,6 +572,66 @@ export function applyComplianceUpdate(
   return next;
 }
 
+export type ReviewSubmission = {
+  customerName: string;
+  productPurchased: string;
+  rating: number;
+  description: string;
+};
+
+export function submitCustomerReview(input: ReviewSubmission): CustomerReview {
+  const customerName = str(input.customerName);
+  const productPurchased = str(input.productPurchased);
+  const description = str(input.description);
+  const rating = Math.round(Number(input.rating));
+
+  if (customerName.length < 2 || customerName.length > 80) {
+    throw new ComplianceValidationError("Please enter your name (2–80 characters).");
+  }
+  if (!productPurchased) {
+    throw new ComplianceValidationError("Please select the product you purchased.");
+  }
+  if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+    throw new ComplianceValidationError("Please choose a rating from 1 to 5 stars.");
+  }
+  if (description.length < 10) {
+    throw new ComplianceValidationError("Please write at least 10 characters in your review.");
+  }
+  if (description.length > 1500) {
+    throw new ComplianceValidationError("Review text must be 1,500 characters or fewer.");
+  }
+
+  const current = getComplianceData();
+  const review: CustomerReview = {
+    id: newId("review"),
+    customerName,
+    productPurchased,
+    description,
+    rating,
+    reviewDate: todayISO(),
+    verifiedPurchase: false,
+    status: "PENDING",
+  };
+  const now = isoNow();
+  const entry: AuditLogEntry = {
+    id: newId("audit"),
+    timestamp: now,
+    actor: "customer",
+    action: "SUBMIT",
+    section: "reviews",
+    summary: `New pending review from ${customerName} for ${productPurchased}.`,
+  };
+  const next: ComplianceData = {
+    ...current,
+    reviews: [...current.reviews, review],
+    auditLog: [...current.auditLog, entry].slice(-MAX_AUDIT_ENTRIES),
+    updatedAt: now,
+    version: 1,
+  };
+  writeComplianceData(next);
+  return review;
+}
+
 export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024;
 
 type UploadType = {

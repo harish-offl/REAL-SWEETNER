@@ -197,9 +197,3 @@ export function findCoupon(code: string): Coupon | undefined {
     (coupon) => coupon.code.toLowerCase() === code.trim().toLowerCase() && coupon.active,
   );
 }
-
-export const announcements = [
-  "Free shipping on orders over ₹799",
-  "Drops and powder for everyday sweetness",
-  "Easy returns within 7 days",
-] as const;

@@ -6,8 +6,8 @@
 -- (src/lib/server/compliance-store.ts, data/compliance.json + data/uploads/).
 -- The compliance tables below mirror that shape for a future Supabase migration.
 -- Public visibility is enforced by RLS: only VERIFIED / APPROVED records are
--- readable by anonymous and customer roles; admins have full access via
--- public.is_admin(). Documents should live in a private storage bucket and be
+-- readable by anonymous and customer roles; admins listed in
+-- public.admin_users have full access via public.is_admin(). Documents should live in a private storage bucket and be
 -- served only through the application's document route after verification.
 
 create extension if not exists "pgcrypto";
@@ -64,6 +64,13 @@ create table if not exists public.profiles (
   full_name text,
   phone text,
   role text not null default 'customer' check (role in ('customer', 'admin')),
+  created_at timestamptz not null default now()
+);
+
+-- Admin allowlist checked by public.is_admin() and the admin login route.
+create table if not exists public.admin_users (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  email text not null,
   created_at timestamptz not null default now()
 );
 
@@ -242,7 +249,7 @@ create table if not exists public.compliance_audit_logs (
   summary text not null
 );
 
--- Admin check used by RLS policies.
+-- Admin check used by RLS policies. Membership is controlled by admin_users.
 create or replace function public.is_admin()
 returns boolean
 language sql
@@ -251,8 +258,8 @@ security definer
 set search_path = public
 as $$
   select exists (
-    select 1 from public.profiles
-    where id = auth.uid() and role = 'admin'
+    select 1 from public.admin_users
+    where user_id = auth.uid()
   );
 $$;
 
@@ -276,6 +283,7 @@ create index if not exists compliance_audit_logs_timestamp_idx
 alter table public.products enable row level security;
 alter table public.product_variants enable row level security;
 alter table public.profiles enable row level security;
+alter table public.admin_users enable row level security;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 alter table public.newsletter_subscribers enable row level security;

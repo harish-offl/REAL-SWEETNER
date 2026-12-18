@@ -53,6 +53,16 @@ export function getApprovedReviews(reviews: CustomerReview[]): CustomerReview[] 
     .sort((a, b) => (b.reviewDate || "").localeCompare(a.reviewDate || ""));
 }
 
+export function getProductReviews(
+  reviews: CustomerReview[],
+  productNames: string[],
+): CustomerReview[] {
+  const names = new Set(productNames.map((name) => name.trim().toLowerCase()));
+  return getApprovedReviews(reviews).filter((review) =>
+    names.has(review.productPurchased.trim().toLowerCase()),
+  );
+}
+
 export function getPublishedFaqs(faqs: Faq[]): Faq[] {
   return faqs.filter(
     (faq) =>

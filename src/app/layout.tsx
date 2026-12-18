@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/components/providers/store";
-import { Header } from "@/components/layout/header";
-import { Footer } from "@/components/layout/footer";
+import { SiteFooter, SiteHeader } from "@/components/layout/site-chrome";
 import { LazyOverlays } from "@/components/lazy-overlays";
 import { ClientLayout } from "./client-layout";
 import { siteConfig } from "@/lib/site";
@@ -96,11 +95,11 @@ export default function RootLayout({
           >
             Skip to content
           </a>
-          <Header />
+          <SiteHeader />
           <main id="main" className="min-h-[60vh]">
             <ClientLayout>{children}</ClientLayout>
           </main>
-          <Footer />
+          <SiteFooter />
           <LazyOverlays />
         </StoreProvider>
         </div>
