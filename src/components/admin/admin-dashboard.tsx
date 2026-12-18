@@ -274,19 +274,21 @@ export function AdminDashboard() {
         return;
       }
       const supabase = getSupabaseBrowser();
-      if (!supabase || !json.session) {
+      if (!json.session) {
         await fetch("/api/admin/logout", { method: "POST" });
         setAuthError("Unable to start a Supabase browser session.");
         return;
       }
-      const { error: sessionError } = await supabase.auth.setSession({
-        access_token: json.session.accessToken,
-        refresh_token: json.session.refreshToken,
-      });
-      if (sessionError) {
-        await fetch("/api/admin/logout", { method: "POST" });
-        setAuthError("Unable to start a Supabase browser session. Please try again.");
-        return;
+      if (supabase) {
+        const { error: sessionError } = await supabase.auth.setSession({
+          access_token: json.session.accessToken,
+          refresh_token: json.session.refreshToken,
+        });
+        if (sessionError) {
+          await fetch("/api/admin/logout", { method: "POST" });
+          setAuthError("Unable to start a Supabase browser session. Please try again.");
+          return;
+        }
       }
       setUsername("");
       setPasscode("");

@@ -80,7 +80,10 @@ export async function createSupabaseAdminSession(
   if (!email.includes("@") || !password) return null;
   const authClient = getSupabaseAuthClient();
   const adminClient = getSupabaseAdmin();
-  if (!authClient || !adminClient) return null;
+  if (!authClient || !adminClient) {
+    console.warn("[admin-auth] Supabase admin clients are not configured.");
+    return null;
+  }
 
   const { data, error } = await authClient.auth.signInWithPassword({
     email: email.trim().toLowerCase(),
@@ -90,12 +93,17 @@ export async function createSupabaseAdminSession(
   if (error) {
     if (error.status === 429) {
       console.warn("[admin-auth] Supabase sign-in rate limited.", error.message);
+    } else {
+      console.warn("[admin-auth] Supabase sign-in failed:", error.message ?? "unknown error");
     }
     return null;
   }
   const user = data.user;
   const session = data.session;
-  if (!user || !session?.access_token || !session.refresh_token) return null;
+  if (!user || !session?.access_token || !session.refresh_token) {
+    console.warn("[admin-auth] Supabase sign-in did not return a user or session.");
+    return null;
+  }
 
   const { data: adminUser, error: adminError } = await adminClient
     .from("admin_users")
@@ -107,7 +115,10 @@ export async function createSupabaseAdminSession(
     console.error("[admin-auth] Failed to check admin access.", adminError.message);
     return null;
   }
-  if (!adminUser) return null;
+  if (!adminUser) {
+    console.info("[admin-auth] Supabase user is not listed in public.admin_users.");
+    return null;
+  }
 
   return {
     accessToken: session.access_token,
