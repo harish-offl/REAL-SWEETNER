@@ -96,6 +96,12 @@ export type OrderStatus =
   | "delivered"
   | "cancelled";
 
+export type AdminRole =
+  | "super_admin"
+  | "content_manager"
+  | "order_manager"
+  | "review_manager";
+
 export type DemoOrder = {
   id: string;
   createdAt: string;

@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/server/admin-auth";
+import { getAdminIdentity } from "@/lib/server/admin-auth";
 import { resolveUpload } from "@/lib/server/compliance-store";
 
 export const dynamic = "force-dynamic";
@@ -9,8 +9,14 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ name: string }> },
 ) {
-  if (!(await isAdminAuthenticated())) {
+  const admin = await getAdminIdentity();
+  if (!admin) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
+  }
+  if (admin.role !== "super_admin" && admin.role !== "content_manager") {
+    return NextResponse.json({ message: "You do not have permission to access this file." }, {
+      status: 403,
+    });
   }
   const { name } = await params;
   const upload = resolveUpload(name);

@@ -647,6 +647,9 @@ export function applyComplianceUpdate(
     case "products":
       next.productCompliance = validateProductCompliance(value);
       break;
+    case "notificationSettings":
+      next.notificationSettings = validateNotificationSettings(value);
+      break;
     default:
       throw new ComplianceValidationError("Unknown compliance section.");
   }

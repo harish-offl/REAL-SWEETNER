@@ -723,30 +723,6 @@ export function ReviewsSection({
   const patchReview = (id: string, patch: Partial<CustomerReview>) =>
     onChange(value.map((review) => (review.id === id ? { ...review, ...patch } : review)));
 
-  async function broadcastReviewApproval(review: CustomerReview) {
-    if (review.status !== "APPROVED") return;
-    try {
-      const response = await fetch("/api/notifications/review-approved", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: review.id,
-          customerName: review.customerName,
-          productName: review.productPurchased,
-          rating: review.rating,
-          reviewExcerpt: review.description,
-          isVerifiedPurchase: review.verifiedPurchase,
-          createdAt: review.reviewDate,
-        }),
-      });
-      if (!response.ok) {
-        console.error("[reviews] Failed to broadcast review approval notification.");
-      }
-    } catch (error) {
-      console.error("[reviews] Error broadcasting review approval notification:", error);
-    }
-  }
-
   async function verifyPurchaseFromOrders(review: CustomerReview) {
     const email = (review.customerEmail ?? "").trim();
     const product = review.productPurchased.trim();
@@ -1105,10 +1081,12 @@ export function ReviewsSection({
                 <div className="flex flex-wrap items-center gap-3">
                   <button
                     type="button"
-                    onClick={() => {
-                      patchReview(review.id, { status: "APPROVED", approvedAt: new Date().toISOString() });
-                      broadcastReviewApproval({ ...review, status: "APPROVED", approvedAt: new Date().toISOString() });
-                    }}
+                    onClick={() =>
+                      patchReview(review.id, {
+                        status: "APPROVED",
+                        approvedAt: new Date().toISOString(),
+                      })
+                    }
                     className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-forest transition hover:opacity-70"
                   >
                     <CheckCircle2 className="size-3.5" aria-hidden="true" /> Approve

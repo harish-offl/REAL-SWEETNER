@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import type { ComplianceSection } from "@/lib/types";
+import type { AdminRole, ComplianceSection } from "@/lib/types";
 import {
+  getAdminIdentity,
   isAdminAuthenticated,
   isSameOrigin,
 } from "@/lib/server/admin-auth";
@@ -20,7 +21,18 @@ const SECTIONS: ComplianceSection[] = [
   "faqs",
   "claims",
   "products",
+  "notificationSettings",
 ];
+
+const SECTION_ROLES: Record<ComplianceSection, readonly AdminRole[]> = {
+  licence: ["super_admin", "content_manager"],
+  certifications: ["super_admin", "content_manager"],
+  reviews: ["super_admin", "review_manager"],
+  faqs: ["super_admin", "content_manager"],
+  claims: ["super_admin", "content_manager"],
+  products: ["super_admin", "content_manager"],
+  notificationSettings: ["super_admin", "content_manager"],
+};
 
 const NO_STORE = { "Cache-Control": "no-store" };
 
@@ -35,7 +47,8 @@ export async function PUT(request: Request) {
   if (!isSameOrigin(request)) {
     return NextResponse.json({ message: "Request origin is not allowed." }, { status: 403 });
   }
-  if (!(await isAdminAuthenticated())) {
+  const admin = await getAdminIdentity();
+  if (!admin) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
   }
   const contentType = request.headers.get("content-type") ?? "";
@@ -54,10 +67,17 @@ export async function PUT(request: Request) {
   if (typeof section !== "string" || !SECTIONS.includes(section as ComplianceSection)) {
     return NextResponse.json({ message: "Unknown compliance section." }, { status: 400 });
   }
+  const complianceSection = section as ComplianceSection;
+  if (!SECTION_ROLES[complianceSection].includes(admin.role)) {
+    return NextResponse.json(
+      { message: "You do not have permission to update this section." },
+      { status: 403, headers: NO_STORE },
+    );
+  }
 
   try {
     const data = applyComplianceUpdate(
-      section as ComplianceSection,
+      complianceSection,
       payload.value,
       typeof payload.summary === "string" ? payload.summary : undefined,
     );

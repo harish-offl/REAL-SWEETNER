@@ -1,15 +1,29 @@
 import crypto from "node:crypto";
 import { cookies } from "next/headers";
 import { getSupabaseAdmin, getSupabaseAuthClient } from "@/lib/server/supabase";
+import type { AdminRole } from "@/lib/types";
 
 export const ADMIN_COOKIE = "rs_admin_session";
 const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 
 type AdminSession = {
-  sub: "admin";
+  sub: string;
   iat: number;
   exp: number;
 };
+
+const ADMIN_ROLES: AdminRole[] = [
+  "super_admin",
+  "content_manager",
+  "order_manager",
+  "review_manager",
+];
+const USER_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isAdminRole(value: unknown): value is AdminRole {
+  return ADMIN_ROLES.some((role) => role === value);
+}
 
 function getSigningSecret(): string | null {
   const secret = process.env.ADMIN_SESSION_SECRET?.trim();
@@ -40,37 +54,51 @@ function sign(payload: string, secret: string): string {
   return base64url(crypto.createHmac("sha256", secret).update(payload).digest());
 }
 
-export function createAdminSessionToken(): string | null {
+export function createAdminSessionToken(userId: string): string | null {
   const secret = getSigningSecret();
-  if (!secret) return null;
+  if (!secret || !USER_ID_PATTERN.test(userId)) return null;
   const now = Date.now();
-  const session: AdminSession = { sub: "admin", iat: now, exp: now + SESSION_TTL_MS };
+  const session: AdminSession = { sub: userId, iat: now, exp: now + SESSION_TTL_MS };
   const payload = base64url(JSON.stringify(session));
   return `${payload}.${sign(payload, secret)}`;
 }
 
-export function verifyAdminSessionToken(token: string | undefined | null): boolean {
-  if (!token) return false;
+function readAdminSessionToken(token: string | undefined | null): AdminSession | null {
+  if (!token) return null;
   const secret = getSigningSecret();
-  if (!secret) return false;
+  if (!secret) return null;
   const [payload, signature] = token.split(".");
-  if (!payload || !signature) return false;
+  if (!payload || !signature) return null;
   const expected = sign(payload, secret);
   const sigBuffer = Buffer.from(signature);
   const expectedBuffer = Buffer.from(expected);
-  if (sigBuffer.length !== expectedBuffer.length) return false;
-  if (!crypto.timingSafeEqual(sigBuffer, expectedBuffer)) return false;
+  if (sigBuffer.length !== expectedBuffer.length) return null;
+  if (!crypto.timingSafeEqual(sigBuffer, expectedBuffer)) return null;
   try {
     const parsed = JSON.parse(fromBase64url(payload).toString("utf8")) as Partial<AdminSession>;
-    return parsed.sub === "admin" && typeof parsed.exp === "number" && parsed.exp > Date.now();
+    if (
+      typeof parsed.sub !== "string" ||
+      !USER_ID_PATTERN.test(parsed.sub) ||
+      typeof parsed.iat !== "number" ||
+      typeof parsed.exp !== "number" ||
+      parsed.exp <= Date.now()
+    ) {
+      return null;
+    }
+    return { sub: parsed.sub, iat: parsed.iat, exp: parsed.exp };
   } catch {
-    return false;
+    return null;
   }
+}
+
+export function verifyAdminSessionToken(token: string | undefined | null): boolean {
+  return readAdminSessionToken(token) !== null;
 }
 
 export type AdminSupabaseSession = {
   accessToken: string;
   refreshToken: string;
+  userId: string;
 };
 
 export async function createSupabaseAdminSession(
@@ -116,7 +144,7 @@ export async function createSupabaseAdminSession(
 
   const { data: adminUser, error: adminError } = await adminClient
     .from("admin_users")
-    .select("user_id")
+    .select("user_id, role")
     .eq("user_id", user.id)
     .maybeSingle();
 
@@ -124,7 +152,7 @@ export async function createSupabaseAdminSession(
     console.error("[admin-auth] Failed to check admin access (admin_users query error):", adminError.message);
     return null;
   }
-  if (!adminUser) {
+  if (!adminUser || !isAdminRole(adminUser.role)) {
     console.warn("[admin-auth] Admin authorization failed: authenticated Supabase user is not listed in public.admin_users.");
     return null;
   }
@@ -132,12 +160,38 @@ export async function createSupabaseAdminSession(
   return {
     accessToken: session.access_token,
     refreshToken: session.refresh_token,
+    userId: user.id,
   };
 }
 
-export async function isAdminAuthenticated(): Promise<boolean> {
+export type AdminIdentity = {
+  userId: string;
+  role: AdminRole;
+};
+
+export async function getAdminIdentity(): Promise<AdminIdentity | null> {
   const store = await cookies();
-  return verifyAdminSessionToken(store.get(ADMIN_COOKIE)?.value);
+  const session = readAdminSessionToken(store.get(ADMIN_COOKIE)?.value);
+  const adminClient = getSupabaseAdmin();
+  if (!session || !adminClient) return null;
+
+  const { data, error } = await adminClient
+    .from("admin_users")
+    .select("role")
+    .eq("user_id", session.sub)
+    .maybeSingle();
+
+  if (error) {
+    console.error("[admin-auth] Failed to verify admin permissions.", error.message);
+    return null;
+  }
+  if (!data || !isAdminRole(data.role)) return null;
+
+  return { userId: session.sub, role: data.role };
+}
+
+export async function isAdminAuthenticated(): Promise<boolean> {
+  return (await getAdminIdentity()) !== null;
 }
 
 export function sessionCookieOptions(request: Request): {

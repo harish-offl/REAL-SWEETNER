@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import {
-  isAdminAuthenticated,
+  getAdminIdentity,
   isSameOrigin,
 } from "@/lib/server/admin-auth";
 import {
@@ -14,8 +14,15 @@ export async function POST(request: Request) {
   if (!isSameOrigin(request)) {
     return NextResponse.json({ message: "Request origin is not allowed." }, { status: 403 });
   }
-  if (!(await isAdminAuthenticated())) {
+  const admin = await getAdminIdentity();
+  if (!admin) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
+  }
+  if (admin.role !== "super_admin" && admin.role !== "content_manager") {
+    return NextResponse.json(
+      { message: "You do not have permission to upload files." },
+      { status: 403 },
+    );
   }
 
   let form: FormData;

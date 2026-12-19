@@ -62,12 +62,16 @@ export async function POST(request: Request) {
   }
 
   clearAttempts(clientKey);
-  const token = createAdminSessionToken();
+  const token = createAdminSessionToken(supabaseSession.userId);
   if (!token) {
     return NextResponse.json({ message: "Unable to start an admin session." }, { status: 500 });
   }
+  const browserSession = {
+    accessToken: supabaseSession.accessToken,
+    refreshToken: supabaseSession.refreshToken,
+  };
   const response = NextResponse.json(
-    { ok: true, session: supabaseSession },
+    { ok: true, session: browserSession },
     { headers: { "Cache-Control": "no-store" } },
   );
   response.cookies.set(ADMIN_COOKIE, token, sessionCookieOptions(request));

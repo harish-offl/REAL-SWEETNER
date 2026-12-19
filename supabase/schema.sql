@@ -1,6 +1,7 @@
 -- Real Sweetener — Supabase schema (integration starting point)
--- Run in the Supabase SQL editor. The storefront currently runs in demo mode
--- using localStorage until these tables are wired into the app.
+-- Bootstrap this schema before applying timestamped files in supabase/migrations/.
+-- Existing installations should apply only the newer migrations after verifying
+-- that this baseline schema is already present.
 --
 -- Compliance data is currently managed through the server-side JSON store
 -- (src/lib/server/compliance-store.ts, data/compliance.json + data/uploads/).

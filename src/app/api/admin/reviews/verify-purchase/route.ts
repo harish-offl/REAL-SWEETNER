@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated, isSameOrigin } from "@/lib/server/admin-auth";
+import { getAdminIdentity, isSameOrigin } from "@/lib/server/admin-auth";
 import { getSupabaseAdmin, isMissingTableError } from "@/lib/server/supabase";
 
 export const dynamic = "force-dynamic";
@@ -10,8 +10,15 @@ export async function POST(request: Request) {
   if (!isSameOrigin(request)) {
     return NextResponse.json({ message: "Request origin is not allowed." }, { status: 403 });
   }
-  if (!(await isAdminAuthenticated())) {
+  const admin = await getAdminIdentity();
+  if (!admin) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
+  }
+  if (admin.role !== "super_admin" && admin.role !== "review_manager") {
+    return NextResponse.json(
+      { message: "You do not have permission to verify reviews." },
+      { status: 403, headers: NO_STORE },
+    );
   }
 
   let payload: { email?: unknown; productPurchased?: unknown };

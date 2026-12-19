@@ -1,13 +1,22 @@
 import { NextResponse } from "next/server";
-import { isAdminAuthenticated } from "@/lib/server/admin-auth";
+import { getAdminIdentity, isSameOrigin } from "@/lib/server/admin-auth";
 import { getSupabaseAdmin } from "@/lib/server/supabase";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const authenticated = await isAdminAuthenticated();
-  if (!authenticated) {
+  if (!isSameOrigin(request)) {
+    return NextResponse.json({ message: "Request origin is not allowed." }, { status: 403 });
+  }
+  const admin = await getAdminIdentity();
+  if (!admin) {
     return NextResponse.json({ message: "Unauthorized." }, { status: 401 });
+  }
+  if (admin.role !== "super_admin" && admin.role !== "order_manager") {
+    return NextResponse.json(
+      { message: "You do not have permission to publish order notifications." },
+      { status: 403 },
+    );
   }
 
   const supabase = getSupabaseAdmin();
@@ -30,36 +39,80 @@ export async function POST(request: Request) {
   }
 
   const record = payload as Record<string, unknown>;
-  const id = record.id;
-  const customerName = record.customerName;
-  const productName = record.productName;
-  const productImage = record.productImage;
-  const quantity = record.quantity;
-  const createdAt = record.createdAt;
-
-  if (!id || !customerName || !productName) {
+  const orderNumber = typeof record.id === "string" ? record.id.trim().toUpperCase() : "";
+  if (!orderNumber) {
     return NextResponse.json(
-      { message: "Missing required fields." },
+      { message: "An order number is required." },
       { status: 400 },
     );
   }
 
-  const quantityNum = quantity ? Number(quantity) : undefined;
-  if (quantityNum !== undefined && (!Number.isFinite(quantityNum) || quantityNum < 1)) {
+  const { data: order, error: orderError } = await supabase
+    .from("orders")
+    .select("id, order_number, status, payment_method, payment_status, customer_name, created_at")
+    .eq("order_number", orderNumber)
+    .maybeSingle();
+
+  if (orderError) {
+    console.error("[notifications] Failed to verify order notification.", orderError.message);
     return NextResponse.json(
-      { message: "Quantity must be a positive number." },
-      { status: 400 },
+      { message: "Unable to verify this order right now." },
+      { status: 500 },
     );
+  }
+  if (
+    !order ||
+    order.status !== "confirmed" ||
+    (order.payment_method === "razorpay" && order.payment_status !== "paid")
+  ) {
+    return NextResponse.json(
+      { message: "Only confirmed orders can trigger a purchase notification." },
+      { status: 404 },
+    );
+  }
+
+  const { data: orderItems, error: itemsError } = await supabase
+    .from("order_items")
+    .select("name, quantity, product_id")
+    .eq("order_id", order.id)
+    .limit(1);
+  if (itemsError) {
+    console.error("[notifications] Failed to load confirmed order items.", itemsError.message);
+    return NextResponse.json(
+      { message: "Unable to load this order's items right now." },
+      { status: 500 },
+    );
+  }
+  const firstItem = orderItems?.[0];
+  if (!firstItem) {
+    return NextResponse.json(
+      { message: "This order has no items to announce." },
+      { status: 404 },
+    );
+  }
+
+  let productImage: string | null = null;
+  if (firstItem.product_id) {
+    const { data: product, error: productError } = await supabase
+      .from("products")
+      .select("primary_image_url")
+      .eq("id", firstItem.product_id)
+      .maybeSingle();
+    if (productError) {
+      console.error("[notifications] Failed to load order product image.", productError.message);
+    } else {
+      productImage = product?.primary_image_url ?? null;
+    }
   }
 
   const eventPayload = {
-    id,
+    id: order.order_number,
     type: "recent_purchase",
-    createdAt: createdAt ?? new Date().toISOString(),
-    customerName: String(customerName),
-    productName: String(productName),
-    productImage: productImage ? String(productImage) : null,
-    quantity: quantityNum,
+    createdAt: order.created_at,
+    customerName: order.customer_name.split(/\s+/)[0] || "A customer",
+    productName: firstItem.name,
+    productImage,
+    quantity: firstItem.quantity,
   };
 
   try {

@@ -368,6 +368,35 @@ export function AdminDashboard() {
         return;
       }
       const saved = json.data;
+      if (section === "reviews") {
+        const previouslyApproved = new Set(
+          (serverData?.reviews ?? [])
+            .filter((review) => review.status === "APPROVED")
+            .map((review) => review.id),
+        );
+        const newlyApproved = drafts.reviews.filter(
+          (review) => review.status === "APPROVED" && !previouslyApproved.has(review.id),
+        );
+        for (const review of newlyApproved) {
+          try {
+            const notificationResponse = await fetch("/api/notifications/review-approved", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ id: review.id }),
+            });
+            if (!notificationResponse.ok) {
+              console.error(
+                `[admin/reviews] Saved approval for ${review.id}, but its notification was not sent.`,
+              );
+            }
+          } catch (error) {
+            console.error(
+              `[admin/reviews] Saved approval for ${review.id}, but its notification request failed.`,
+              error,
+            );
+          }
+        }
+      }
       setServerData(saved);
       const savedValue = draftsFromData(saved)[section];
       setDrafts((prev) =>
