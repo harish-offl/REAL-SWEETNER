@@ -12,7 +12,7 @@ import {
 } from "react";
 import { getProductById } from "@/lib/data/products";
 import { findCoupon } from "@/lib/data/content";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 import type { CartDetailedLine, CartLine, Coupon, DemoOrder } from "@/lib/types";
 
 const CART_KEY = "rs.cart.v1";

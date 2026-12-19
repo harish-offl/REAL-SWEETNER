@@ -4,7 +4,7 @@ import { Reveal } from "@/components/reveal";
 import { Button, Container, Eyebrow } from "@/components/ui/ui";
 import { storefrontProducts } from "@/lib/data/products";
 import { formatINR } from "@/lib/format";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 
 export function FinalCta() {
   const featured = storefrontProducts;

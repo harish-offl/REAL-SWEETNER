@@ -9,7 +9,7 @@ import { Container, SectionHeading } from "@/components/ui/ui";
 import { getStorefrontProductBySlug, storefrontProducts } from "@/lib/data/products";
 import { getProductReviews } from "@/lib/compliance";
 import { getPublicCompliance, getPublicProductCompliance } from "@/lib/server/public-data";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +30,16 @@ export async function generateMetadata({
       title: `${product.name} · Real Sweetener`,
       description,
       url: `/shop/${product.slug}`,
-      images: [{ url: "/images/og-image.jpg", width: 1200, height: 630, alt: product.name }],
+      images: [
+        product.image
+          ? {
+              url: product.image.src,
+              width: product.image.width,
+              height: product.image.height,
+              alt: product.image.alt,
+            }
+          : { url: "/images/og-image.jpg", width: 1200, height: 630, alt: product.name },
+      ],
     },
   };
 }
@@ -56,6 +65,7 @@ export default async function ProductPage({
   const compliance = getPublicProductCompliance(product.id);
   const { reviews, faqs } = getPublicCompliance();
   const productReviews = getProductReviews(reviews, [product.name, product.shortName]);
+  const visibleReviews = productReviews.slice(0, 6);
   const productFaqs = faqs.filter((faq) =>
     ["Products", "Usage", "Shipping"].includes(faq.category),
   );
@@ -65,6 +75,9 @@ export default async function ProductPage({
     "@type": "Product",
     name: product.name,
     description: product.description,
+    ...(product.image
+      ? { image: [`${siteConfig.url}${product.image.src}`] }
+      : {}),
     category: product.category,
     sku: product.id,
     brand: { "@type": "Brand", name: "Real Sweetener" },
@@ -112,7 +125,7 @@ export default async function ProductPage({
             <SectionHeading
               eyebrow="Customer reviews"
               title={`Reviews for ${product.shortName}`}
-              description="Approved reviews from customers who purchased this product."
+              description="Approved reviews from genuine customers who purchased this product."
             />
             <Link
               href="/reviews#write-review"
@@ -122,12 +135,25 @@ export default async function ProductPage({
             </Link>
           </div>
 
-          {productReviews.length > 0 ? (
-            <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {productReviews.map((review) => (
-                <ReviewCard key={review.id} review={review} />
-              ))}
-            </div>
+          {visibleReviews.length > 0 ? (
+            <>
+              <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {visibleReviews.map((review) => (
+                  <ReviewCard key={review.id} review={review} />
+                ))}
+              </div>
+              {productReviews.length > visibleReviews.length ? (
+                <div className="mt-6">
+                  <Link
+                    href="/reviews#all-reviews"
+                    className="inline-flex min-h-11 items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-forest underline-offset-4 hover:underline"
+                  >
+                    Read all {productReviews.length} reviews for {product.shortName}
+                    <ArrowRight className="size-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              ) : null}
+            </>
           ) : (
             <p className="mt-6 rounded-3xl border border-dashed border-sand bg-white p-6 text-sm leading-7 text-muted">
               No approved reviews for this product yet. If you have tried it, we would

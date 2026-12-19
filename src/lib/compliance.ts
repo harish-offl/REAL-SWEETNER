@@ -42,15 +42,24 @@ export function getPublicCertifications(
   return certifications.filter(isCertificationPublic);
 }
 
+function toPublicReview(review: CustomerReview): CustomerReview {
+  const safe: CustomerReview = { ...review };
+  delete safe.customerEmail;
+  return safe;
+}
+
 export function getApprovedReviews(reviews: CustomerReview[]): CustomerReview[] {
   return [...reviews]
     .filter(
       (review) =>
         review.status === "APPROVED" &&
         Boolean(review.customerName) &&
+        Boolean(review.customerCity) &&
+        Boolean(review.customerState) &&
         Boolean(review.description),
     )
-    .sort((a, b) => (b.reviewDate || "").localeCompare(a.reviewDate || ""));
+    .sort((a, b) => (b.reviewDate || "").localeCompare(a.reviewDate || ""))
+    .map(toPublicReview);
 }
 
 export function getProductReviews(

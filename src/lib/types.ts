@@ -1,3 +1,5 @@
+import type { ReviewLanguage } from "@/lib/data/languages";
+
 export type ProductCategory =
   | "Drops"
   | "Powder"
@@ -19,6 +21,13 @@ export type Spec = {
   value: string;
 };
 
+export type ProductImage = {
+  src: string;
+  alt: string;
+  width: number;
+  height: number;
+};
+
 export type Product = {
   id: string;
   slug: string;
@@ -26,6 +35,7 @@ export type Product = {
   shortName: string;
   tagline: string;
   description: string;
+  image?: ProductImage;
   category: ProductCategory;
   format: string;
   weight: string;
@@ -115,7 +125,7 @@ export type DemoOrder = {
 };
 
 export type LicenceStatus = "PENDING" | "UNDER_REVIEW" | "VERIFIED";
-export type ReviewStatus = "PENDING" | "APPROVED" | "REJECTED";
+export type ReviewStatus = "PENDING" | "APPROVED" | "REJECTED" | "DELETED";
 export type ClaimStatus =
   | "UNVERIFIED"
   | "UNDER_REVIEW"
@@ -169,12 +179,20 @@ export type FssaiLicence = {
 export type CustomerReview = {
   id: string;
   customerName: string;
+  customerCity: string;
+  customerState: string;
+  language: ReviewLanguage;
   productPurchased: string;
   description: string;
   rating: number;
   reviewDate: string;
   verifiedPurchase: boolean;
   status: ReviewStatus;
+  reviewTitle?: string;
+  customerEmail?: string;
+  productId?: string | null;
+  imageUrl?: string | null;
+  approvedAt?: string | null;
 };
 
 export type ClaimAudit = {
@@ -208,7 +226,18 @@ export type ComplianceSection =
   | "reviews"
   | "faqs"
   | "claims"
-  | "products";
+  | "products"
+  | "notificationSettings";
+
+export type NotificationSettings = {
+  reviewNotificationsEnabled: boolean;
+  purchaseNotificationsEnabled: boolean;
+  reviewPopupDuration: number;
+  purchasePopupDuration: number;
+  enableProductImages: boolean;
+  enableCustomerFirstNames: boolean;
+  maxVisiblePopups: number;
+};
 
 export type AuditLogEntry = {
   id: string;
@@ -227,6 +256,7 @@ export type ComplianceData = {
   faqs: Faq[];
   claims: ClaimAudit[];
   productCompliance: ProductCompliance[];
+  notificationSettings: NotificationSettings;
   auditLog: AuditLogEntry[];
   updatedAt: string;
 };

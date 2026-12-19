@@ -1,4 +1,4 @@
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 
 const inr = new Intl.NumberFormat("en-IN", {
   style: "currency",

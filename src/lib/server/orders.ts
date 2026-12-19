@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import { findCoupon } from "@/lib/data/content";
 import { getProductById } from "@/lib/data/products";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 import type { DemoOrder } from "@/lib/types";
 import { getSupabaseAdmin, isMissingTableError } from "@/lib/server/supabase";
 
@@ -290,6 +290,28 @@ export async function createOrderInSupabase(input: unknown): Promise<DemoOrder> 
     await supabase.from("orders").delete().eq("id", orderId);
     console.error("[orders] Failed to create order items.", itemsError.message);
     throw new OrderError("Unable to save your order right now. Please try again.", 500);
+  }
+
+  // Broadcast recent purchase notification for social proof (privacy-safe).
+  try {
+    const firstProduct = priced.lines[0];
+    const firstName = priced.customer.name.split(" ")[0] || "A customer";
+    await supabase.channel("public_notifications").send({
+      type: "broadcast",
+      event: "recent_purchase",
+      payload: {
+        id: orderNumber,
+        type: "recent_purchase",
+        createdAt: new Date().toISOString(),
+        customerName: firstName,
+        productName: firstProduct.name,
+        productImage: null,
+        quantity: firstProduct.quantity,
+      },
+    });
+  } catch (broadcastError) {
+    // Non-fatal: order is saved even if broadcast fails.
+    console.error("[orders] Failed to broadcast purchase notification:", broadcastError);
   }
 
   return {

@@ -16,16 +16,23 @@ import type {
   LicenceStatus,
   ProductCompliance,
   ReviewStatus,
+  NotificationSettings,
 } from "@/lib/types";
 import {
   createDefaultComplianceData,
+  defaultNotificationSettings,
   PRODUCT_COMPLIANCE_FIELDS,
 } from "@/lib/data/compliance";
 import { products } from "@/lib/data/products";
+import { isValidReviewLocation, isReviewState } from "@/lib/data/regions";
+import {
+  DEFAULT_REVIEW_LANGUAGE,
+  isReviewLanguage,
+} from "@/lib/data/languages";
 import { isProductComplianceComplete, todayISO } from "@/lib/compliance";
 
 const LICENCE_STATUSES: LicenceStatus[] = ["PENDING", "UNDER_REVIEW", "VERIFIED"];
-const REVIEW_STATUSES: ReviewStatus[] = ["PENDING", "APPROVED", "REJECTED"];
+const REVIEW_STATUSES: ReviewStatus[] = ["PENDING", "APPROVED", "REJECTED", "DELETED"];
 const FAQ_STATUSES: FaqItemStatus[] = ["PENDING", "APPROVED", "REJECTED"];
 const CLAIM_STATUSES: ClaimStatus[] = [
   "UNVERIFIED",
@@ -46,6 +53,13 @@ export class ComplianceValidationError extends Error {
   constructor(message: string) {
     super(message);
     this.name = "ComplianceValidationError";
+  }
+}
+
+export class DuplicateReviewError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "DuplicateReviewError";
   }
 }
 
@@ -133,15 +147,26 @@ function normalizeCertification(raw: unknown, index: number): Certification {
 function normalizeReview(raw: unknown, index: number): CustomerReview {
   const source = (raw && typeof raw === "object" ? raw : {}) as Partial<CustomerReview>;
   const rating = Number(source.rating);
+  const status = pickEnum(source.status, REVIEW_STATUSES, "PENDING");
   return {
     id: str(source.id) || `review-${index + 1}`,
     customerName: str(source.customerName),
+    customerCity: str(source.customerCity),
+    customerState: str(source.customerState),
+    language: isReviewLanguage(source.language)
+      ? source.language
+      : DEFAULT_REVIEW_LANGUAGE,
     productPurchased: str(source.productPurchased),
     description: str(source.description),
     rating: Number.isFinite(rating) ? Math.min(5, Math.max(1, Math.round(rating))) : 5,
     reviewDate: str(source.reviewDate),
     verifiedPurchase: Boolean(source.verifiedPurchase),
-    status: pickEnum(source.status, REVIEW_STATUSES, "PENDING"),
+    status,
+    reviewTitle: str(source.reviewTitle),
+    customerEmail: str(source.customerEmail),
+    productId: strOrNull(source.productId),
+    imageUrl: strOrNull(source.imageUrl),
+    approvedAt: status === "APPROVED" && str(source.approvedAt) ? str(source.approvedAt) : null,
   };
 }
 
@@ -236,9 +261,54 @@ function normalizeComplianceData(raw: unknown): ComplianceData {
       normalizeClaim,
     ),
     productCompliance,
+    notificationSettings: normalizeNotificationSettings(source.notificationSettings),
     auditLog,
     updatedAt: str(source.updatedAt) || isoNow(),
   };
+}
+
+function normalizeNotificationSettings(value: unknown): NotificationSettings {
+  const source = value && typeof value === "object" ? (value as Partial<NotificationSettings>) : {};
+  return {
+    reviewNotificationsEnabled:
+      typeof source.reviewNotificationsEnabled === "boolean"
+        ? source.reviewNotificationsEnabled
+        : defaultNotificationSettings.reviewNotificationsEnabled,
+    purchaseNotificationsEnabled:
+      typeof source.purchaseNotificationsEnabled === "boolean"
+        ? source.purchaseNotificationsEnabled
+        : defaultNotificationSettings.purchaseNotificationsEnabled,
+    reviewPopupDuration:
+      typeof source.reviewPopupDuration === "number" &&
+      Number.isFinite(source.reviewPopupDuration) &&
+      source.reviewPopupDuration > 0
+        ? source.reviewPopupDuration
+        : defaultNotificationSettings.reviewPopupDuration,
+    purchasePopupDuration:
+      typeof source.purchasePopupDuration === "number" &&
+      Number.isFinite(source.purchasePopupDuration) &&
+      source.purchasePopupDuration > 0
+        ? source.purchasePopupDuration
+        : defaultNotificationSettings.purchasePopupDuration,
+    enableProductImages:
+      typeof source.enableProductImages === "boolean"
+        ? source.enableProductImages
+        : defaultNotificationSettings.enableProductImages,
+    enableCustomerFirstNames:
+      typeof source.enableCustomerFirstNames === "boolean"
+        ? source.enableCustomerFirstNames
+        : defaultNotificationSettings.enableCustomerFirstNames,
+    maxVisiblePopups:
+      typeof source.maxVisiblePopups === "number" &&
+      Number.isInteger(source.maxVisiblePopups) &&
+      source.maxVisiblePopups > 0
+        ? source.maxVisiblePopups
+        : defaultNotificationSettings.maxVisiblePopups,
+  };
+}
+
+function validateNotificationSettings(value: unknown): NotificationSettings {
+  return normalizeNotificationSettings(value);
 }
 
 export function getComplianceData(): ComplianceData {
@@ -367,24 +437,44 @@ function validateReviews(value: unknown): CustomerReview[] {
   value.forEach((raw, index) => {
     const source = (raw && typeof raw === "object" ? raw : {}) as Partial<CustomerReview>;
     const customerName = str(source.customerName);
+    const customerCity = str(source.customerCity);
+    const customerState = str(source.customerState);
+    const language = isReviewLanguage(source.language)
+      ? source.language
+      : DEFAULT_REVIEW_LANGUAGE;
     const productPurchased = str(source.productPurchased);
     const description = str(source.description);
-    if (!customerName && !description && !productPurchased) return;
+    if (
+      !customerName &&
+      !customerCity &&
+      !customerState &&
+      !description &&
+      !productPurchased
+    ) {
+      return;
+    }
     const rating = Math.round(Number(source.rating));
     if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
       throw new ComplianceValidationError(`Review ${index + 1}: rating must be a whole number from 1 to 5.`);
     }
     const status = pickEnum(source.status, REVIEW_STATUSES, "PENDING");
     const reviewDate = dateOrNull(source.reviewDate, `Review ${index + 1} date`) ?? "";
+    const approvedAt = strOrNull(source.approvedAt);
     if (status === "APPROVED") {
       if (!customerName) {
         throw new ComplianceValidationError(`Review ${index + 1}: customer display name is required before approval.`);
+      }
+      if (!customerCity || !customerState || !isValidReviewLocation(customerCity, customerState)) {
+        throw new ComplianceValidationError(`Review ${index + 1}: a valid South or Central Indian city and state are required before approval.`);
       }
       if (!productPurchased) {
         throw new ComplianceValidationError(`Review ${index + 1}: product purchased is required before approval.`);
       }
       if (description.length < 10) {
         throw new ComplianceValidationError(`Review ${index + 1}: review text must be at least 10 characters before approval.`);
+      }
+      if (!str(source.reviewTitle)) {
+        throw new ComplianceValidationError(`Review ${index + 1}: review title is required before approval.`);
       }
       if (!reviewDate) {
         throw new ComplianceValidationError(`Review ${index + 1}: review date is required before approval.`);
@@ -393,12 +483,20 @@ function validateReviews(value: unknown): CustomerReview[] {
     result.push({
       id: str(source.id) || newId("review"),
       customerName,
+      customerCity,
+      customerState,
+      language,
       productPurchased,
       description,
       rating,
       reviewDate,
       verifiedPurchase: Boolean(source.verifiedPurchase),
       status,
+      reviewTitle: str(source.reviewTitle),
+      customerEmail: str(source.customerEmail),
+      productId: strOrNull(source.productId),
+      imageUrl: strOrNull(source.imageUrl),
+      approvedAt: status === "APPROVED" ? (approvedAt ?? isoNow()) : null,
     });
   });
   return result;
@@ -515,6 +613,7 @@ const SECTION_LABELS: Record<ComplianceSection, string> = {
   faqs: "FAQs",
   claims: "Marketing claims",
   products: "Product compliance",
+  notificationSettings: "Notification settings",
 };
 
 export function describeSection(section: ComplianceSection): string {
@@ -574,19 +673,71 @@ export function applyComplianceUpdate(
 
 export type ReviewSubmission = {
   customerName: string;
+  customerEmail: string;
+  customerCity: string;
+  customerState: string;
+  language: string;
   productPurchased: string;
+  productId?: string | null;
   rating: number;
+  reviewTitle: string;
   description: string;
+  imageUrl?: string | null;
 };
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function normalizeReviewText(value: string): string {
+  return value.replace(/\s+/g, " ").trim().toLowerCase();
+}
+
+export function isDuplicateReviewSubmission(
+  input: Pick<
+    ReviewSubmission,
+    "customerEmail" | "productPurchased" | "rating" | "description"
+  >,
+): boolean {
+  const email = str(input.customerEmail).toLowerCase();
+  const product = str(input.productPurchased);
+  const rating = Math.round(Number(input.rating));
+  const description = normalizeReviewText(str(input.description));
+  if (!email || !product || !description) return false;
+  return getComplianceData().reviews.some(
+    (review) =>
+      (review.status === "PENDING" || review.status === "APPROVED") &&
+      review.customerEmail?.trim().toLowerCase() === email &&
+      review.productPurchased.trim() === product &&
+      Math.round(review.rating) === rating &&
+      normalizeReviewText(review.description) === description,
+  );
+}
 
 export function submitCustomerReview(input: ReviewSubmission): CustomerReview {
   const customerName = str(input.customerName);
+  const customerEmail = str(input.customerEmail).toLowerCase();
+  const customerCity = str(input.customerCity);
+  const customerState = str(input.customerState);
+  const language = str(input.language);
   const productPurchased = str(input.productPurchased);
+  const reviewTitle = str(input.reviewTitle);
   const description = str(input.description);
+  const imageUrl = strOrNull(input.imageUrl);
   const rating = Math.round(Number(input.rating));
 
   if (customerName.length < 2 || customerName.length > 80) {
     throw new ComplianceValidationError("Please enter your name (2–80 characters).");
+  }
+  if (!EMAIL_PATTERN.test(customerEmail) || customerEmail.length > 160) {
+    throw new ComplianceValidationError("Please enter a valid email address.");
+  }
+  if (!isReviewState(customerState)) {
+    throw new ComplianceValidationError("Please select your state from the list.");
+  }
+  if (!isValidReviewLocation(customerCity, customerState)) {
+    throw new ComplianceValidationError("Please select your city from the list for your state.");
+  }
+  if (!isReviewLanguage(language)) {
+    throw new ComplianceValidationError("Please select the language of your review.");
   }
   if (!productPurchased) {
     throw new ComplianceValidationError("Please select the product you purchased.");
@@ -594,23 +745,48 @@ export function submitCustomerReview(input: ReviewSubmission): CustomerReview {
   if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
     throw new ComplianceValidationError("Please choose a rating from 1 to 5 stars.");
   }
+  if (reviewTitle.length < 3 || reviewTitle.length > 100) {
+    throw new ComplianceValidationError("Please add a review title (3–100 characters).");
+  }
   if (description.length < 10) {
     throw new ComplianceValidationError("Please write at least 10 characters in your review.");
   }
   if (description.length > 1500) {
     throw new ComplianceValidationError("Review text must be 1,500 characters or fewer.");
   }
+  if (imageUrl && !imageUrl.startsWith("/api/reviews/image/")) {
+    throw new ComplianceValidationError("The review image reference is not valid.");
+  }
+  if (
+    isDuplicateReviewSubmission({
+      customerEmail,
+      productPurchased,
+      rating,
+      description,
+    })
+  ) {
+    throw new DuplicateReviewError(
+      "It looks like you have already submitted this review. Please wait for moderation before sending it again.",
+    );
+  }
 
   const current = getComplianceData();
   const review: CustomerReview = {
     id: newId("review"),
     customerName,
+    customerEmail,
+    customerCity,
+    customerState,
+    language,
     productPurchased,
+    productId: strOrNull(input.productId),
+    reviewTitle,
     description,
     rating,
     reviewDate: todayISO(),
     verifiedPurchase: false,
     status: "PENDING",
+    imageUrl,
   };
   const now = isoNow();
   const entry: AuditLogEntry = {
@@ -729,6 +905,63 @@ export function resolveUpload(
   const mime = MIME_BY_EXT[ext];
   if (!mime) return null;
   const filePath = path.join(uploadsDir(), filename);
+  if (!fs.existsSync(filePath)) return null;
+  return { filePath, mime, filename };
+}
+
+export const MAX_REVIEW_IMAGE_BYTES = 4 * 1024 * 1024;
+
+export function reviewUploadsDir(): string {
+  return path.join(dataDir(), "reviews");
+}
+
+export async function saveReviewImage(file: File): Promise<StoredUpload> {
+  if (!file || typeof file === "string") {
+    throw new ComplianceValidationError("No image was uploaded.");
+  }
+  const mime = (file.type || "").toLowerCase();
+  const type = UPLOAD_TYPES[mime];
+  if (!type || !mime.startsWith("image/")) {
+    throw new ComplianceValidationError("Upload a PNG, JPG or WebP image.");
+  }
+  if (file.size === 0) {
+    throw new ComplianceValidationError("The uploaded image is empty.");
+  }
+  if (file.size > MAX_REVIEW_IMAGE_BYTES) {
+    throw new ComplianceValidationError("Image is too large. The maximum size is 4 MB.");
+  }
+  const buffer = Buffer.from(await file.arrayBuffer());
+  if (buffer.length > MAX_REVIEW_IMAGE_BYTES) {
+    throw new ComplianceValidationError("Image is too large. The maximum size is 4 MB.");
+  }
+  if (!type.sniff(buffer)) {
+    throw new ComplianceValidationError("The image contents do not match the declared file type.");
+  }
+  fs.mkdirSync(reviewUploadsDir(), { recursive: true });
+  const filename = `review-${Date.now()}-${crypto.randomBytes(8).toString("hex")}.${type.ext}`;
+  fs.writeFileSync(path.join(reviewUploadsDir(), filename), buffer);
+  const originalName =
+    typeof file.name === "string" && file.name.trim()
+      ? file.name.replace(/[^\w.\- ()]/g, "_").slice(0, 120)
+      : filename;
+  return { filename, originalName, size: buffer.length, mime };
+}
+
+export function resolveReviewImage(
+  name: string,
+): { filePath: string; mime: string; filename: string } | null {
+  const filename = path.basename(name);
+  if (
+    filename !== name ||
+    !/^review-[A-Za-z0-9._-]+\.(png|jpe?g|webp)$/i.test(filename) ||
+    filename.includes("..")
+  ) {
+    return null;
+  }
+  const ext = filename.split(".").pop()?.toLowerCase() ?? "";
+  const mime = MIME_BY_EXT[ext];
+  if (!mime) return null;
+  const filePath = path.join(reviewUploadsDir(), filename);
   if (!fs.existsSync(filePath)) return null;
   return { filePath, mime, filename };
 }

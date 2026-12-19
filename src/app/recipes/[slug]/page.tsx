@@ -8,7 +8,7 @@ import { Button, Container, Price } from "@/components/ui/ui";
 import { Icon } from "@/components/ui/icon";
 import { getProductBySlug } from "@/lib/data/products";
 import { getRecipeBySlug, recipes } from "@/lib/data/recipes";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 
 export function generateStaticParams() {
   return recipes.map((recipe) => ({ slug: recipe.slug }));

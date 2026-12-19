@@ -3,7 +3,7 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { Container } from "@/components/ui/ui";
 import { LogoTile } from "@/components/logo";
 import { NewsletterForm } from "@/components/layout/newsletter-form";
-import { footerNav, siteConfig } from "@/lib/site";
+import { footerNav, siteConfig } from "@/config/site";
 
 function InstagramGlyph({ className }: { className?: string }) {
   return (
@@ -140,7 +140,7 @@ export function Footer() {
           </a>
           <p className="flex min-h-11 items-center gap-2.5 text-sm leading-5 text-sage/90">
             <MapPin className="size-4 shrink-0 text-champagne" aria-hidden="true" />
-            {siteConfig.address.line2}, {siteConfig.address.country}
+            {siteConfig.address.localityLine}
           </p>
           <a
             href={`https://wa.me/${siteConfig.whatsapp}`}

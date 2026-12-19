@@ -5,7 +5,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { FaqBrowser } from "@/components/faq-browser";
 import { Reveal } from "@/components/reveal";
 import { Container } from "@/components/ui/ui";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 import { getPublicCompliance } from "@/lib/server/public-data";
 
 export const dynamic = "force-dynamic";

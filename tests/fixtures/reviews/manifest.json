@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "fixtureOnly": true,
+  "warning": "Synthetic records for layout and content-preparation tests only. Never publish, import as customer reviews, or use for review statistics or purchase verification.",
+  "total": 200,
+  "regionalDistribution": {
+    "South India": 160,
+    "Central India": 40
+  },
+  "stateDistribution": {
+    "Tamil Nadu": 55,
+    "Kerala": 30,
+    "Karnataka": 35,
+    "Andhra Pradesh": 20,
+    "Telangana": 20,
+    "Madhya Pradesh": 30,
+    "Chhattisgarh": 10
+  },
+  "languageDistribution": {
+    "Tamil": 35,
+    "Thanglish": 35,
+    "Malayalam": 25,
+    "Kannada": 25,
+    "Telugu": 30,
+    "English": 50
+  },
+  "productDistribution": {
+    "Real Sweetener Drops": 100,
+    "Real Sweetener Powder": 100
+  },
+  "ratingDistribution": {
+    "3": 20,
+    "4": 60,
+    "5": 120
+  },
+  "files": {
+    "all": "all.json",
+    "byRegion": {
+      "South India": "by-region/south-india.json",
+      "Central India": "by-region/central-india.json"
+    },
+    "byLanguage": {
+      "Tamil": "by-language/tamil.json",
+      "Thanglish": "by-language/thanglish.json",
+      "English": "by-language/english.json",
+      "Kannada": "by-language/kannada.json",
+      "Malayalam": "by-language/malayalam.json",
+      "Telugu": "by-language/telugu.json"
+    }
+  }
+}

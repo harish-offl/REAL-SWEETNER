@@ -16,7 +16,7 @@ import { useStore } from "@/components/providers/store";
 import { ProductVisual } from "@/components/ui/product-visual";
 import { Button, Container, Price } from "@/components/ui/ui";
 import { discountPercent, formatINR, formatDate } from "@/lib/format";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 import type { Product, ProductCompliance } from "@/lib/types";
 
 const galleryTints = ["#F8F6EF", "#DDE7D8", "#E7D5A6"];
@@ -93,8 +93,15 @@ export function ProductDetail({
                 <ProductVisual
                   product={product}
                   scale={1.35}
-                  background={galleryTints[tint]}
-                  className="aspect-square w-full transition-transform duration-700 [--pv-scale:1.05] group-hover:scale-[1.04] sm:[--pv-scale:1.4] lg:[--pv-scale:1.9]"
+                  fit={product.image ? "contain" : "cover"}
+                  priority={Boolean(product.image)}
+                  sizes="(min-width: 1024px) 46vw, 100vw"
+                  background={product.image ? "#FFF3C4" : galleryTints[tint]}
+                  className={
+                    product.image
+                      ? "aspect-[4/5] w-full"
+                      : "aspect-square w-full transition-transform duration-700 [--pv-scale:1.05] group-hover:scale-[1.04] sm:[--pv-scale:1.4] lg:[--pv-scale:1.9]"
+                  }
                   key={tint}
                 />
                 <button
@@ -110,32 +117,35 @@ export function ProductDetail({
                 </button>
               </div>
 
-              <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
-                {galleryTints.map((color, index) => (
-                  <button
-                    key={color}
-                    type="button"
-                    onClick={() => setTint(index)}
-                    aria-label={`View packaging angle ${index + 1}`}
-                    aria-pressed={tint === index}
-                    className={`min-h-11 overflow-hidden rounded-2xl ring-1 transition ${
-                      tint === index ? "ring-2 ring-champagne" : "ring-line hover:ring-champagne/40"
-                    }`}
-                    style={{ backgroundColor: color }}
-                  >
-                    <ProductVisual
-                      product={product}
-                      scale={0.34}
-                      background={color}
-                      className="h-20 w-full bg-transparent"
-                    />
-                  </button>
-                ))}
-              </div>
+              {product.image ? null : (
+                <div className="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
+                  {galleryTints.map((color, index) => (
+                    <button
+                      key={color}
+                      type="button"
+                      onClick={() => setTint(index)}
+                      aria-label={`View packaging angle ${index + 1}`}
+                      aria-pressed={tint === index}
+                      className={`min-h-11 overflow-hidden rounded-2xl ring-1 transition ${
+                        tint === index ? "ring-2 ring-champagne" : "ring-line hover:ring-champagne/40"
+                      }`}
+                      style={{ backgroundColor: color }}
+                    >
+                      <ProductVisual
+                        product={product}
+                        scale={0.34}
+                        background={color}
+                        className="h-20 w-full bg-transparent"
+                      />
+                    </button>
+                  ))}
+                </div>
+              )}
 
               <p className="mt-3 rounded-xl border border-dashed border-sand bg-white px-3 py-2.5 text-xs leading-5 text-muted">
-                Packaging shown is a digital illustration. Actual pack design and label
-                information may differ; always refer to the physical pack label.
+                {product.image
+                  ? "Packaging artwork shown is for illustration. Actual pack design and label information may differ; always refer to the physical pack label."
+                  : "Packaging shown is a digital illustration. Actual pack design and label information may differ; always refer to the physical pack label."}
               </p>
             </div>
 

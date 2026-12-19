@@ -1,3 +1,20 @@
+const address = {
+  businessName: "RK HEALTH CARE",
+  street: "No 4/305/1, Pudupatti Main Road",
+  area: "Kalathimadam, Alangulam Block",
+  city: "Tirunelveli",
+  state: "Tamil Nadu",
+  postalCode: "627851",
+  country: "India",
+} as const;
+
+export const siteAddress = {
+  ...address,
+  streetLine: `${address.street}, ${address.area}`,
+  localityLine: `${address.city}, ${address.state} ${address.postalCode}, ${address.country}`,
+  singleLine: `${address.businessName}, ${address.street}, ${address.area}, ${address.city}, ${address.state} ${address.postalCode}, ${address.country}`,
+} as const;
+
 export const siteConfig = {
   name: "Real Sweetener",
   shortName: "Real Sweetener",
@@ -9,11 +26,7 @@ export const siteConfig = {
   supportEmail: "support@realsweetner.com",
   phone: "+91 96771 56002",
   whatsapp: "919677156002",
-  address: {
-    line1: "Real Sweetener Foods",
-    line2: "Kochi, Kerala",
-    country: "India",
-  },
+  address: siteAddress,
   socials: {
     instagram: "https://instagram.com/realsweetner",
     facebook: "https://facebook.com/realsweetner",

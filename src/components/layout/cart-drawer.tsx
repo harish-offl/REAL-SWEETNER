@@ -7,7 +7,7 @@ import { useEffect } from "react";
 import { useStore } from "@/components/providers/store";
 import { Button, Price } from "@/components/ui/ui";
 import { formatINR } from "@/lib/format";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 import { useBodyLock } from "@/lib/use-body-lock";
 
 export function CartDrawer() {

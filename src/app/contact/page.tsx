@@ -4,7 +4,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { ContactForm } from "@/components/contact/contact-form";
 import { Reveal } from "@/components/reveal";
 import { Container } from "@/components/ui/ui";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 
 export const metadata: Metadata = {
   title: "Contact Us",
@@ -38,9 +38,9 @@ const channels = [
   {
     icon: MapPin,
     label: "Our office",
-    value: `${siteConfig.address.line2}, ${siteConfig.address.country}`,
+    value: siteConfig.address.localityLine,
     href: undefined,
-    note: siteConfig.address.line1,
+    note: siteConfig.address.singleLine,
   },
 ];
 

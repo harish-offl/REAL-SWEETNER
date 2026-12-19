@@ -15,7 +15,7 @@ import {
 import { useEffect } from "react";
 import { useStore } from "@/components/providers/store";
 import { useBodyLock } from "@/lib/use-body-lock";
-import { mainNav, footerNav, siteConfig } from "@/lib/site";
+import { mainNav, footerNav, siteConfig } from "@/config/site";
 
 export function MobileMenu() {
   const { menuOpen, closeMenu, wishlist, cartCount, openSearch } = useStore();

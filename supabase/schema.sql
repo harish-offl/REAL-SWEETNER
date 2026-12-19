@@ -203,16 +203,65 @@ create table if not exists public.product_compliance (
 create table if not exists public.customer_reviews (
   id uuid primary key default gen_random_uuid(),
   customer_name text not null,
+  customer_email text,
+  customer_city text not null,
+  customer_state text not null,
+  language text not null default 'English'
+    check (language in ('Tamil', 'Thanglish', 'English', 'Kannada', 'Malayalam', 'Telugu')),
   product_purchased text not null,
+  product_id uuid references public.products(id) on delete set null,
+  review_title text,
   description text not null,
   rating integer not null check (rating between 1 and 5),
   review_date date not null,
+  image_url text,
   verified_purchase boolean not null default false,
   status text not null default 'PENDING'
-    check (status in ('PENDING', 'APPROVED', 'REJECTED')),
+    check (status in ('PENDING', 'APPROVED', 'REJECTED', 'DELETED')),
   created_at timestamptz not null default now(),
-  updated_at timestamptz not null default now()
+  updated_at timestamptz not null default now(),
+  approved_at timestamptz
 );
+
+-- Safe upgrades for projects where customer_reviews already exists.
+alter table public.customer_reviews add column if not exists customer_email text;
+alter table public.customer_reviews add column if not exists customer_city text;
+alter table public.customer_reviews add column if not exists customer_state text;
+alter table public.customer_reviews add column if not exists language text not null default 'English';
+alter table public.customer_reviews add column if not exists product_id uuid references public.products(id) on delete set null;
+alter table public.customer_reviews add column if not exists review_title text;
+alter table public.customer_reviews add column if not exists image_url text;
+alter table public.customer_reviews add column if not exists approved_at timestamptz;
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'customer_reviews_language_check'
+  ) then
+    alter table public.customer_reviews
+      add constraint customer_reviews_language_check
+      check (language in ('Tamil', 'Thanglish', 'English', 'Kannada', 'Malayalam', 'Telugu'));
+  end if;
+
+  -- Allow DELETED status for soft deletion.
+  if not exists (
+    select 1 from pg_constraint where conname = 'customer_reviews_status_check'
+  ) then
+    alter table public.customer_reviews
+      add constraint customer_reviews_status_check
+      check (status in ('PENDING', 'APPROVED', 'REJECTED', 'DELETED'));
+  end if;
+end
+$$;
+
+create index if not exists customer_reviews_status_created_idx
+  on public.customer_reviews (status, created_at desc);
+create index if not exists customer_reviews_location_idx
+  on public.customer_reviews (customer_state, customer_city);
+create index if not exists customer_reviews_language_idx
+  on public.customer_reviews (language);
+create index if not exists customer_reviews_product_idx
+  on public.customer_reviews (product_purchased);
 
 create table if not exists public.faqs (
   id uuid primary key default gen_random_uuid(),
@@ -273,6 +322,12 @@ create index if not exists order_items_order_id_idx on public.order_items(order_
 create index if not exists products_slug_idx on public.products(slug);
 create index if not exists certifications_status_idx on public.certifications(status);
 create index if not exists customer_reviews_status_idx on public.customer_reviews(status);
+create index if not exists customer_reviews_product_id_idx on public.customer_reviews(product_id);
+create index if not exists customer_reviews_rating_idx on public.customer_reviews(rating);
+create index if not exists customer_reviews_status_created_idx
+  on public.customer_reviews(status, created_at desc);
+create index if not exists customer_reviews_region_idx
+  on public.customer_reviews(customer_state, customer_city);
 create index if not exists faqs_status_idx on public.faqs(status);
 create index if not exists compliance_audit_logs_timestamp_idx
   on public.compliance_audit_logs("timestamp" desc);
@@ -361,11 +416,26 @@ create policy "verified product compliance is publicly readable"
     and nutritional_info is not null and btrim(nutritional_info) <> ''
   );
 
-create policy "approved customer reviews are publicly readable"
-  on public.customer_reviews for select using (
-    status = 'APPROVED'
+-- Public visitors never read public.customer_reviews directly, because that
+-- table stores private customer_email values. Instead they read the safe
+-- public.customer_reviews_public view defined below, which exposes only
+-- APPROVED reviews and omits customer email addresses.
+create policy "visitors submit pending reviews"
+  on public.customer_reviews for insert
+  with check (
+    status = 'PENDING'
+    and verified_purchase = false
     and customer_name is not null and btrim(customer_name) <> ''
+    and customer_email is not null and btrim(customer_email) <> ''
+    and customer_city is not null and btrim(customer_city) <> ''
+    and customer_state is not null and btrim(customer_state) <> ''
+    and customer_state in (
+      'Tamil Nadu', 'Kerala', 'Karnataka', 'Andhra Pradesh', 'Telangana',
+      'Madhya Pradesh', 'Chhattisgarh'
+    )
+    and language in ('Tamil', 'Thanglish', 'English', 'Kannada', 'Malayalam', 'Telugu')
     and description is not null and btrim(description) <> ''
+    and rating between 1 and 5
   );
 
 create policy "approved faqs are publicly readable"
@@ -390,6 +460,38 @@ create policy "admins manage product compliance"
 create policy "admins manage customer reviews"
   on public.customer_reviews for all
   using (public.is_admin()) with check (public.is_admin());
+
+-- Safe public projection: only APPROVED reviews, no customer email addresses.
+-- Public visitors query this view instead of the base table.
+create or replace view public.customer_reviews_public as
+select
+  id,
+  customer_name,
+  customer_city,
+  customer_state,
+  language,
+  product_purchased,
+  product_id,
+  review_title,
+  description,
+  rating,
+  review_date,
+  image_url,
+  verified_purchase,
+  created_at
+from public.customer_reviews
+where status = 'APPROVED'
+  and customer_name is not null and btrim(customer_name) <> ''
+  and customer_city is not null and btrim(customer_city) <> ''
+  and customer_state is not null and btrim(customer_state) <> ''
+  and customer_state in (
+    'Tamil Nadu', 'Kerala', 'Karnataka', 'Andhra Pradesh', 'Telangana',
+    'Madhya Pradesh', 'Chhattisgarh'
+  )
+  and language in ('Tamil', 'Thanglish', 'English', 'Kannada', 'Malayalam', 'Telugu')
+  and description is not null and btrim(description) <> '';
+
+grant select on public.customer_reviews_public to anon, authenticated;
 
 create policy "admins manage faqs"
   on public.faqs for all

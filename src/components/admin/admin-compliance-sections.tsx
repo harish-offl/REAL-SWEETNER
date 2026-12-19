@@ -1,24 +1,45 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import {
   AlertTriangle,
   BadgeCheck,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   FileText,
+  Loader2,
   Plus,
+  RefreshCw,
   Save,
+  Search,
   Trash2,
   Upload,
   X,
+  XCircle,
 } from "lucide-react";
 import {
   PRODUCT_COMPLIANCE_FIELDS,
   defaultLicence,
 } from "@/lib/data/compliance";
 import { products } from "@/lib/data/products";
+import {
+  citiesForState,
+  REVIEW_REGIONS,
+  REVIEW_STATES,
+  regionForState,
+  statesForRegion,
+  type ReviewRegion,
+  type ReviewState,
+} from "@/lib/data/regions";
+import {
+  DEFAULT_REVIEW_LANGUAGE,
+  REVIEW_LANGUAGES,
+  type ReviewLanguage,
+} from "@/lib/data/languages";
 import { missingComplianceFields, todayISO } from "@/lib/compliance";
 import { formatDateTime } from "@/lib/format";
+import { computeReviewStats, REVIEW_STAR_FILTERS } from "@/lib/reviews";
 import type {
   AuditLogEntry,
   Certification,
@@ -524,6 +545,58 @@ export function CertificationsSection({
   );
 }
 
+const REVIEW_PAGE_SIZE = 6;
+
+type OrderCheckState = {
+  status: "loading" | "ok" | "none" | "error";
+  message: string;
+};
+
+function DistributionBlock({
+  title,
+  items,
+  total,
+}: {
+  title: string;
+  items: { label: string; count: number; note?: string }[];
+  total: number;
+}) {
+  return (
+    <div className="rounded-xl border border-line bg-cream/60 p-3">
+      <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">{title}</p>
+      <ul className="mt-2 grid gap-2">
+        {items.length === 0 ? (
+          <li className="text-[11px] text-muted">No published reviews yet.</li>
+        ) : (
+          items.map((item) => {
+            const percent = total > 0 ? Math.round((item.count / total) * 100) : 0;
+            return (
+              <li key={item.label} className="grid gap-1">
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="min-w-0 truncate font-semibold text-forest">
+                    {item.label}
+                  </span>
+                  <span className="shrink-0 text-muted">
+                    {item.count}
+                    {item.note ? ` · ${item.note}` : ""}
+                  </span>
+                </div>
+                <span className="h-1.5 overflow-hidden rounded-full bg-sand/50">
+                  <span
+                    className="block h-full rounded-full bg-champagne"
+                    style={{ width: `${Math.max(percent, item.count > 0 ? 4 : 0)}%` }}
+                    aria-hidden="true"
+                  />
+                </span>
+              </li>
+            );
+          })
+        )}
+      </ul>
+    </div>
+  );
+}
+
 export function ReviewsSection({
   value,
   onChange,
@@ -532,29 +605,266 @@ export function ReviewsSection({
   dirty,
   feedback,
 }: SectionProps<CustomerReview[]>) {
+  const [search, setSearch] = useState("");
+  const [productFilter, setProductFilter] = useState("all");
+  const [languageFilter, setLanguageFilter] = useState<"all" | ReviewLanguage>("all");
+  const [regionFilter, setRegionFilter] = useState<"all" | ReviewRegion>("all");
+  const [stateFilter, setStateFilter] = useState("all");
+  const [cityFilter, setCityFilter] = useState("all");
+  const [ratingFilter, setRatingFilter] = useState<"all" | number>("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | CustomerReview["status"]>("all");
+  const [page, setPage] = useState(1);
+  const [orderChecks, setOrderChecks] = useState<Record<string, OrderCheckState>>({});
+
+  const stats = useMemo(() => {
+    const summary = computeReviewStats(value);
+    return {
+      total: value.length,
+      published: summary.total,
+      pending: value.filter((review) => review.status === "PENDING").length,
+      approved: value.filter((review) => review.status === "APPROVED").length,
+      rejected: value.filter((review) => review.status === "REJECTED").length,
+      deleted: value.filter((review) => review.status === "DELETED").length,
+      average: summary.average,
+      fiveStar: summary.distribution[5],
+      verified: summary.verifiedCount,
+      summary,
+    };
+  }, [value]);
+
+  const stateOptions = useMemo(() => statesForRegion(regionFilter), [regionFilter]);
+
+  const cityOptions = useMemo(() => {
+    const allowedStates = stateFilter !== "all" ? [stateFilter] : statesForRegion(regionFilter);
+    const list = new Set<string>();
+    for (const state of allowedStates) {
+      for (const city of citiesForState(state)) list.add(city);
+    }
+    for (const review of value) {
+      if (!review.customerCity) continue;
+      if (stateFilter !== "all" && review.customerState !== stateFilter) continue;
+      if (regionFilter !== "all" && regionForState(review.customerState) !== regionFilter) {
+        continue;
+      }
+      list.add(review.customerCity);
+    }
+    return [...list].sort((a, b) => a.localeCompare(b));
+  }, [regionFilter, stateFilter, value]);
+
+  const filtered = useMemo(() => {
+    const query = search.trim().toLowerCase();
+    return value.filter((review) => {
+      if (statusFilter !== "all" && review.status !== statusFilter) return false;
+      if (productFilter !== "all" && review.productPurchased !== productFilter) {
+        return false;
+      }
+      if (languageFilter !== "all" && review.language !== languageFilter) {
+        return false;
+      }
+      if (ratingFilter !== "all" && Math.round(review.rating) !== ratingFilter) {
+        return false;
+      }
+      if (regionFilter !== "all" && regionForState(review.customerState) !== regionFilter) {
+        return false;
+      }
+      if (stateFilter !== "all" && review.customerState !== stateFilter) return false;
+      if (cityFilter !== "all" && review.customerCity !== cityFilter) return false;
+      if (query) {
+        const haystack = `${review.customerName} ${review.customerEmail ?? ""} ${
+          review.customerCity
+        } ${review.customerState} ${review.reviewTitle ?? ""} ${
+          review.description
+        } ${review.productPurchased} ${review.language}`.toLowerCase();
+        if (!haystack.includes(query)) return false;
+      }
+      return true;
+    });
+  }, [
+    value,
+    search,
+    productFilter,
+    languageFilter,
+    ratingFilter,
+    statusFilter,
+    regionFilter,
+    stateFilter,
+    cityFilter,
+  ]);
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / REVIEW_PAGE_SIZE));
+  const safePage = Math.min(page, totalPages);
+  const visible = filtered.slice(
+    (safePage - 1) * REVIEW_PAGE_SIZE,
+    safePage * REVIEW_PAGE_SIZE,
+  );
+
+  const hasFilters =
+    Boolean(search.trim()) ||
+    productFilter !== "all" ||
+    languageFilter !== "all" ||
+    regionFilter !== "all" ||
+    stateFilter !== "all" ||
+    cityFilter !== "all" ||
+    ratingFilter !== "all" ||
+    statusFilter !== "all";
+
+  function clearFilters() {
+    setSearch("");
+    setProductFilter("all");
+    setLanguageFilter("all");
+    setRegionFilter("all");
+    setStateFilter("all");
+    setCityFilter("all");
+    setRatingFilter("all");
+    setStatusFilter("all");
+    setPage(1);
+  }
+
   const patchReview = (id: string, patch: Partial<CustomerReview>) =>
     onChange(value.map((review) => (review.id === id ? { ...review, ...patch } : review)));
-  const addReview = () =>
+
+  async function broadcastReviewApproval(review: CustomerReview) {
+    if (review.status !== "APPROVED") return;
+    try {
+      const response = await fetch("/api/notifications/review-approved", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: review.id,
+          customerName: review.customerName,
+          productName: review.productPurchased,
+          rating: review.rating,
+          reviewExcerpt: review.description,
+          isVerifiedPurchase: review.verifiedPurchase,
+          createdAt: review.reviewDate,
+        }),
+      });
+      if (!response.ok) {
+        console.error("[reviews] Failed to broadcast review approval notification.");
+      }
+    } catch (error) {
+      console.error("[reviews] Error broadcasting review approval notification:", error);
+    }
+  }
+
+  async function verifyPurchaseFromOrders(review: CustomerReview) {
+    const email = (review.customerEmail ?? "").trim();
+    const product = review.productPurchased.trim();
+    if (!email) {
+      setOrderChecks((prev) => ({
+        ...prev,
+        [review.id]: {
+          status: "error",
+          message: "Add a customer email before checking order records.",
+        },
+      }));
+      return;
+    }
+    if (!product) {
+      setOrderChecks((prev) => ({
+        ...prev,
+        [review.id]: {
+          status: "error",
+          message: "Select a product before checking order records.",
+        },
+      }));
+      return;
+    }
+
+    setOrderChecks((prev) => ({
+      ...prev,
+      [review.id]: { status: "loading", message: "Checking order records..." },
+    }));
+
+    try {
+      const response = await fetch("/api/admin/reviews/verify-purchase", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, productPurchased: product }),
+      });
+      const result = (await response.json().catch(() => ({}))) as {
+        matched?: boolean;
+        orderNumber?: string;
+        message?: string;
+      };
+      if (!response.ok) {
+        throw new Error(result.message ?? "Unable to check order records.");
+      }
+      if (result.matched) {
+        patchReview(review.id, { verifiedPurchase: true });
+        setOrderChecks((prev) => ({
+          ...prev,
+          [review.id]: {
+            status: "ok",
+            message: result.orderNumber
+              ? `Matched to order ${result.orderNumber}. Save reviews to keep verification.`
+              : "Matched to an order record. Save reviews to keep verification.",
+          },
+        }));
+      } else {
+        patchReview(review.id, { verifiedPurchase: false });
+        setOrderChecks((prev) => ({
+          ...prev,
+          [review.id]: {
+            status: "none",
+            message: result.message ?? "No matching order record found.",
+          },
+        }));
+      }
+    } catch (error) {
+      setOrderChecks((prev) => ({
+        ...prev,
+        [review.id]: {
+          status: "error",
+          message: error instanceof Error ? error.message : "Unable to check order records.",
+        },
+      }));
+    }
+  }
+
+  const addReview = () => {
     onChange([
       ...value,
       {
         id: makeLocalId("review"),
         customerName: "",
+        customerCity: "",
+        customerState: "",
+        language: DEFAULT_REVIEW_LANGUAGE,
         productPurchased: "",
         description: "",
         rating: 5,
         reviewDate: todayISO(),
         verifiedPurchase: false,
         status: "PENDING",
+        reviewTitle: "",
+        customerEmail: "",
+        productId: null,
+        imageUrl: null,
       },
     ]);
+    setStatusFilter("all");
+    setPage(1);
+  };
+
+  const statTiles = [
+    { label: "Total", value: String(stats.total), note: "All submissions" },
+    { label: "Published", value: String(stats.published), note: "Visible publicly" },
+    { label: "Pending", value: String(stats.pending), note: "Awaiting moderation" },
+    { label: "Approved", value: String(stats.approved), note: "Moderator approved" },
+    { label: "Rejected", value: String(stats.rejected), note: "Not published" },
+    { label: "Deleted", value: String(stats.deleted), note: "Soft-deleted, kept for audit" },
+    { label: "Average", value: stats.average.toFixed(1), note: "Published reviews" },
+    { label: "5-star", value: String(stats.fiveStar), note: "Published 5-star reviews" },
+    { label: "Verified", value: String(stats.verified), note: "Matched to order records" },
+  ];
 
   return (
     <div className={cardClass}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <SectionHeader
           title="Customer Reviews Management"
-          description="Reviews submitted through the website appear here as PENDING. Record only genuine reviews submitted by real customers, with their permission. Nothing is auto-published: only APPROVED reviews appear publicly. Never create, rewrite or invent reviews."
+          description="Reviews submitted through the website appear here as PENDING. Only genuine reviews from real customers with permission should be recorded. Approve only after moderation; verify purchases against actual order records. Supported languages: Tamil, Thanglish, English, Kannada, Malayalam and Telugu."
         />
         <button
           type="button"
@@ -565,124 +875,525 @@ export function ReviewsSection({
         </button>
       </div>
 
-      <div className="mt-4 space-y-4">
-        {value.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-sand bg-cream p-4 text-[11px] text-muted">
-            No customer reviews recorded yet. The storefront shows an honest brand-information
-            section until genuine reviews are approved.
-          </p>
-        ) : null}
-        {value.map((review) => (
-          <div key={review.id} className={subCardClass}>
-            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-              <StatusBadge status={review.status} />
-              <button
-                type="button"
-                onClick={() => onChange(value.filter((item) => item.id !== review.id))}
-                className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-red-700 transition hover:opacity-70"
-              >
-                <Trash2 className="size-3.5" aria-hidden="true" /> Remove
-              </button>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Field label="Customer display name">
-                <input
-                  type="text"
-                  value={review.customerName}
-                  onChange={(event) =>
-                    patchReview(review.id, { customerName: event.target.value })
-                  }
-                  placeholder="Name as permitted by customer"
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Product purchased">
-                <input
-                  type="text"
-                  list="admin-review-products"
-                  value={review.productPurchased}
-                  onChange={(event) =>
-                    patchReview(review.id, { productPurchased: event.target.value })
-                  }
-                  placeholder="e.g. Real Sweetener Drops"
-                  className={inputClass}
-                />
-              </Field>
-              <Field label="Rating (1–5)">
-                <select
-                  value={review.rating}
-                  onChange={(event) =>
-                    patchReview(review.id, { rating: Number(event.target.value) })
-                  }
-                  className={inputClass}
-                >
-                  {[5, 4, 3, 2, 1].map((rating) => (
-                    <option key={rating} value={rating}>
-                      {rating} star{rating === 1 ? "" : "s"}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field label="Review date">
-                <input
-                  type="date"
-                  value={review.reviewDate}
-                  onChange={(event) =>
-                    patchReview(review.id, { reviewDate: event.target.value })
-                  }
-                  className={inputClass}
-                />
-              </Field>
-            </div>
-            <div className="mt-3">
-              <Field label="Review text">
-                <textarea
-                  rows={3}
-                  value={review.description}
-                  onChange={(event) =>
-                    patchReview(review.id, { description: event.target.value })
-                  }
-                  placeholder="The customer's own review text..."
-                  className={inputClass}
-                />
-              </Field>
-            </div>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
-              <Field label="Review status">
-                <select
-                  value={review.status}
-                  onChange={(event) =>
-                    patchReview(review.id, {
-                      status: event.target.value as CustomerReview["status"],
-                    })
-                  }
-                  className={inputClass}
-                >
-                  <option value="PENDING">Pending</option>
-                  <option value="APPROVED">Approved</option>
-                  <option value="REJECTED">Rejected</option>
-                </select>
-              </Field>
-              <label className="flex items-center gap-2.5 self-end pb-2 text-sm text-ink/80">
-                <input
-                  type="checkbox"
-                  checked={review.verifiedPurchase}
-                  onChange={(event) =>
-                    patchReview(review.id, { verifiedPurchase: event.target.checked })
-                  }
-                  className="size-4 accent-forest"
-                />
-                Verified purchase (only tick if confirmed)
-              </label>
-            </div>
+      <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+        {statTiles.map((tile) => (
+          <div key={tile.label} className="rounded-xl border border-line bg-cream/60 p-3">
+            <p className="text-[9px] font-bold uppercase tracking-[0.12em] text-muted">
+              {tile.label}
+            </p>
+            <p className="mt-1 font-display text-xl font-semibold text-forest">
+              {tile.value}
+            </p>
+            <p className="text-[9px] text-muted">{tile.note}</p>
           </div>
         ))}
       </div>
-      <datalist id="admin-review-products">
-        {products.map((product) => (
-          <option key={product.id} value={product.name} />
-        ))}
-      </datalist>
+
+      <div className="mt-3 grid gap-3 lg:grid-cols-3">
+        <DistributionBlock
+          title="Regional distribution · published"
+          total={stats.summary.total}
+          items={REVIEW_REGIONS.map((region) => ({
+            label: region,
+            count: stats.summary.regionCounts[region],
+          }))}
+        />
+        <DistributionBlock
+          title="Language distribution · published"
+          total={stats.summary.total}
+          items={REVIEW_LANGUAGES.map((language) => ({
+            label: language,
+            count: stats.summary.languageCounts[language] ?? 0,
+          }))}
+        />
+        <DistributionBlock
+          title="Product-wise review count · published"
+          total={stats.summary.total}
+          items={stats.summary.productCounts.map((item) => ({
+            label: item.product,
+            count: item.count,
+            note: `${item.average.toFixed(1)}★`,
+          }))}
+        />
+      </div>
+
+      <div className="mt-4 rounded-xl border border-line bg-cream/60 p-3">
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="relative">
+            <span className="sr-only">Search customer name, email or city</span>
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => {
+                setSearch(event.target.value);
+                setPage(1);
+              }}
+              placeholder="Search name, email or city"
+              className={`${inputClass} pl-9`}
+            />
+          </div>
+          <select
+            aria-label="Filter by product"
+            value={productFilter}
+            onChange={(event) => {
+              setProductFilter(event.target.value);
+              setPage(1);
+            }}
+            className={inputClass}
+          >
+            <option value="all">All products</option>
+            {products.map((product) => (
+              <option key={product.id} value={product.name}>
+                {product.name}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by language"
+            value={languageFilter}
+            onChange={(event) => {
+              setLanguageFilter(event.target.value as "all" | ReviewLanguage);
+              setPage(1);
+            }}
+            className={inputClass}
+          >
+            <option value="all">All languages</option>
+            {REVIEW_LANGUAGES.map((language) => (
+              <option key={language} value={language}>
+                {language}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by region"
+            value={regionFilter}
+            onChange={(event) => {
+              const next = event.target.value as "all" | ReviewRegion;
+              setRegionFilter(next);
+              if (stateFilter !== "all" && !statesForRegion(next).includes(stateFilter)) {
+                setStateFilter("all");
+              }
+              setCityFilter("all");
+              setPage(1);
+            }}
+            className={inputClass}
+          >
+            <option value="all">All regions</option>
+            {REVIEW_REGIONS.map((region) => (
+              <option key={region} value={region}>
+                {region}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by state"
+            value={stateFilter}
+            onChange={(event) => {
+              setStateFilter(event.target.value);
+              setCityFilter("all");
+              setPage(1);
+            }}
+            className={inputClass}
+          >
+            <option value="all">All states</option>
+            {stateOptions.map((state) => (
+              <option key={state} value={state}>
+                {state}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by city"
+            value={cityFilter}
+            onChange={(event) => {
+              setCityFilter(event.target.value);
+              setPage(1);
+            }}
+            className={inputClass}
+          >
+            <option value="all">All cities</option>
+            {cityOptions.map((city) => (
+              <option key={city} value={city}>
+                {city}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by rating"
+            value={ratingFilter}
+            onChange={(event) => {
+              const next = event.target.value;
+              setRatingFilter(next === "all" ? "all" : Number(next));
+              setPage(1);
+            }}
+            className={inputClass}
+          >
+            <option value="all">All ratings</option>
+            {REVIEW_STAR_FILTERS.map((star) => (
+              <option key={star} value={star}>
+                {star} star{star === 1 ? "" : "s"}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Filter by status"
+            value={statusFilter}
+            onChange={(event) => {
+              setStatusFilter(event.target.value as "all" | CustomerReview["status"]);
+              setPage(1);
+            }}
+            className={inputClass}
+          >
+            <option value="all">All statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="APPROVED">Approved</option>
+            <option value="REJECTED">Rejected</option>
+            <option value="DELETED">Deleted</option>
+          </select>
+          <div className="flex items-center">
+            {hasFilters ? (
+              <button
+                type="button"
+                onClick={clearFilters}
+                className="inline-flex min-h-10 w-full items-center justify-center rounded-xl border border-line bg-white px-3 py-2 text-[10px] font-bold uppercase tracking-[0.12em] text-forest transition hover:border-forest/40"
+              >
+                Clear filters
+              </button>
+            ) : null}
+          </div>
+        </div>
+        <p className="mt-2 text-[10px] text-muted">
+          {filtered.length} matching review{filtered.length === 1 ? "" : "s"} · page{" "}
+          {safePage} of {totalPages}
+        </p>
+      </div>
+
+      <div className="mt-4 space-y-4">
+        {visible.length === 0 ? (
+          <p className="rounded-xl border border-dashed border-sand bg-cream p-4 text-[11px] text-muted">
+            {value.length === 0
+              ? "No customer reviews recorded yet. Genuine reviews submitted through the website will appear here as pending."
+              : "No reviews match the current filters."}
+          </p>
+        ) : null}
+        {visible.map((review) => {
+          const cityChoices = citiesForState(review.customerState);
+          if (review.customerCity && !cityChoices.includes(review.customerCity)) {
+            cityChoices.push(review.customerCity);
+          }
+          const stateChoices = REVIEW_STATES as string[];
+          const allStates =
+            review.customerState && !stateChoices.includes(review.customerState)
+              ? [review.customerState, ...stateChoices]
+              : stateChoices;
+
+          return (
+            <div key={review.id} className={subCardClass}>
+              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <StatusBadge status={review.status} />
+                  {review.verifiedPurchase ? (
+                    <span className="inline-flex rounded-full bg-sage px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-forest">
+                      Verified
+                    </span>
+                  ) : null}
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      patchReview(review.id, { status: "APPROVED", approvedAt: new Date().toISOString() });
+                      broadcastReviewApproval({ ...review, status: "APPROVED", approvedAt: new Date().toISOString() });
+                    }}
+                    className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-forest transition hover:opacity-70"
+                  >
+                    <CheckCircle2 className="size-3.5" aria-hidden="true" /> Approve
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => patchReview(review.id, { status: "REJECTED" })}
+                    className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-amber transition hover:opacity-70"
+                  >
+                    <XCircle className="size-3.5" aria-hidden="true" /> Reject
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => patchReview(review.id, { status: "DELETED" })}
+                    className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-red-700 transition hover:opacity-70"
+                  >
+                    <Trash2 className="size-3.5" aria-hidden="true" /> Delete
+                  </button>
+                </div>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <Field label="Customer display name">
+                  <input
+                    type="text"
+                    value={review.customerName}
+                    onChange={(event) =>
+                      patchReview(review.id, { customerName: event.target.value })
+                    }
+                    placeholder="Name as permitted by customer"
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Customer email (private)">
+                  <input
+                    type="email"
+                    value={review.customerEmail ?? ""}
+                    onChange={(event) =>
+                      patchReview(review.id, {
+                        customerEmail: event.target.value,
+                        verifiedPurchase: false,
+                      })
+                    }
+                    placeholder="Never shown publicly"
+                    className={inputClass}
+                  />
+                </Field>
+                <Field label="Product purchased">
+                  <select
+                    value={review.productPurchased}
+                    onChange={(event) => {
+                      const name = event.target.value;
+                      const match = products.find((product) => product.name === name);
+                      patchReview(review.id, {
+                        productPurchased: name,
+                        productId: match?.id ?? null,
+                        verifiedPurchase: false,
+                      });
+                    }}
+                    className={inputClass}
+                  >
+                    <option value="">Select a product</option>
+                    {products.map((product) => (
+                      <option key={product.id} value={product.name}>
+                        {product.name}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Rating (1–5)">
+                  <select
+                    value={review.rating}
+                    onChange={(event) =>
+                      patchReview(review.id, { rating: Number(event.target.value) })
+                    }
+                    className={inputClass}
+                  >
+                    {[5, 4, 3, 2, 1].map((rating) => (
+                      <option key={rating} value={rating}>
+                        {rating} star{rating === 1 ? "" : "s"}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+              </div>
+
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                <Field label="State">
+                  <select
+                    value={review.customerState}
+                    onChange={(event) =>
+                      patchReview(review.id, {
+                        customerState: event.target.value as ReviewState | "",
+                        customerCity: "",
+                      })
+                    }
+                    className={inputClass}
+                  >
+                    <option value="">Select state</option>
+                    {allStates.map((state) => (
+                      <option key={state} value={state}>
+                        {state}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="City">
+                  <select
+                    value={review.customerCity}
+                    disabled={!review.customerState}
+                    onChange={(event) =>
+                      patchReview(review.id, { customerCity: event.target.value })
+                    }
+                    className={inputClass}
+                  >
+                    <option value="">
+                      {review.customerState ? "Select city" : "Select state first"}
+                    </option>
+                    {cityChoices.map((city) => (
+                      <option key={city} value={city}>
+                        {city}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Review language">
+                  <select
+                    value={review.language}
+                    onChange={(event) =>
+                      patchReview(review.id, {
+                        language: event.target.value as ReviewLanguage,
+                      })
+                    }
+                    className={inputClass}
+                  >
+                    {REVIEW_LANGUAGES.map((language) => (
+                      <option key={language} value={language}>
+                        {language}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Field label="Review date">
+                  <input
+                    type="date"
+                    value={review.reviewDate}
+                    onChange={(event) =>
+                      patchReview(review.id, { reviewDate: event.target.value })
+                    }
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
+
+              <div className="mt-3">
+                <Field label="Review title">
+                  <input
+                    type="text"
+                    value={review.reviewTitle ?? ""}
+                    onChange={(event) =>
+                      patchReview(review.id, { reviewTitle: event.target.value })
+                    }
+                    placeholder="Short summary"
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
+
+              <div className="mt-3">
+                <Field label="Review text">
+                  <textarea
+                    rows={3}
+                    value={review.description}
+                    onChange={(event) =>
+                      patchReview(review.id, { description: event.target.value })
+                    }
+                    placeholder="The customer's own review text..."
+                    className={inputClass}
+                  />
+                </Field>
+              </div>
+
+              <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                <Field label="Review status">
+                  <select
+                    value={review.status}
+                    onChange={(event) =>
+                      patchReview(review.id, {
+                        status: event.target.value as CustomerReview["status"],
+                      })
+                    }
+                    className={inputClass}
+                  >
+                    <option value="PENDING">Pending</option>
+                    <option value="APPROVED">Approved</option>
+                    <option value="REJECTED">Rejected</option>
+                  </select>
+                </Field>
+                <Field label="Image URL" hint="Only published reviews expose their image.">
+                  <input
+                    type="text"
+                    value={review.imageUrl ?? ""}
+                    onChange={(event) =>
+                      patchReview(review.id, { imageUrl: event.target.value || null })
+                    }
+                    placeholder="/api/reviews/image/review-..."
+                    className={inputClass}
+                  />
+                </Field>
+                <div className="grid gap-2 self-end pb-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {review.verifiedPurchase ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-sage px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-forest">
+                        <BadgeCheck className="size-3" aria-hidden="true" />
+                        Verified purchase
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center rounded-full border border-line px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-muted">
+                        Not verified
+                      </span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => verifyPurchaseFromOrders(review)}
+                      disabled={orderChecks[review.id]?.status === "loading"}
+                      className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.08em] text-forest transition hover:border-forest/40 disabled:opacity-60"
+                    >
+                      {orderChecks[review.id]?.status === "loading" ? (
+                        <Loader2 className="size-3 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <RefreshCw className="size-3" aria-hidden="true" />
+                      )}
+                      Verify against orders
+                    </button>
+                  </div>
+                  {orderChecks[review.id] ? (
+                    <p
+                      className={`text-[10px] leading-4 ${
+                        orderChecks[review.id].status === "ok"
+                          ? "text-forest"
+                          : orderChecks[review.id].status === "error"
+                            ? "text-red-700"
+                            : "text-muted"
+                      }`}
+                    >
+                      {orderChecks[review.id].message}
+                    </p>
+                  ) : (
+                    <p className="text-[10px] leading-4 text-muted">
+                      Checks actual order records for this email and product.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {totalPages > 1 ? (
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPage(Math.max(1, safePage - 1))}
+            disabled={safePage === 1}
+            aria-label="Previous review page"
+            className="inline-flex size-9 items-center justify-center rounded-full border border-line bg-white text-forest transition hover:border-forest/40 disabled:opacity-40"
+          >
+            <ChevronLeft className="size-4" aria-hidden="true" />
+          </button>
+          <span className="text-[11px] text-muted">
+            Page {safePage} of {totalPages}
+          </span>
+          <button
+            type="button"
+            onClick={() => setPage(Math.min(totalPages, safePage + 1))}
+            disabled={safePage === totalPages}
+            aria-label="Next review page"
+            className="inline-flex size-9 items-center justify-center rounded-full border border-line bg-white text-forest transition hover:border-forest/40 disabled:opacity-40"
+          >
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </button>
+        </div>
+      ) : null}
+
       <SaveBar
         onSave={onSave}
         saving={saving}

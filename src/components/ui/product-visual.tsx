@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import type { Product } from "@/lib/types";
 
@@ -133,12 +134,40 @@ export function ProductVisual({
   className,
   scale = 1,
   background,
+  fit = "cover",
+  priority = false,
+  sizes = "(min-width: 1024px) 50vw, 100vw",
 }: {
   product: Product;
   className?: string;
   scale?: number;
   background?: string;
+  fit?: "cover" | "contain";
+  priority?: boolean;
+  sizes?: string;
 }) {
+  if (product.image) {
+    return (
+      <div
+        className={`relative overflow-hidden ${className ?? ""}`}
+        style={{ backgroundColor: background ?? product.accentSoft }}
+      >
+        <Image
+          src={product.image.src}
+          alt={product.image.alt}
+          fill
+          priority={priority}
+          sizes={sizes}
+          className={
+            fit === "contain"
+              ? "object-contain"
+              : "object-cover object-[center_66%]"
+          }
+        />
+      </div>
+    );
+  }
+
   const packStyle: CSSProperties = {
     background: `linear-gradient(140deg, ${product.accent} 0%, color-mix(in srgb, ${product.accent} 76%, #ffffff) 45%, ${product.accent} 100%)`,
   };

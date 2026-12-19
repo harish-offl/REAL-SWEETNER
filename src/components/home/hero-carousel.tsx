@@ -3,7 +3,7 @@ import { ArrowRight, Droplets } from "lucide-react";
 import { Button, Container } from "@/components/ui/ui";
 import { getProductBySlug } from "@/lib/data/products";
 import { formatINR } from "@/lib/format";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 
 const slides = [
   {

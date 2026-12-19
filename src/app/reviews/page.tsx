@@ -1,33 +1,35 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/layout/page-hero";
-import { ReviewsPanel } from "@/components/reviews/reviews-panel";
+import { ReviewsExperience } from "@/components/reviews/reviews-experience";
 import { Container } from "@/components/ui/ui";
 import { getPublicCompliance } from "@/lib/server/public-data";
+import { storefrontProducts } from "@/lib/data/products";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Customer Reviews",
   description:
-    "Read approved reviews from Real Sweetener customers and share your own honest experience with our drops and powder.",
+    "Read genuine customer reviews for Real Sweetener drops and powder from customers across South and Central India in Tamil, Thanglish, English, Kannada, Malayalam and Telugu. Share your own experience.",
   alternates: { canonical: "/reviews" },
 };
 
 export default function ReviewsPage() {
   const { reviews } = getPublicCompliance();
+  const productNames = storefrontProducts.map((product) => product.name);
 
   return (
     <>
       <PageHero
         eyebrow="Customer reviews"
-        title="Real Reviews, Honestly Shared"
-        description="Read what real customers say about Real Sweetener. Every review is checked before it is published, and sample or illustrative reviews are never shown."
+        title="Real People. Real Experiences."
+        description="Discover the sweetness of everyday moments with REAL SWEETENER."
         breadcrumbs={[{ label: "Reviews" }]}
       />
 
       <section className="section-space-sm">
         <Container>
-          <ReviewsPanel reviews={reviews} />
+          <ReviewsExperience reviews={reviews} productNames={productNames} />
         </Container>
       </section>
     </>

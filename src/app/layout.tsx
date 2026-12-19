@@ -5,7 +5,9 @@ import { StoreProvider } from "@/components/providers/store";
 import { SiteFooter, SiteHeader } from "@/components/layout/site-chrome";
 import { LazyOverlays } from "@/components/lazy-overlays";
 import { ClientLayout } from "./client-layout";
-import { siteConfig } from "@/lib/site";
+import { NotificationProvider } from "@/components/notifications/NotificationProvider";
+import { NotificationContainer } from "@/components/notifications/NotificationContainer";
+import { siteConfig } from "@/config/site";
 
 const bricolageGrotesque = Bricolage_Grotesque({
   subsets: ["latin"],
@@ -71,7 +73,10 @@ const organizationJsonLd = {
   ],
   address: {
     "@type": "PostalAddress",
-    addressLocality: siteConfig.address.line2,
+    streetAddress: siteConfig.address.streetLine,
+    addressLocality: siteConfig.address.city,
+    addressRegion: siteConfig.address.state,
+    postalCode: siteConfig.address.postalCode,
     addressCountry: "IN",
   },
 };
@@ -88,20 +93,23 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
         />
         <div className="site-content">
-        <StoreProvider>
-          <a
-            href="#main"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-forest focus:px-5 focus:py-3 focus:text-xs focus:font-bold focus:uppercase focus:tracking-[0.16em] focus:text-champagne"
-          >
-            Skip to content
-          </a>
-          <SiteHeader />
-          <main id="main" className="min-h-[60vh]">
-            <ClientLayout>{children}</ClientLayout>
-          </main>
-          <SiteFooter />
-          <LazyOverlays />
-        </StoreProvider>
+        <NotificationProvider>
+          <StoreProvider>
+            <a
+              href="#main"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-forest focus:px-5 focus:py-3 focus:text-xs focus:font-bold focus:uppercase focus:tracking-[0.16em] focus:text-champagne"
+            >
+              Skip to content
+            </a>
+            <SiteHeader />
+            <main id="main" className="min-h-[60vh]">
+              <ClientLayout>{children}</ClientLayout>
+            </main>
+            <SiteFooter />
+            <LazyOverlays />
+            <NotificationContainer />
+          </StoreProvider>
+        </NotificationProvider>
         </div>
         <noscript>
           <style>{`[data-reveal]{opacity:1!important;transform:none!important}`}</style>

@@ -7,12 +7,16 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "fixtures:reviews": "node scripts/generate-review-fixtures.mjs"
   },
   "dependencies": {
+    "@hugeicons/core-free-icons": "^4.5.0",
+    "@hugeicons/react": "^1.1.11",
     "@supabase/supabase-js": "^2.120.1",
     "framer-motion": "15.0.2",
     "lucide-react": "1.91.0",
+    "motion": "^15.0.3",
     "next": "^16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",

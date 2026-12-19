@@ -8,7 +8,7 @@ import PillNav from "@/components/ui/pill-nav";
 import { Container } from "@/components/ui/ui";
 import { Logo } from "@/components/logo";
 import { useStore } from "@/components/providers/store";
-import { announcements, mainNav } from "@/lib/site";
+import { announcements, mainNav } from "@/config/site";
 
 function AnnouncementBar() {
   const items = [...announcements, ...announcements];

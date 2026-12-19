@@ -1,0 +1,80 @@
+.at-marquee {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 4%,
+    black 96%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0,
+    black 4%,
+    black 96%,
+    transparent 100%
+  );
+}
+
+.at-track {
+  display: flex;
+  width: max-content;
+  animation: at-marquee-scroll 60s linear infinite;
+}
+
+.at-marquee:hover .at-track,
+.at-marquee:focus-within .at-track {
+  animation-play-state: paused;
+}
+
+.at-group {
+  display: flex;
+  gap: 1rem;
+  padding-right: 1rem;
+}
+
+.at-card {
+  width: min(82vw, 21rem);
+  flex: 0 0 auto;
+}
+
+@keyframes at-marquee-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (max-width: 639px) {
+  .at-marquee {
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .at-track {
+    animation: none;
+  }
+
+  .at-card {
+    width: min(84vw, 19rem);
+    scroll-snap-align: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .at-marquee {
+    overflow-x: auto;
+    mask-image: none;
+    -webkit-mask-image: none;
+  }
+
+  .at-track {
+    animation: none;
+  }
+}

@@ -39,7 +39,7 @@ import {
 import { products } from "@/lib/data/products";
 import { coupons } from "@/lib/data/content";
 import { formatDate, formatINR } from "@/lib/format";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import type {
   AuditLogEntry,

@@ -7,7 +7,7 @@ import { useStore } from "@/components/providers/store";
 import { ProductVisual } from "@/components/ui/product-visual";
 import { Button } from "@/components/ui/ui";
 import { formatINR } from "@/lib/format";
-import { siteConfig } from "@/lib/site";
+import { siteConfig } from "@/config/site";
 
 export function CartView() {
   const {

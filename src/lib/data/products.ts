@@ -13,6 +13,12 @@ export const products: Product[] = [
     tagline: "Drop-by-drop sweetness for your cup.",
     description:
       "Concentrated liquid drops in a pocket-sized 10 ml bottle. Add a few drops to your tea, coffee, lemonade or other drinks and stir to taste.",
+    image: {
+      src: "/images/products/monk-fruit-drops.png",
+      alt: "Real Sweetener Monk Fruit Drops 10 ml bottle and carton with monk fruit",
+      width: 1122,
+      height: 1402,
+    },
     category: "Drops",
     format: "Liquid drops",
     weight: "10 ml",
@@ -49,6 +55,12 @@ export const products: Product[] = [
     tagline: "Spoonable sweetness for baking and cooking.",
     description:
       "A spoonable sweetener powder for baking, cooking and blending. Measure with a spoon into desserts, smoothies and everyday recipes.",
+    image: {
+      src: "/images/products/monk-fruit-powder.png",
+      alt: "Real Sweetener Monk Fruit Sweetener Powder pouch with monk fruit",
+      width: 1122,
+      height: 1402,
+    },
     category: "Powder",
     format: "Spoonable powder",
     weight: "250 g",

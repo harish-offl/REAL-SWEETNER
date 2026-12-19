@@ -5,6 +5,7 @@ import type {
   CustomerReview,
   Faq,
   FssaiLicence,
+  NotificationSettings,
   ProductCompliance,
 } from "@/lib/types";
 import { products } from "@/lib/data/products";
@@ -345,6 +346,16 @@ const emptyProductCompliance = (productId: string): ProductCompliance => ({
 export const defaultProductCompliance: ProductCompliance[] =
   products.map((product) => emptyProductCompliance(product.id));
 
+export const defaultNotificationSettings: NotificationSettings = {
+  reviewNotificationsEnabled: true,
+  purchaseNotificationsEnabled: true,
+  reviewPopupDuration: 7000,
+  purchasePopupDuration: 7000,
+  enableProductImages: true,
+  enableCustomerFirstNames: true,
+  maxVisiblePopups: 1,
+};
+
 export function createDefaultComplianceData(): ComplianceData {
   return {
     version: 1,
@@ -354,6 +365,7 @@ export function createDefaultComplianceData(): ComplianceData {
     faqs: defaultFaqs.map((faq) => ({ ...faq })),
     claims: defaultClaimAudits.map((claim) => ({ ...claim })),
     productCompliance: defaultProductCompliance.map((item) => ({ ...item })),
+    notificationSettings: { ...defaultNotificationSettings },
     auditLog: [],
     updatedAt: new Date().toISOString(),
   };
