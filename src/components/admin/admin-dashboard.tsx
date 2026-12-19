@@ -51,6 +51,7 @@ import type {
   DemoOrder,
   Faq,
   FssaiLicence,
+  NotificationSettings,
   OrderStatus,
   ProductCompliance,
 } from "@/lib/types";
@@ -100,6 +101,7 @@ type Drafts = {
   faqs: Faq[];
   claims: ClaimAudit[];
   products: ProductCompliance[];
+  notificationSettings: NotificationSettings;
 };
 
 type Phase = "checking" | "login" | "ready" | "unconfigured";
@@ -112,6 +114,7 @@ function draftsFromData(data: ComplianceData): Drafts {
     faqs: data.faqs,
     claims: data.claims,
     products: data.productCompliance,
+    notificationSettings: data.notificationSettings,
   };
 }
 
