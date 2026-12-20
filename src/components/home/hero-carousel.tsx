@@ -18,7 +18,6 @@ const slides = [
     productSlug: "sweetener-drops",
     accent: "#173D2B",
     soft: "#DDE7D8",
-    pill: "Sweetener Drops",
     note: "Drop-by-drop format",
   },
   {
@@ -33,7 +32,6 @@ const slides = [
     productSlug: "sweetener-powder",
     accent: "#2E6B45",
     soft: "#DDE7D8",
-    pill: "Spoonable Powder",
     note: "Spoonable format",
   },
 ] as const;
@@ -70,10 +68,9 @@ export function HeroCarousel() {
         <div className="relative z-10 w-full max-w-[22rem] text-center lg:hidden">
           <p className="flex items-center justify-center gap-2 text-[9px] font-bold uppercase tracking-[0.18em] text-forest-light sm:text-[11px]">
             <span aria-hidden="true" className="h-px w-5 bg-champagne/70" />
-            {slide.pill}
-            <span aria-hidden="true" className="h-px w-5 bg-champagne/70" />
+            {slide.eyebrow}
           </p>
-          <h1 className="mt-2 font-display text-[29px] font-bold leading-[1.02] tracking-[-0.03em] text-forest text-balance sm:text-[36px]">
+          <h1 className="mt-2 font-display text-[27px] font-bold leading-[1.03] tracking-[-0.03em] text-forest text-balance sm:text-[36px]">
             <span className="block">{slide.line1}</span>
             <span className="relative mt-1 block w-fit whitespace-nowrap mx-auto">
               {slide.line2}
@@ -93,10 +90,10 @@ export function HeroCarousel() {
               </svg>
             </span>
           </h1>
-          <p className="mx-auto mt-4 max-w-[20rem] text-[12px] leading-[1.45] text-muted sm:text-[14px]">
+          <p className="mx-auto mt-3 max-w-[20rem] text-[12px] leading-[1.45] text-muted sm:text-[14px]">
             {slide.description}
           </p>
-          <div className="mt-4 flex gap-2">
+          <div className="mt-3 flex gap-2">
             <Button href={slide.primary.href} size="sm" className="flex-1 px-3 sm:px-5">
               {slide.primary.label}
               <ArrowRight className="size-3" aria-hidden="true" />
