@@ -163,12 +163,12 @@ export function Footer() {
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs uppercase tracking-[0.1em] text-sage/65">
-              Secure payments
+              Order options
             </span>
-            {["UPI", "Visa", "Mastercard", "RuPay", "COD"].map((method) => (
+            {["WhatsApp", "Razorpay soon"].map((method) => (
               <span
                 key={method}
-                className="rounded-md border border-champagne/25 px-2 py-1 text-[11px] font-bold uppercase tracking-wide text-sage/80"
+                className="rounded-md border border-champagne/25 px-2 py-1 text-[11px] font-bold tracking-wide text-sage/80"
               >
                 {method}
               </span>

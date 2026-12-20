@@ -1,15 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { CreditCard, Loader2, Lock, ShieldCheck, Truck } from "lucide-react";
+import { CreditCard, MessageCircle } from "lucide-react";
 import { useStore } from "@/components/providers/store";
 import { ProductVisual } from "@/components/ui/product-visual";
-import { DemoNote } from "@/components/ui/ui";
 import { formatINR } from "@/lib/format";
 import { siteConfig } from "@/config/site";
-import type { DemoOrder } from "@/lib/types";
 
 const states = [
   "Andhra Pradesh",
@@ -70,15 +67,10 @@ export function CheckoutView() {
     discount,
     total,
     coupon,
-    clearCart,
-    clearCoupon,
-    addOrder,
   } = useStore();
-  const router = useRouter();
   const [form, setForm] = useState<FormState>(emptyForm);
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
-  const [payment, setPayment] = useState<"razorpay" | "cod">("razorpay");
-  const [submitting, setSubmitting] = useState(false);
+  const [payment, setPayment] = useState<"whatsapp" | "razorpay">("whatsapp");
   const [submitError, setSubmitError] = useState<string | null>(null);
 
   const set = (key: keyof FormState) => (event: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
@@ -100,55 +92,44 @@ export function CheckoutView() {
     return Object.keys(next).length === 0;
   };
 
-  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!validate() || cartLines.length === 0) return;
     setSubmitError(null);
-    setSubmitting(true);
 
-    try {
-      const response = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          customer: {
-            name: form.name.trim(),
-            email: form.email.trim(),
-            phone: form.phone.trim(),
-            address: form.address.trim(),
-            city: form.city.trim(),
-            state: form.state,
-            pincode: form.pincode.trim(),
-          },
-          lines: cartLines.map((line) => ({
-            productId: line.productId,
-            variantId: line.variantId,
-            quantity: line.quantity,
-          })),
-          couponCode: coupon?.code ?? null,
-          paymentMethod: payment,
-        }),
-      });
-      const data = (await response.json()) as {
-        message?: string;
-        order?: DemoOrder;
-      };
-      if (!response.ok || !data.order) {
-        throw new Error(data.message ?? "Unable to place your order right now.");
-      }
-      const order = data.order;
-      addOrder(order);
-      clearCart();
-      clearCoupon();
-      router.push(`/order/${order.id}`);
-    } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "Unable to place your order right now. Please try again.",
-      );
-      setSubmitting(false);
+    if (payment === "razorpay") {
+      setSubmitError("Razorpay payments are not live yet. Please choose WhatsApp Order.");
+      return;
     }
+
+    const items = cartLines
+      .map(
+        (line) =>
+          `• ${line.product.name} (${line.variantLabel ?? line.product.weight}) × ${line.quantity}: ${formatINR(line.lineTotal)}`,
+      )
+      .join("\n");
+    const message = [
+      "Hello, I would like to place this order:",
+      "",
+      items,
+      "",
+      `Subtotal: ${formatINR(cartSubtotal)}`,
+      discount > 0 ? `Discount${coupon ? ` (${coupon.code})` : ""}: -${formatINR(discount)}` : null,
+      `Shipping: ${shipping === 0 ? "Free" : formatINR(shipping)}`,
+      `Total: ${formatINR(total)}`,
+      "",
+      "Delivery details:",
+      `Name: ${form.name.trim()}`,
+      `Phone: ${form.phone.trim()}`,
+      `Email: ${form.email.trim()}`,
+      `Address: ${form.address.trim()}, ${form.city.trim()}, ${form.state}, ${form.pincode.trim()}`,
+      form.notes.trim() ? `Order notes: ${form.notes.trim()}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    window.location.assign(
+      `https://wa.me/${siteConfig.whatsapp}?text=${encodeURIComponent(message)}`,
+    );
   };
 
   if (!hydrated) {
@@ -177,11 +158,6 @@ export function CheckoutView() {
   return (
     <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:gap-10">
       <div className="min-w-0 space-y-5">
-        <DemoNote>
-          Payments are not live in this environment. Placing an order records it with
-          payment pending — no payment is processed. Connect Razorpay for live payments.
-        </DemoNote>
-
         <section className="rounded-2xl border border-line bg-white p-5 sm:rounded-3xl sm:p-6">
           <h2 className="font-display text-lg font-semibold text-forest sm:text-xl">
             Contact &amp; delivery
@@ -259,48 +235,52 @@ export function CheckoutView() {
           <div className="mt-4 grid gap-3">
             <button
               type="button"
-              onClick={() => setPayment("razorpay")}
-              aria-pressed={payment === "razorpay"}
+              onClick={() => setPayment("whatsapp")}
+              aria-pressed={payment === "whatsapp"}
               className={`flex min-h-11 items-start gap-3 rounded-2xl border p-4 text-left transition ${
-                payment === "razorpay" ? "border-forest bg-sage/40" : "border-line hover:border-forest/25"
+                payment === "whatsapp" ? "border-forest bg-sage/40" : "border-line hover:border-forest/25"
               }`}
             >
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-forest text-lime">
-                <CreditCard className="size-4" aria-hidden="true" />
+                <MessageCircle className="size-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex flex-wrap items-center justify-between gap-1.5">
-                  <span className="text-sm font-semibold text-forest">Razorpay</span>
+                  <span className="text-sm font-semibold text-forest">WhatsApp Order</span>
                   <span className="rounded-full bg-lime/60 px-2 py-0.5 text-xs font-bold uppercase tracking-[0.04em] text-forest">
                     Recommended
                   </span>
                 </span>
                 <span className="mt-1 block text-xs leading-5 text-muted">
-                  UPI, cards and net banking via Razorpay. Requires live configuration.
+                  Review your order details with our team on WhatsApp. No online payment is taken here.
                 </span>
               </span>
             </button>
             <button
               type="button"
-              onClick={() => setPayment("cod")}
-              aria-pressed={payment === "cod"}
-              className={`flex min-h-11 items-start gap-3 rounded-2xl border p-4 text-left transition ${
-                payment === "cod" ? "border-forest bg-sage/40" : "border-line hover:border-forest/25"
-              }`}
+              disabled
+              aria-disabled="true"
+              className="flex min-h-11 cursor-not-allowed items-start gap-3 rounded-2xl border border-line p-4 text-left opacity-70"
             >
               <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-sage text-forest">
-                <Truck className="size-4" aria-hidden="true" />
+                <CreditCard className="size-4" aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="block text-sm font-semibold text-forest">Cash on delivery</span>
+                <span className="flex flex-wrap items-center justify-between gap-1.5">
+                  <span className="text-sm font-semibold text-forest">Razorpay</span>
+                  <span className="rounded-full bg-sand px-2 py-0.5 text-xs font-bold uppercase tracking-[0.04em] text-muted">
+                    Coming soon
+                  </span>
+                </span>
                 <span className="mt-1 block text-xs leading-5 text-muted">
-                  Pay when your order arrives. Availability depends on your PIN code.
+                  Online payments are not live yet.
                 </span>
               </span>
             </button>
           </div>
           <p className="mt-3 flex items-start gap-1.5 text-xs leading-5 text-muted">
-            <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" /> Your details are handled securely.
+            <MessageCircle className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            Review and send the prefilled order message in WhatsApp to request confirmation.
           </p>
         </section>
       </div>
@@ -361,22 +341,14 @@ export function CheckoutView() {
 
           <button
             type="submit"
-            disabled={submitting}
             className="mt-5 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-forest px-4 py-3.5 text-center text-xs font-bold uppercase tracking-[0.06em] leading-5 text-white transition hover:bg-forest-dark disabled:opacity-60"
           >
-            {submitting ? (
-              <Loader2 className="size-4 shrink-0 animate-spin" aria-hidden="true" />
-            ) : (
-              <ShieldCheck className="size-4 shrink-0" aria-hidden="true" />
-            )}
-            <span>Place demo order · {formatINR(total)}</span>
+            <MessageCircle className="size-4 shrink-0" aria-hidden="true" />
+            <span>Order on WhatsApp · {formatINR(total)}</span>
           </button>
           {submitError ? (
             <p className="mt-2 text-center text-xs leading-5 text-red-700">{submitError}</p>
           ) : null}
-          <p className="mt-2 text-center text-xs leading-5 text-muted">
-            No payment will be taken. Demo order only.
-          </p>
           <p className="mt-2 text-center text-xs leading-5 text-muted">
             Need help?{" "}
             <a

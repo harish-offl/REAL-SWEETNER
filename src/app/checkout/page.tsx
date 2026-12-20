@@ -15,7 +15,7 @@ export default function CheckoutPage() {
       <PageHero
         eyebrow="Almost there"
         title="Checkout"
-        description="Add your delivery details and choose how you would like to pay."
+        description="Add your delivery details and send your order request to us on WhatsApp."
         breadcrumbs={[{ label: "Bag", href: "/cart" }, { label: "Checkout" }]}
       />
       <section className="py-10 sm:py-14">

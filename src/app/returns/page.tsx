@@ -39,7 +39,7 @@ export default function ReturnsPage() {
         {
           heading: "Refund processing",
           paragraphs: [
-            "Once an approved return is received and inspected, refunds are processed to the original payment method within 5–7 business days. Cash on delivery orders may be refunded via bank transfer.",
+            "Once an approved return is received and inspected, our team will confirm the refund method and timing with you.",
             "Shipping charges are refunded only where the return is due to our error or a damaged item.",
           ],
         },

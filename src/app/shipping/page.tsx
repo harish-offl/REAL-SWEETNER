@@ -18,7 +18,7 @@ export default function ShippingPage() {
         {
           heading: "Where we ship",
           paragraphs: [
-            "We currently ship across India. Delivery availability to specific PIN codes is shown at checkout, and cash on delivery may be limited to certain locations.",
+            "We currently ship across India. Our team will confirm delivery availability for your PIN code when you contact us to place an order through WhatsApp.",
           ],
         },
         {

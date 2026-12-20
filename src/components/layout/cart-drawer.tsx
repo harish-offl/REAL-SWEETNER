@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { useEffect } from "react";
 import { useStore } from "@/components/providers/store";
+import { ProductVisual } from "@/components/ui/product-visual";
 import { Button, Price } from "@/components/ui/ui";
 import { formatINR } from "@/lib/format";
 import { siteConfig } from "@/config/site";
@@ -139,20 +140,13 @@ export function CartDrawer() {
                       <Link
                         href={`/shop/${line.product.slug}`}
                         onClick={closeCart}
-                        className="relative grid h-24 w-20 shrink-0 place-items-center overflow-hidden rounded-2xl"
-                        style={{ backgroundColor: line.product.accentSoft }}
+                        className="shrink-0 overflow-hidden rounded-2xl"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="absolute size-16 rounded-full opacity-20 blur-xl"
-                          style={{ backgroundColor: line.product.accent }}
+                        <ProductVisual
+                          product={line.product}
+                          fit="contain"
+                          className="h-24 w-20"
                         />
-                        <span
-                          className="relative rounded-md px-2 py-2 text-center text-[11px] font-bold uppercase leading-4 tracking-[0.04em] text-white"
-                          style={{ backgroundColor: line.product.accent }}
-                        >
-                          {line.product.shortName}
-                        </span>
                       </Link>
                       <div className="flex min-w-0 flex-1 flex-col">
                         <div className="flex items-start justify-between gap-2">

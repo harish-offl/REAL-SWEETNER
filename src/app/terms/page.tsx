@@ -36,8 +36,8 @@ export default function TermsPage() {
         {
           heading: "Payment",
           items: [
-            "Online payments are processed by our payment partner, Razorpay.",
-            "Cash on delivery may be available for eligible PIN codes.",
+            "Orders are requested through WhatsApp and are confirmed by our team.",
+            "Razorpay online payments are not currently available.",
             "You are responsible for providing accurate payment and delivery details.",
           ],
         },

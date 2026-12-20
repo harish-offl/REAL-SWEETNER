@@ -88,7 +88,7 @@ export function ProductDetail({
           </nav>
 
           <div className="grid gap-8 lg:grid-cols-[1.05fr_0.95fr] lg:gap-12">
-            <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
+            <div className="min-w-0 lg:sticky lg:top-24 lg:max-w-[480px] lg:self-start">
               <div className="group relative overflow-hidden rounded-2xl ring-1 ring-line sm:rounded-[2rem]">
                 <ProductVisual
                   product={product}

@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Heart,
+  LayoutDashboard,
   LogIn,
   Mail,
   Search,
@@ -127,6 +128,13 @@ export function MobileMenu() {
                   className="flex min-h-11 items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
                 >
                   <Truck className="size-4 shrink-0" aria-hidden="true" /> Track order
+                </Link>
+                <Link
+                  href="/admin"
+                  onClick={closeMenu}
+                  className="flex min-h-11 items-center gap-2 rounded-xl bg-sage px-3 py-2.5 text-xs font-semibold text-forest"
+                >
+                  <LayoutDashboard className="size-4 shrink-0" aria-hidden="true" /> Admin panel
                 </Link>
               </div>
 

@@ -12,7 +12,6 @@ import {
   Star,
 } from "lucide-react";
 import { Reveal } from "@/components/reveal";
-import { ReviewsOverview } from "@/components/reviews/reviews-overview";
 import { ReviewCard } from "@/components/reviews/review-card";
 import { ReviewForm } from "@/components/reviews/review-form";
 import TestimonialsMarquee from "@/components/ui/testimonials-with-marquee";
@@ -28,7 +27,6 @@ import {
   type ReviewLanguage,
 } from "@/lib/data/languages";
 import {
-  computeReviewStats,
   defaultReviewFilters,
   filterReviews,
   isPublishedReview,
@@ -55,8 +53,10 @@ export function ReviewsExperience({
   const [filters, setFilters] = useState<ReviewFilterState>(defaultReviewFilters);
   const [page, setPage] = useState(1);
 
-  const stats = useMemo(() => computeReviewStats(reviews), [reviews]);
-  const publishedCount = stats.total;
+  const publishedCount = useMemo(
+    () => reviews.filter(isPublishedReview).length,
+    [reviews],
+  );
 
   const filtered = useMemo(() => filterReviews(reviews, filters), [reviews, filters]);
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -140,10 +140,6 @@ export function ReviewsExperience({
 
   return (
     <div>
-      <Reveal>
-        <ReviewsOverview stats={stats} />
-      </Reveal>
-
       {marqueeItems.length > 0 ? (
         <section aria-labelledby="reviews-marquee-heading" className="mt-10 sm:mt-12">
           <div className="flex flex-wrap items-end justify-between gap-3">
