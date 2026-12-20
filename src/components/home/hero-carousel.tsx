@@ -64,15 +64,54 @@ export function HeroCarousel() {
           sizes="100vw"
           className="object-cover object-center lg:hidden"
         />
-        <div
-          className="absolute -right-40 -top-28 size-[42rem] rounded-full blur-[2px]"
-          style={{
-            background: `radial-gradient(circle at center, ${slide.soft} 0%, transparent 68%)`,
-          }}
-        />
       </div>
 
-      <Container className="relative z-10 flex min-h-[calc(100svh-104px)] flex-col items-center justify-center gap-8 pb-10 pt-8 sm:gap-10 sm:pb-14 sm:pt-10 lg:min-h-[calc(100svh-120px)] lg:items-start lg:py-12">
+      <Container className="relative z-10 flex min-h-[calc(100svh-104px)] flex-col items-center justify-start gap-8 pb-10 pt-5 sm:gap-10 sm:pb-14 sm:pt-8 lg:min-h-[calc(100svh-120px)] lg:items-start lg:justify-center lg:py-12">
+        <div className="relative z-10 w-full max-w-[22rem] text-center lg:hidden">
+          <p className="flex items-center justify-center gap-2 text-[9px] font-bold uppercase tracking-[0.18em] text-forest-light sm:text-[11px]">
+            <span aria-hidden="true" className="h-px w-5 bg-champagne/70" />
+            {slide.pill}
+            <span aria-hidden="true" className="h-px w-5 bg-champagne/70" />
+          </p>
+          <h1 className="mt-2 font-display text-[29px] font-bold leading-[1.02] tracking-[-0.03em] text-forest text-balance sm:text-[36px]">
+            <span className="block">{slide.line1}</span>
+            <span className="relative mt-1 block w-fit whitespace-nowrap mx-auto">
+              {slide.line2}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 220 12"
+                preserveAspectRatio="none"
+                className="absolute -bottom-1.5 left-0 h-2 w-full text-champagne"
+                fill="none"
+              >
+                <path
+                  d="M2 9C50 3 130 2 218 6"
+                  stroke="currentColor"
+                  strokeWidth="4.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+          </h1>
+          <p className="mx-auto mt-4 max-w-[20rem] text-[12px] leading-[1.45] text-muted sm:text-[14px]">
+            {slide.description}
+          </p>
+          <div className="mt-4 flex gap-2">
+            <Button href={slide.primary.href} size="sm" className="flex-1 px-3 sm:px-5">
+              {slide.primary.label}
+              <ArrowRight className="size-3" aria-hidden="true" />
+            </Button>
+            <Button
+              href={slide.secondary.href}
+              variant="secondary"
+              size="sm"
+              className="flex-1 px-3 sm:px-5"
+            >
+              {slide.secondary.label}
+            </Button>
+          </div>
+        </div>
+
         <div className="hidden max-w-[760px] text-center lg:relative lg:mx-0 lg:block lg:w-[58%] lg:text-left">
           <div>
               <p className="flex items-center justify-center gap-3 text-[11px] font-bold uppercase tracking-[0.22em] text-forest-light sm:text-xs lg:justify-start">
